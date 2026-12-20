@@ -115,6 +115,12 @@ def seed_platform_pages(db: Session) -> dict:
         existing += 1
         data = dict(document.data or {})
         changed = False
+        # A platform page the seed owns is published by definition. Without this
+        # a document created earlier as a draft kept its status, so its sections
+        # were written but never served - the shop showed an empty page.
+        if document.status != "published":
+            document.status = "published"
+            changed = True
         if data.get("kind") != kind:
             data["kind"] = kind
             changed = True
