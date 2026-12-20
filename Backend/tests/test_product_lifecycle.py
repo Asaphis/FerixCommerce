@@ -9,7 +9,18 @@ import os
 import tempfile
 import unittest
 import uuid
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
+
+
+def _recent(days: int = 3) -> str:
+    """A timestamp relative to now.
+
+    These fixtures used a fixed calendar date, so any window-based assertion
+    (revenue30d) started failing the moment that date aged past the window.
+    The age of an order is a property of the test, not of today's date.
+    """
+    return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
 
 _DB = tempfile.NamedTemporaryFile(prefix="ferixas-lifecycle-test-", suffix=".db", delete=False)
 _DB.close()
@@ -636,7 +647,7 @@ class ProductLifecycleTest(unittest.TestCase):
             ):
                 order_data = {
                     "id": order_id, "number": order_id, "payment": payment,
-                    "fulfillment": fulfillment, "placedAt": "2026-10-10T08:00:00+00:00",
+                    "fulfillment": fulfillment, "placedAt": _recent(),
                     "subtotal": total, "shipping": 0, "tax": 0, "total": total,
                     "items": [{**shared_item, "price": total}], "address": {"country": "Testland"},
                 }
@@ -730,7 +741,7 @@ class ProductLifecycleTest(unittest.TestCase):
                         password_hash=hash_password("Isolated-Test-Password-123!"), settings={}))
             db.add(Order(id=mixed_id, user_id=user_id, data={
                 "id": mixed_id, "number": mixed_id, "channel": "marketplace", "payment": "paid",
-                "fulfillment": "delivered", "placedAt": "2026-10-10T08:00:00+00:00",
+                "fulfillment": "delivered", "placedAt": _recent(),
                 "subtotal": 1000, "total": 1000, "items": [
                     {"productId": product_a["id"], "merchantId": merchant_a["id"], "title": "Seller A", "price": 100, "qty": 1},
                     {"productId": "product-other-seller", "merchantId": merchant_b["id"], "title": "Seller B", "price": 900, "qty": 1},
@@ -809,7 +820,7 @@ class ProductLifecycleTest(unittest.TestCase):
                         password_hash=hash_password("Isolated-Test-Password-123!"), settings={}))
             db.add(Order(id=order_id, user_id=user_id, data={
                 "id": order_id, "channel": "marketplace", "payment": "paid", "fulfillment": "delivered",
-                "placedAt": "2026-10-10T08:00:00+00:00", "items": [
+                "placedAt": _recent(), "items": [
                     {"productId": product_specs[0][0], "merchantId": seller_id, "price": 25, "qty": 1},
                 ],
             }))

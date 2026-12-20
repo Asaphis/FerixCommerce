@@ -331,11 +331,14 @@ def info():
 def health():
     with SessionLocal() as db:
         db.execute(select(Catalog.key).limit(1))
-        from core import StaffUser, ENVIRONMENT, PRODUCTION_ENVIRONMENTS
+        from core import StaffUser, ENVIRONMENT, PRODUCTION_ENVIRONMENTS, SCHEMA_VERSION
         if ENVIRONMENT in PRODUCTION_ENVIRONMENTS and not db.scalar(select(StaffUser.id).limit(1)):
             raise HTTPException(503, "Privileged bootstrap is required before the service is ready")
         return {
-            "ok": True, "database": "ok", "schemaVersion": 2,
+            # Reported from the constant the migrator writes, never a literal: a
+            # health check that disagrees with the schema is worse than none,
+            # because monitoring trusts it.
+            "ok": True, "database": "ok", "schemaVersion": SCHEMA_VERSION,
             "storage": "cloudinary-configured" if os.getenv("CLOUDINARY_URL") else "local-mvp",
             "mail": "resend-configured" if os.getenv("RESEND_API_KEY") else "pending-configuration",
             "payments": "configured" if os.getenv("PAYMENT_PROVIDER_KEY") else "pending-configuration",
