@@ -1937,51 +1937,6 @@ def _ensure_document(db, document_id: str) -> ContentDocument:
     db.add(doc)
     db.flush()
     return doc
-def _ensure_platform_pages(db):
-    """Sync the marketplace page registry.
-
-    Every shopper-facing page the platform has is registered here exactly once.
-    ``managed`` pages carry editable sections (built in the CMS); ``information``
-    pages carry editable text fields, added as their editors ship. Pages are not
-    created through the CMS - a page exists because the frontend codes it.
-    """
-    pages = [
-        # Managed - built section by section in the CMS.
-        ("doc_marketplace_home",      "marketplace_home",      "Homepage",          "managed"),
-        ("doc_marketplace_explore",   "marketplace_explore",   "Explore & Search",  "managed"),
-        ("doc_marketplace_product",   "marketplace_product",   "Product page",      "managed"),
-        ("doc_marketplace_store",     "marketplace_store",     "Storefront",        "managed"),
-        # Information - fixed layout, editable fields.
-        ("doc_marketplace_about",     "marketplace_about",     "About",             "information"),
-        ("doc_marketplace_contact",   "marketplace_contact",   "Contact",           "information"),
-        ("doc_marketplace_faq",       "marketplace_faq",       "FAQ",               "information"),
-        ("doc_marketplace_help",      "marketplace_help",      "Help",              "information"),
-        ("doc_marketplace_returns",   "marketplace_returns",   "Returns policy",    "information"),
-        ("doc_marketplace_shipping",  "marketplace_shipping",  "Shipping policy",   "information"),
-        ("doc_marketplace_privacy",   "marketplace_privacy",   "Privacy policy",    "information"),
-        ("doc_marketplace_terms",     "marketplace_terms",     "Terms",             "information"),
-    ]
-    for doc_id, doc_type, title, kind in pages:
-        existing = db.get(ContentDocument, doc_id)
-        if existing is None:
-            db.add(ContentDocument(
-                id=doc_id,
-                owner_type="platform",
-                owner_id="platform",
-                document_type=doc_type,
-                title=title,
-                status="published",
-                data={"sections": [], "kind": kind},
-            ))
-            db.flush()
-        else:
-            # Backfill the label on documents created before the label existed.
-            data = dict(existing.data or {})
-            if data.get("kind") != kind:
-                data["kind"] = kind
-                existing.data = data
-
-
 @router.get("/cms/documents")
 def cms_documents(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
     """List the platform's content documents.
