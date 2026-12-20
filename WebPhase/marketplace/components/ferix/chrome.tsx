@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   Heart,
   Instagram,
   Search,
@@ -40,164 +39,137 @@ export function FerixHeader({
   const departments = categories.filter((category) => category.showInNav !== false).slice(0, 8);
 
   return (
-    <header className="sticky top-0 z-40">
-      {/* Announcement strip. Deepest surface in the product, so the sticky bar
-          below it reads as raised rather than as the top of the page. */}
-      <div className="hidden bg-void lg:block">
-        <div className="mx-auto flex h-9 max-w-[1360px] items-center gap-4 px-6">
-          <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/60">
-            <span className="h-1.5 w-1.5 rounded-full bg-ember" />
-            Independent sellers · approved listings
-          </span>
-          <span className="ml-auto flex items-center gap-5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/45">
-            {freeShippingOver > 0 ? (
-              <span className="flex items-center gap-1.5">
-                <Truck width={12} height={12} className="text-ember" /> Free delivery over {money(freeShippingOver, { cents: false })}
-              </span>
-            ) : null}
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck width={12} height={12} className="text-ember" /> Buyer protection on every order
+    <>
+      {/* One sticky bar, exactly like the approved board: amber tile, search pill,
+          icon squares with an amber counter. No announcement strip stacked above
+          it and no second navigation row inside it — those made the top of every
+          page 150px of chrome before any product appeared. */}
+      <header className="sticky top-0 z-40 border-b border-line-warm bg-bone">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center gap-2.5 px-3 sm:px-4 lg:h-[76px] lg:gap-3 lg:px-6">
+          <FerixMobileMenu categories={categories} user={user} />
+          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Ferixas home">
+            <FerixMark className="h-[30px] w-[30px] lg:h-[34px] lg:w-[34px]" />
+            <span className="hidden font-display text-[17px] font-extrabold tracking-[-0.01em] text-ink sm:inline lg:text-[20px]">
+              Ferixas
             </span>
-          </span>
-          <Link
-            href="/stores"
-            className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/70 transition-colors hover:text-ember"
-          >
-            Sell on Ferixas
           </Link>
-        </div>
-      </div>
 
-      <div className="border-b border-line-warm bg-bone/92 backdrop-blur-xl">
-        <div className="hidden lg:block">
-          <div className="mx-auto flex h-[74px] max-w-[1360px] items-center gap-6 px-6">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Ferixas home">
-              <FerixMark className="h-9 w-9" />
-              <span className="font-display text-[19px] font-extrabold tracking-[0.14em] text-ink">FERIXAS</span>
-            </Link>
-
-            <form action="/search" className="relative flex min-w-0 flex-1 items-center">
-              <Search width={17} height={17} className="pointer-events-none absolute left-4 text-ink-soft" />
+          <form action="/search" className="hidden min-w-0 flex-1 items-center sm:flex">
+            <label className="relative flex h-[42px] w-full items-center gap-2 rounded-[12px] border border-line-warm bg-panel px-3 transition-colors focus-within:border-ember/70">
+              <Search width={16} height={16} className="pointer-events-none shrink-0 text-ink-soft" />
+              <span className="sr-only">Search products, brands and stores</span>
               <input
                 type="search"
                 name="q"
-                placeholder="Search products, brands and stores"
-                aria-label="Search products, brands and stores"
-                className="h-11 w-full rounded-full border border-line-warm bg-panel pl-11 pr-14 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-ember/70 focus:bg-panel-hi"
-              />
-              <button
-                type="submit"
-                aria-label="Submit search"
-                className="absolute right-1 grid h-9 w-9 place-items-center rounded-full bg-ember text-bone transition-colors hover:bg-ember-soft"
-              >
-                <ArrowRight width={16} height={16} />
-              </button>
-            </form>
-
-            <div className="flex shrink-0 items-center gap-0.5">
-              <HeaderAction href="/stores" icon={<Store width={17} height={17} />} label="Stores" />
-              <HeaderAction
-                href={user ? "/account/wishlist" : "/login?return=/account/wishlist"}
-                icon={<Heart width={17} height={17} />}
-                label="Saved"
-              />
-              <HeaderAction
-                href={user ? "/account" : "/login"}
-                icon={<User2 width={17} height={17} />}
-                label={user ? user.name.split(" ")[0] : "Account"}
-              />
-              <Link
-                href="/cart"
-                aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
-                className="ml-2 inline-flex h-10 items-center gap-2 rounded-full bg-ember px-4 text-[12.5px] font-bold text-bone transition-colors hover:bg-ember-soft"
-              >
-                <ShoppingBag width={16} height={16} />
-                Cart
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-bone/85 px-1.5 font-mono text-[11px] font-bold tabular-nums text-ember">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile bar: menu, wordmark, cart. The search field sits underneath
-            because on a phone it is the second most used control on the page. */}
-        <div className="lg:hidden">
-          <div className="mx-auto flex h-[56px] max-w-[1360px] items-center gap-2 px-3">
-            <FerixMobileMenu categories={categories} user={user} />
-            <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Ferixas home">
-              <FerixMark className="h-7 w-7" />
-              <span className="font-display text-[14px] font-extrabold tracking-[0.12em] text-ink">FERIXAS</span>
-            </Link>
-            <Link
-              href="/cart"
-              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
-              className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full bg-ember px-3 font-mono text-[11px] font-bold text-bone"
-            >
-              <ShoppingBag width={15} height={15} />
-              {cartCount > 99 ? "99+" : cartCount}
-            </Link>
-          </div>
-          <form action="/search" className="mx-auto max-w-[1360px] px-3 pb-2.5">
-            <label className="relative block">
-              <Search width={15} height={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft" />
-              <input
-                type="search"
-                name="q"
-                placeholder="Search products, brands and stores"
-                aria-label="Search products, brands and stores"
-                className="h-10 w-full rounded-full border border-line-warm bg-panel pl-9 pr-3 text-[12px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-ember/70"
+                placeholder="Search products, brands, stores"
+                className="h-full w-full bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-soft"
               />
             </label>
           </form>
+
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <span className="hidden items-center gap-2 sm:flex">
+              <IconSquare href="/stores" label="Stores">
+                <Store width={17} height={17} />
+              </IconSquare>
+              <IconSquare
+                href={user ? "/account/wishlist" : "/login?return=/account/wishlist"}
+                label="Saved"
+              >
+                <Heart width={17} height={17} />
+              </IconSquare>
+              <IconSquare href={user ? "/account" : "/login"} label={user ? user.name.split(" ")[0] : "Account"}>
+                <User2 width={17} height={17} />
+              </IconSquare>
+            </span>
+            <IconSquare href="/cart" label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`} count={cartCount}>
+              <ShoppingBag width={17} height={17} />
+            </IconSquare>
+          </div>
         </div>
 
-        {/* Department rail — the "explore" entry point from every page. */}
-        <nav aria-label="Departments" className="hidden border-t border-line-warm bg-panel/60 lg:block">
-          <div className="no-scrollbar mx-auto flex max-w-[1360px] items-center gap-1 overflow-x-auto px-6 py-2">
+        <form action="/search" className="mx-auto max-w-[1440px] px-3 pb-2.5 sm:hidden">
+          <label className="relative flex h-[40px] items-center gap-2 rounded-[12px] border border-line-warm bg-panel px-3">
+            <Search width={15} height={15} className="pointer-events-none shrink-0 text-ink-soft" />
+            <span className="sr-only">Search products, brands and stores</span>
+            <input
+              type="search"
+              name="q"
+              placeholder="Search products, brands, stores"
+              className="h-full w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-soft"
+            />
+          </label>
+        </form>
+      </header>
+
+      {/* Departments scroll away with the page, the way the board draws them:
+          a horizontal strip of capsules, the active one filled amber. */}
+      <nav aria-label="Departments" className="border-b border-line-warm bg-bone">
+        <div className="no-scrollbar mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-3 py-3 sm:px-4 lg:px-6">
+          <Link
+            href="/departments"
+            className="shrink-0 rounded-full bg-ember px-3.5 py-[9px] text-[12.5px] font-extrabold text-bone"
+          >
+            All departments
+          </Link>
+          {departments.map((category) => (
             <Link
-              href="/departments"
-              className="shrink-0 rounded-full bg-ember px-3.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-bone transition-colors hover:bg-ember-soft"
+              key={category.slug}
+              href={`/category/${category.slug}`}
+              className="shrink-0 whitespace-nowrap rounded-full border border-line-warm bg-panel px-3.5 py-[9px] text-[12.5px] font-semibold text-ink-soft transition-colors hover:border-ember/45 hover:text-ink"
             >
-              All departments
+              {category.name}
             </Link>
-            {departments.map((category) => (
-              <Link
-                key={category.slug}
-                href={`/category/${category.slug}`}
-                className="shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft transition-colors hover:bg-panel-hi hover:text-ink"
-              >
-                {category.name}
-              </Link>
-            ))}
-            <Link
-              href="/collections"
-              className="ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft transition-colors hover:text-ember"
-            >
-              Collections
-            </Link>
-            <Link
-              href="/browse?sort=new"
-              className="shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft transition-colors hover:text-ember"
-            >
-              New arrivals
-            </Link>
-          </div>
-        </nav>
-      </div>
-    </header>
+          ))}
+          <Link
+            href="/collections"
+            className="shrink-0 whitespace-nowrap rounded-full border border-line-warm bg-panel px-3.5 py-[9px] text-[12.5px] font-semibold text-ink-soft transition-colors hover:border-ember/45 hover:text-ink"
+          >
+            Collections
+          </Link>
+          <Link
+            href="/browse?sort=new"
+            className="shrink-0 whitespace-nowrap rounded-full border border-line-warm bg-panel px-3.5 py-[9px] text-[12.5px] font-semibold text-ink-soft transition-colors hover:border-ember/45 hover:text-ink"
+          >
+            New arrivals
+          </Link>
+          {freeShippingOver > 0 ? (
+            <span className="ml-auto hidden shrink-0 items-center gap-1.5 whitespace-nowrap pl-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-soft/80 xl:flex">
+              <Truck width={12} height={12} className="text-ember" />
+              Free delivery over {money(freeShippingOver, { cents: false })}
+            </span>
+          ) : null}
+        </div>
+      </nav>
+    </>
   );
 }
 
-function HeaderAction({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
+/** The 38px square the board uses for every header action. */
+function IconSquare({
+  href,
+  label,
+  count,
+  children,
+}: {
+  href: string;
+  label: string;
+  count?: number;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-soft transition-colors hover:bg-panel hover:text-ink"
+      aria-label={label}
+      title={label}
+      className="relative grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[12px] border border-line-warm bg-panel text-ink-soft transition-colors hover:border-ember/45 hover:text-ink"
     >
-      {icon}
-      <span className="max-w-[9ch] truncate">{label}</span>
+      {children}
+      {count ? (
+        <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-ember px-1 font-mono text-[10px] font-black tabular-nums text-bone">
+          {count > 99 ? "99+" : count}
+        </span>
+      ) : null}
     </Link>
   );
 }

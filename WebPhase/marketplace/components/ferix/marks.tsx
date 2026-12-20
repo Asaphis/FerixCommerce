@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 export function FerixMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("h-6 w-6", className)} aria-hidden="true">
-      <rect width="32" height="32" rx="6" fill="#14100d" />
-      <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#f5a623" />
+      <rect width="32" height="32" rx="9" fill="#f5a623" />
+      <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#14100d" />
     </svg>
   );
 }

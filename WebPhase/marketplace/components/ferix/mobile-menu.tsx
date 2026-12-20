@@ -87,7 +87,7 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
         onClick={() => setOpen(true)}
         aria-label="Open menu"
         aria-expanded={open}
-        className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[2px] text-ink-soft transition-colors hover:bg-bone-soft hover:text-ink lg:hidden"
+        className="grid h-[38px] w-[38px] shrink-0 cursor-pointer place-items-center rounded-[12px] border border-line-warm bg-panel text-ink-soft transition-colors hover:border-ember/45 hover:text-ink lg:hidden"
       >
         <Menu width={20} height={20} />
       </button>
