@@ -198,6 +198,8 @@ body {
   opacity: 0.55;
 }
 .fxb-hero-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -347,7 +349,11 @@ body {
   gap: 12px;
   padding: 0 12px 6px;
 }
+.fxb-grid > * {
+  min-width: 0;
+}
 .fxb-card {
+  min-width: 0;
   background: var(--fxb-surface);
   border: 1px solid var(--fxb-line);
   border-radius: 16px;
@@ -357,8 +363,21 @@ body {
   gap: 7px;
   color: var(--fxb-text);
 }
+.fxb-add-form {
+  /* The shared add form is a flex child that grows; inside a grid card that
+     makes neighbouring cards stretch and the row jitter as results arrive. */
+  flex: 0 0 auto;
+  display: block;
+  margin-top: 3px;
+}
+.fxb-add {
+  display: block;
+}
 .fxb-thumb {
   position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
   aspect-ratio: 1/1;
   border-radius: 11px;
   overflow: hidden;

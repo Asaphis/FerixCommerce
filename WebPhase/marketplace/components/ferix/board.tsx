@@ -246,7 +246,7 @@ export function BoardProductCard({
         {product.compareAt ? <s>{money(product.compareAt)}</s> : null}
       </div>
       {showAdd && product.stockStatus !== "out_of_stock" ? (
-        <AddToCartForm productId={product.id} className="mt-0">
+        <AddToCartForm productId={product.id} className="fxb-add-form" showButton={false}>
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="qty" value="1" />
           <button type="submit" className="fxb-add">
