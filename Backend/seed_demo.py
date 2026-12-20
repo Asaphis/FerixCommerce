@@ -1,0 +1,108 @@
+"""Demonstration catalogue so a fresh installation is not an empty shell.
+
+Everything here is invented but shaped exactly like real records: departments,
+brands, a platform-owned store, a handful of products with photographs, and the
+sections that show them. The photographs are generated placeholders from a public
+image service - real image files, not real products - so they can be replaced by
+the operator later without touching any code.
+
+Idempotent: running it twice creates nothing new.
+"""
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from core import Catalog, now, put_row
+
+PHOTO = "https://picsum.photos/seed/{seed}/900/900"
+PHOTO_WIDE = "https://picsum.photos/seed/{seed}/1600/700"
+
+DEPARTMENTS = [
+    ("electronics", "Electronics", "phones-tablets"),
+    ("home-living", "Home & Living", "sofa-interior"),
+    ("fashion", "Fashion", "clothing-rack"),
+    ("beauty", "Beauty & Care", "cosmetics-bottles"),
+    ("sports", "Sports & Outdoor", "running-track"),
+    ("groceries", "Groceries", "market-produce"),
+]
+
+BRANDS = [
+    ("sony", "Sony"), ("samsung", "Samsung"), ("philips", "Philips"),
+    ("nike", "Nike"), ("adidas", "Adidas"), ("lg", "LG"),
+    ("nivea", "Nivea"), ("bosch", "Bosch"),
+]
+
+# (title, department, brand, price, compare_at, stock, seed)
+PRODUCTS = [
+    ("WH-1000XM5 Wireless Headphones", "electronics", "sony", 379.00, 429.00, 24, "headphones"),
+    ("Galaxy Tab S9 11-inch", "electronics", "samsung", 649.00, 699.00, 12, "tablet"),
+    ("AirFryer XXL 7.2L", "home-living", "philips", 219.00, 259.00, 30, "airfryer"),
+    ("Linen Bedding Set — King", "home-living", "bosch", 149.00, 0.0, 18, "bedding"),
+    ("Air Zoom Pegasus 41", "sports", "nike", 139.00, 165.00, 40, "runningshoe"),
+    ("Ultraboost Light", "sports", "adidas", 189.00, 220.00, 22, "sneaker"),
+    ("OLED evo C4 55-inch", "electronics", "lg", 1299.00, 1499.00, 6, "television"),
+    ("Hydrating Face Serum 30ml", "beauty", "nivea", 29.00, 35.00, 80, "serum"),
+    ("Cordless Drill 18V", "home-living", "bosch", 129.00, 149.00, 15, "drill"),
+    ("Everyday Cotton Tee", "fashion", "nike", 34.00, 0.0, 120, "tshirt"),
+    ("Smart Watch Series 9", "electronics", "samsung", 429.00, 479.00, 20, "smartwatch"),
+    ("Ceramic Pour-Over Set", "home-living", "philips", 59.00, 69.00, 35, "coffee"),
+]
+
+STORE_ID = "ferixas-official"
+
+
+def _exists(db: Session, key: str) -> bool:
+    return db.get(Catalog, key) is not None
+
+
+def seed_demo_catalogue(db: Session) -> dict:
+    created = {"departments": 0, "brands": 0, "products": 0, "store": 0}
+
+    if not _exists(db, f"merchant:{STORE_ID}"):
+        put_row(db, "merchant", STORE_ID, {
+            "id": STORE_ID, "slug": STORE_ID, "name": "Ferixas",
+            "tagline": "The platform's own catalogue", "location": "Lagos",
+            "verified": True, "status": "active", "marketplaceEnabled": True,
+            "about": "Products sold and shipped by Ferixas.", "since": "2024",
+            "logo": PHOTO.format(seed="ferixas-logo"),
+            "image": PHOTO_WIDE.format(seed="ferixas-store"),
+        })
+        created["store"] = 1
+
+    for slug, name, photo_seed in DEPARTMENTS:
+        if _exists(db, f"department:{slug}"):
+            continue
+        put_row(db, "department", slug, {
+            "name": name, "title": name, "slug": slug, "status": "active",
+            "image": PHOTO.format(seed=photo_seed), "description": f"Shop {name.lower()}",
+        })
+        created["departments"] += 1
+
+    for slug, name in BRANDS:
+        if _exists(db, f"brand:{slug}"):
+            continue
+        put_row(db, "brand", slug, {"name": name, "title": name, "slug": slug,
+                                    "status": "active", "logo": PHOTO.format(seed=f"brand-{slug}")})
+        created["brands"] += 1
+
+    for index, (title, dept, brand, price, compare, stock, photo) in enumerate(PRODUCTS):
+        slug = title.lower().replace(" ", "-").replace("—", "").replace("--", "-")
+        if _exists(db, f"product:{slug}"):
+            continue
+        put_row(db, "product", slug, {
+                "title": title, "slug": slug, "status": "approved", "reviewStatus": "approved",
+                "origin": "platform", "owner_type": "platform", "merchantId": STORE_ID,
+                "merchantName": "Ferixas", "merchantSlug": STORE_ID,
+                "department": dept, "category": dept, "brand": brand,
+                "price": price, "compareAt": compare or None,
+                "cost": None, "stock": stock, "lowStockAt": 5,
+                "images": [PHOTO.format(seed=f"{photo}-{n}") for n in (1, 2, 3)],
+                "channels": {"marketplace": True, "store": True},
+                "description": f"{title} — sold and shipped by Ferixas.",
+                "rating": 4.5, "reviewCount": 12 + index,
+                "submittedAt": now().isoformat(),
+        })
+        created["products"] += 1
+
+    db.commit()
+    return created
