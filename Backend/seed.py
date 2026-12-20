@@ -45,19 +45,25 @@ def _home_sections() -> list[dict]:
     return [
         {
             "id": "sec_home_hero", "type": "hero_banner", "position": 0, "visible": True,
-            "kicker": "Welcome to Ferixas",
+            "kicker": "This week at Ferixas",
             "title": "Everything you need, from people you trust",
-            "subtitle": "Shop the platform's own catalogue alongside verified independent stores.",
+            "subtitle": "Shop the platform's own catalogue alongside verified independent stores. Every listing shows who sells it.",
             "ctaLabel": "Shop the sale", "ctaHref": "/browse",
             "secondaryLabel": "Explore stores", "secondaryHref": "/stores",
             "bannerUrl": photo.format("hero-main", "1600/700"),
-            "slides": [{"kind": "image", "src": photo.format("hero-main", "1600/700")}],
+            "slides": [{"kind": "image", "src": photo.format("hero-main", "1600/700")},
+                       {"kind": "image", "src": photo.format("hero-two", "1600/700")},
+                       {"kind": "image", "src": photo.format("hero-three", "1600/700")}],
             "overlay": {"enabled": True, "tone": "dark", "align": "left",
                         "vertical": "middle", "scrim": 45},
         },
         {
+            # The board's order, section for section: hero, promo bar, departments,
+            # picks, seller banner, new arrivals, brands, stores. Positions are the
+            # only thing that decides the order, so this list is the page.
             "id": "sec_home_strip", "type": "promo_strip", "position": 1, "visible": True,
-            "message": "Free delivery on qualifying orders", "href": "/shipping-policy",
+            "message": "Free delivery over $120", "subtitle": "Orders before 3pm ship today",
+            "ctaLabel": "Shop now", "href": "/shipping-policy",
         },
         {
             "id": "sec_home_departments", "type": "category_grid", "position": 2, "visible": True,
@@ -65,36 +71,76 @@ def _home_sections() -> list[dict]:
         },
         {
             "id": "sec_home_picks", "type": "product_grid", "position": 3, "visible": True,
-            "kicker": "Curated", "title": "Ferixas picks",
+            "kicker": "Curated", "title": "Ferixas picks", "layout": "add",
             "selectionMode": "automatic", "source": "best_sellers",
-            "presentation": "standard", "limit": 8,
+            "presentation": "standard", "limit": 4,
         },
         {
-            "id": "sec_home_brands", "type": "brand_carousel", "position": 4, "visible": True,
-            "kicker": "Brands", "title": "Shop by brand", "limit": 8,
-        },
-        {
-            "id": "sec_home_stores", "type": "featured_stores", "position": 5, "visible": True,
-            "kicker": "Trusted", "title": "Featured stores", "limit": 4,
-        },
-        {
-            "id": "sec_home_carousel", "type": "product_carousel", "position": 6, "visible": True,
-            "kicker": "New in", "title": "Just arrived",
-            "selectionMode": "automatic", "source": "newest_arrivals",
-            "presentation": "standard", "limit": 8,
-        },
-        {
-            "id": "sec_home_slot", "type": "promo_slots", "position": 7, "visible": True,
-            "title": "Offers", "limit": 2,
-        },
-        {
-            "id": "sec_home_slim", "type": "hero_slim", "position": 8, "visible": True,
-            "kickear": "", "title": "Become a seller on Ferixas",
-            "subtitle": "Reach buyers across the region.",
+            "id": "sec_home_slim", "type": "hero_slim", "position": 4, "visible": True,
+            "kicker": "Become a seller", "title": "Reach buyers across the region",
+            "subtitle": "List your catalogue, set your prices, and sell alongside Ferixas.",
             "ctaLabel": "Start selling", "ctaHref": "/login",
             "bannerUrl": photo.format("hero-slim", "1600/300"),
         },
+        {
+            "id": "sec_home_carousel", "type": "product_carousel", "position": 5, "visible": True,
+            "kicker": "New in", "title": "Just arrived",
+            "selectionMode": "automatic", "source": "newest_arrivals",
+            "presentation": "standard", "limit": 4,
+        },
+        {
+            "id": "sec_home_brands", "type": "brand_carousel", "position": 6, "visible": True,
+            "kicker": "Brands", "title": "Shop by brand", "limit": 8,
+        },
+        {
+            "id": "sec_home_stores", "type": "featured_stores", "position": 7, "visible": True,
+            "kicker": "Trusted", "title": "Featured stores", "limit": 4,
+        },
+        {
+            "id": "sec_home_slot", "type": "promo_slots", "position": 8, "visible": True,
+            "title": "Offers", "limit": 2,
+        },
     ]
+
+
+def _position(row: object) -> int:
+    """Sections sort on a number; stored JSON may hold a string or nothing."""
+    try:
+        return int((row or {}).get("position") or 0)  # type: ignore[union-attr]
+    except (TypeError, ValueError):
+        return 0
+
+
+def _align_home_sections(current: list) -> tuple[list, bool]:
+    """Put a stored homepage onto the seeded order without losing anything.
+
+    Only fields the seed declares are written; anything else an operator put on
+    a section survives. Returns whether the document actually changed.
+    """
+    wanted = {section["id"]: section for section in _home_sections()}
+    touched = False
+    merged: list = []
+    for section in current:
+        if not isinstance(section, dict):
+            merged.append(section)
+            continue
+        target = wanted.get(str(section.get("id") or ""))
+        if not target:
+            merged.append(section)
+            continue
+        updated = {**section, **{key: value for key, value in target.items() if key != "id"}}
+        if updated != section:
+            touched = True
+        merged.append(updated)
+
+    present = {str(section.get("id") or "") for section in merged if isinstance(section, dict)}
+    for section_id, section in wanted.items():
+        if section_id not in present:
+            merged.append(section)
+            touched = True
+
+    merged.sort(key=lambda row: _position(row))
+    return merged, touched
 
 
 def seed_platform_pages(db: Session) -> dict:
@@ -135,10 +181,20 @@ def seed_platform_pages(db: Session) -> dict:
             data["kind"] = kind
             changed = True
         # A homepage that has never been composed gets the default composition.
-        # One that has been edited keeps exactly what the operator built.
-        if doc_type == "marketplace_home" and not data.get("sections"):
-            data["sections"] = _home_sections()
-            changed = True
+        # One that has been composed is brought onto the current order by section
+        # id: the board's sequence is page structure, not content, so leaving a
+        # document on an older sequence means the page never matches the board.
+        # Sections an operator added that the seed does not know are left alone,
+        # and they keep their position after the seeded ones.
+        if doc_type == "marketplace_home":
+            if not data.get("sections"):
+                data["sections"] = _home_sections()
+                changed = True
+            else:
+                merged, touched = _align_home_sections(data["sections"])
+                if touched:
+                    data["sections"] = merged
+                    changed = True
         if changed:
             document.data = data
 
