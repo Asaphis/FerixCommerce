@@ -14,6 +14,12 @@
  * Breakpoint: 820px, the board's own, not Tailwind's 1024px.
  */
 
+html {
+  /* A scrollbar appearing shifts every sticky and centred element by its width;
+     this keeps the gutter reserved so nothing moves between pages. */
+  scrollbar-gutter: stable;
+}
+
 .fxb-root,
 body {
   --fxb-bg: #14100d;
@@ -25,6 +31,7 @@ body {
   --fxb-red: #e23d2b;
   --fxb-text: #fff;
   --fxb-muted: #9a8f85;
+  overflow-x: clip;
 }
 
 .fxb-lbl {
@@ -348,6 +355,9 @@ body {
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   padding: 0 12px 6px;
+  /* Cards size to their own content. Stretching them to the tallest in the row
+     is what made a short card look like it was floating in dead space. */
+  align-items: start;
 }
 .fxb-grid > * {
   min-width: 0;
