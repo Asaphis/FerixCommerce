@@ -16,7 +16,7 @@ import { inputClass, selectClass } from "@/components/ops/table";
  * contract changed.
  */
 
-type LibraryAsset = { url: string; label: string };
+type LibraryAsset = { url: string; label: string; ref?: string };
 type Props = {
   urlName: string;
   fileName: string;
@@ -48,6 +48,8 @@ export function MediaUploadField({
 }: Props) {
   const [url, setUrl] = useState(defaultUrl);
   const [libraryUrl, setLibraryUrl] = useState(selectedLibraryUrl);
+  // What gets saved: an asset reference survives a change of storage, the URL does not.
+  const [libraryRef, setLibraryRef] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [query, setQuery] = useState("");
   const [browsing, setBrowsing] = useState(false);
@@ -77,8 +79,11 @@ export function MediaUploadField({
     if (fileInput.current) fileInput.current.value = "";
   }
 
-  function choose(assetUrl: string) {
-    setLibraryUrl(assetUrl === libraryUrl ? "" : assetUrl);
+  function choose(asset: Pick<LibraryAsset, "url" | "ref">) {
+    const assetUrl = asset.url;
+    const next = assetUrl === libraryUrl ? "" : assetUrl;
+    setLibraryUrl(next);
+    setLibraryRef(next ? asset.ref ?? "" : "");
     if (assetUrl !== libraryUrl) {
       setUrl("");
       clearFile();
@@ -90,7 +95,7 @@ export function MediaUploadField({
     <div className="grid min-w-0 gap-3">
       {kindName ? <input type="hidden" name={kindName} value={isVideo ? "video" : "image"} /> : null}
       {libraryAssets ? (
-        <input type="hidden" name={libraryName} value={libraryUrl} />
+        <input type="hidden" name={libraryName} value={libraryRef || libraryUrl} />
       ) : null}
 
       {libraryAssets ? (
@@ -138,7 +143,7 @@ export function MediaUploadField({
                           <li key={asset.url}>
                             <button
                               type="button"
-                              onClick={() => choose(asset.url)}
+                              onClick={() => choose(asset)}
                               className={current
                                 ? "group block w-full cursor-pointer overflow-hidden rounded-[.45rem] border-2 border-signal bg-panel-2 text-left"
                                 : "group block w-full cursor-pointer overflow-hidden rounded-[.45rem] border border-hairline bg-panel-2 text-left transition-colors hover:border-signal/50"}
