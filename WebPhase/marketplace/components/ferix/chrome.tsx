@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart, Search, ShoppingBag } from "lucide-react";
+import { Search, ShoppingBag } from "lucide-react";
 import type { AccountUser, Category } from "@/lib/api";
 import { FerixMark } from "@/components/ferix/marks";
 import { money } from "@/lib/format";
@@ -29,8 +29,6 @@ export function FerixHeader({
   return (
     <header className="fxb-header">
       <div className="fxb-bar">
-        <FerixMobileMenu categories={categories} user={user} />
-
         <Link href="/" className="fxb-logo" aria-label="Ferixas home">
           <span className="fxb-mark">F</span>
           <span className="fxb-word">Ferixas</span>
@@ -38,29 +36,24 @@ export function FerixHeader({
 
         <form action="/search" className="fxb-search" style={{ display: "flex" }}>
           <Search width={15} height={15} style={{ flex: "0 0 auto", color: "var(--fxb-muted)" }} />
-          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
-            Search products, brands and stores
-          </span>
+          <span className="fxb-sr">Search products, brands and stores</span>
           <input type="search" name="q" placeholder="Search products, brands, stores" />
         </form>
 
-        <Link
-          href={user ? "/account/wishlist" : "/login?return=/account/wishlist"}
-          className="fxb-ico fxb-hide-sm"
-          aria-label="Saved"
-          title="Saved"
-        >
-          <Heart width={16} height={16} />
-        </Link>
+        {/* Cart, then the menu: the menu is the last thing on the right where a
+            thumb expects it, and the wishlist icon is gone from the bar because
+            Saved is already a destination in the bottom pill. */}
         <Link
           href="/cart"
-          className="fxb-ico fxb-hide-sm"
+          className="fxb-ico"
           aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
           title={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
         >
           <ShoppingBag width={16} height={16} />
           <span className="fxb-n">{cartCount > 99 ? "99+" : cartCount}</span>
         </Link>
+
+        <FerixMobileMenu categories={categories} user={user} />
       </div>
     </header>
   );

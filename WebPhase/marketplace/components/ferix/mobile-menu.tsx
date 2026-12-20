@@ -127,7 +127,7 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
                         <span className="fxb-avatar">{user.avatarInitials}</span>
                         <span style={{ flex: 1, minWidth: 0 }}>
                           <b>{user.name}</b>
-                          <small>View your account</small>
+                          <small>{user.email}</small>
                         </span>
                         <ChevronRight width={17} height={17} className="fxb-chev" />
                       </Link>
@@ -143,7 +143,7 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
                     )}
                   </div>
 
-                  <form action="/search" className="fxb-sheet-pad" style={{ paddingTop: 0 }}>
+                  <form action="/search" className="fxb-sheet-pad" style={{ paddingTop: 0, paddingBottom: 4 }}>
                     <label className="fxb-search" style={{ maxWidth: "none", margin: 0, width: "100%" }}>
                       <Search width={15} height={15} style={{ flex: "0 0 auto", color: "var(--fxb-muted)" }} />
                       <span className="fxb-sr">Search products, stores and categories</span>
@@ -151,60 +151,61 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
                     </label>
                   </form>
 
-                  <div className="fxb-group">
+                  {/* Departments are chips, not six rows: the whole group is
+                      one line of the sheet instead of a third of the screen. */}
+                  <div className="fxb-sheet-block">
                     <p className="fxb-glabel">Departments</p>
-                    <Link href="/departments" className="fxb-row">
-                      <LayoutGrid width={19} height={19} />
-                      <span className="fxb-row-t">All departments</span>
-                      <ChevronRight width={16} height={16} className="fxb-chev" />
-                    </Link>
-                    {categories
-                      .filter((category) => category.showInNav !== false)
-                      .map((category) => (
-                        <Link key={category.slug} href={`/category/${category.slug}`} className="fxb-row">
-                          <LayoutGrid width={19} height={19} />
-                          <span className="fxb-row-t">{category.name}</span>
-                          <span className="fxb-row-meta">{category.count}</span>
-                          <ChevronRight width={16} height={16} className="fxb-chev" />
+                    <div className="fxb-chipwrap">
+                      <Link href="/departments" className="fxb-chip fxb-on">
+                        All
+                      </Link>
+                      {categories
+                        .filter((category) => category.showInNav !== false)
+                        .map((category) => (
+                          <Link key={category.slug} href={`/category/${category.slug}`} className="fxb-chip">
+                            {category.name}
+                          </Link>
+                        ))}
+                    </div>
+                  </div>
+
+                  {/* Account shortcuts are tiles in a grid, so seven destinations
+                      cost three short lines rather than seven full-width rows. */}
+                  <div className="fxb-sheet-block">
+                    <p className="fxb-glabel">Your account</p>
+                    <div className="fxb-tiles">
+                      {ACCOUNT_LINKS.map(({ href, label, Icon }) => (
+                        <Link
+                          key={href}
+                          href={user ? href : `/login?return=${encodeURIComponent(href)}`}
+                          className="fxb-tile"
+                        >
+                          <Icon width={18} height={18} />
+                          <span>{label}</span>
                         </Link>
                       ))}
+                    </div>
                   </div>
 
-                  <div className="fxb-group">
-                    <p className="fxb-glabel">Your account</p>
-                    {ACCOUNT_LINKS.map(({ href, label, Icon }) => (
-                      <Link
-                        key={href}
-                        href={user ? href : `/login?return=${encodeURIComponent(href)}`}
-                        className="fxb-row"
-                      >
-                        <Icon width={19} height={19} />
-                        <span className="fxb-row-t">{label}</span>
-                        <ChevronRight width={16} height={16} className="fxb-chev" />
-                      </Link>
-                    ))}
-                  </div>
-
-                  <div className="fxb-group">
-                    <p className="fxb-glabel">Shopping with us</p>
-                    {INFO_LINKS.map(({ href, label, Icon }) => (
-                      <Link key={href} href={href} className="fxb-row">
-                        <Icon width={19} height={19} />
-                        <span className="fxb-row-t">{label}</span>
-                        <ChevronRight width={16} height={16} className="fxb-chev" />
-                      </Link>
-                    ))}
+                  <div className="fxb-sheet-block">
+                    <p className="fxb-glabel">More</p>
+                    <div className="fxb-tiles">
+                      {INFO_LINKS.map(({ href, label, Icon }) => (
+                        <Link key={href} href={href} className="fxb-tile">
+                          <Icon width={18} height={18} />
+                          <span>{label}</span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
 
                   {user ? (
-                    <div className="fxb-sheet-pad" style={{ paddingTop: 4 }}>
-                      <form action={signOutAction}>
-                        <button type="submit" className="fxb-row fxb-row-signout">
-                          <LogOut width={19} height={19} />
-                          <span className="fxb-row-t">Sign out</span>
-                        </button>
-                      </form>
-                    </div>
+                    <form action={signOutAction} className="fxb-sheet-pad" style={{ paddingTop: 0 }}>
+                      <button type="submit" className="fxb-signout">
+                        <LogOut width={16} height={16} />
+                        Sign out
+                      </button>
+                    </form>
                   ) : null}
                 </div>
               </div>
