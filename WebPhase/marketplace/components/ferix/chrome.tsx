@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart, Search, ShoppingBag, User2 } from "lucide-react";
+import { Heart, Search, ShoppingBag } from "lucide-react";
 import type { AccountUser, Category } from "@/lib/api";
 import { FerixMark } from "@/components/ferix/marks";
 import { money } from "@/lib/format";
@@ -53,14 +53,11 @@ export function FerixHeader({
           <Heart width={16} height={16} />
         </Link>
         <Link
-          href={user ? "/account" : "/login"}
+          href="/cart"
           className="fxb-ico fxb-hide-sm"
-          aria-label={user ? user.name.split(" ")[0] : "Account"}
-          title={user ? user.name.split(" ")[0] : "Account"}
+          aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+          title={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
         >
-          <User2 width={16} height={16} />
-        </Link>
-        <Link href="/cart" className="fxb-ico" aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}>
           <ShoppingBag width={16} height={16} />
           <span className="fxb-n">{cartCount > 99 ? "99+" : cartCount}</span>
         </Link>

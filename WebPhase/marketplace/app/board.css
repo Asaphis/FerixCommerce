@@ -102,8 +102,11 @@ body {
      a readable width on a narrow one. */
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 620px;
-  margin-inline: auto;
+  /* On a phone the header is logo, search, nothing else, so the field takes the
+     whole remaining row. The cap and the centring only matter once the desktop
+     actions are beside it. */
+  max-width: none;
+  margin-inline: 0;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -685,5 +688,9 @@ body {
   }
   .fxb-bar {
     padding: 14px 16px;
+  }
+  .fxb-search {
+    max-width: 620px;
+    margin-inline: auto;
   }
 }
