@@ -14,7 +14,9 @@ os.environ["DATABASE_URL"] = f"sqlite:///{_DB.name}"
 os.environ["FERIXAS_ENV"] = "test"
 
 from core import Base, MediaAsset, SessionLocal, engine  # noqa: E402
-from media_refs import is_media_ref, media_ref, resolve_media_list, resolve_media_ref  # noqa: E402
+from media_refs import (  # noqa: E402
+    is_media_ref, media_ref, resolve_media_list, resolve_media_ref, resolve_media_tree,
+)
 
 
 class MediaRefTest(unittest.TestCase):
@@ -68,6 +70,23 @@ class MediaRefTest(unittest.TestCase):
             "",
             "https://cdn.example.test/clip.mp4",
         ])
+
+    def test_a_section_resolves_everywhere_it_carries_media(self):
+        # Sections hold media in several places, and new section types add more.
+        # The walk covers a field nobody remembered to register.
+        section = {
+            "id": "sec_hero", "type": "hero_banner", "bannerUrl": "asset:med_cover",
+            "slides": [{"kind": "image", "src": "asset:med_cover"},
+                       {"kind": "video", "src": "asset:med_clip"}],
+            "title": "Left alone",
+            "empty": None,
+        }
+        resolved = resolve_media_tree(self.db, section)
+        self.assertEqual(resolved["bannerUrl"], "https://cdn.example.test/cover.jpg")
+        self.assertEqual(resolved["slides"][0]["src"], "https://cdn.example.test/cover.jpg")
+        self.assertEqual(resolved["slides"][1]["src"], "https://cdn.example.test/clip.mp4")
+        self.assertEqual(resolved["title"], "Left alone")
+        self.assertIsNone(resolved["empty"])
 
     def test_query_strings_and_empty_values_are_not_mistaken_for_references(self):
         for value in ("", None, 0, "asset:", "https://x.test/asset:1"):

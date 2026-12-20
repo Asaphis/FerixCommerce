@@ -768,7 +768,8 @@ def home():
         } if sale else set()
 
         doc = db.get(ContentDocument, "doc_marketplace_home")
-        published_sections = visible_published_sections(doc)
+        from media_refs import resolve_media_tree
+        published_sections = resolve_media_tree(db, visible_published_sections(doc))
         content = {"sections": published_sections}
         section_diagnostics = _section_diagnostics(db, doc, published_sections)
         units_by_window = _paid_units_by_window(db, published_sections, paid_units)

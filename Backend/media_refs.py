@@ -49,3 +49,20 @@ def resolve_media_list(db: Session, values: object) -> object:
     if not isinstance(values, list):
         return values
     return [resolve_media_ref(db, item) for item in values]
+
+
+def resolve_media_tree(db: Session, node: object) -> object:
+    """Resolve every reference inside a stored structure.
+
+    Sections carry media in several places - bannerUrl, image, slide sources,
+    advert art - and the set grows as section types are added. Walking the
+    structure means a new field is covered without anyone remembering to
+    register it.
+    """
+    if isinstance(node, str):
+        return resolve_media_ref(db, node)
+    if isinstance(node, list):
+        return [resolve_media_tree(db, item) for item in node]
+    if isinstance(node, dict):
+        return {key: resolve_media_tree(db, value) for key, value in node.items()}
+    return node
