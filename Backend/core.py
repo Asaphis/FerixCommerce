@@ -1256,6 +1256,36 @@ def paid_marketplace_product_units(db: Session, days: Optional[int] = None) -> d
     return counts
 
 
+def marketplace_brand() -> dict:
+    """The storefront brand palette a merchant profile renders with.
+
+    This used to be a literal palette in the middle of the query, which meant a
+    re-skin of the marketplace silently left every store card, storefront header
+    and seller badge on the old colours. It is configuration now: an operator
+    changes the environment, not the code.
+    """
+    def colour(name: str, fallback: str) -> str:
+        return (os.getenv(name) or fallback).strip() or fallback
+
+    try:
+        radius = int(os.getenv("FERIXAS_BRAND_RADIUS", "12"))
+    except ValueError:
+        radius = 12
+
+    return {
+        "template": "FERIXAS",
+        "canvas": colour("FERIXAS_BRAND_CANVAS", "#14100d"),
+        "surface": colour("FERIXAS_BRAND_SURFACE", "#1e1815"),
+        "ink": colour("FERIXAS_BRAND_INK", "#ffffff"),
+        "muted": colour("FERIXAS_BRAND_MUTED", "#9a8f85"),
+        "accent": colour("FERIXAS_BRAND_ACCENT", "#f5a623"),
+        "accentInk": colour("FERIXAS_BRAND_ACCENT_INK", "#14100d"),
+        "displayFont": os.getenv("FERIXAS_BRAND_DISPLAY_FONT", ""),
+        "radius": radius,
+        "hero": "",
+    }
+
+
 def store_card(db: Session, merchant: dict) -> dict:
     merchant_id = str(merchant.get("id") or "")
     owned = [p for p in seller_products(db, merchant_id) if marketplace_product_available(db, p)]
@@ -1267,11 +1297,7 @@ def store_card(db: Session, merchant: dict) -> dict:
     public_fields = ("id", "slug", "name", "tagline", "location", "verified", "since", "logo", "image", "about")
     return {
         **{key: merchant[key] for key in public_fields if key in merchant},
-        "brand": {
-            "template": "FERIXAS", "canvas": "#fbf8f2", "surface": "#ffffff",
-            "ink": "#17242e", "muted": "#6c7882", "accent": "#e4572e",
-            "accentInk": "#ffffff", "displayFont": "", "radius": 12, "hero": "",
-        },
+        "brand": marketplace_brand(),
         **({"businessEmail": merchant.get("businessEmail", "")} if merchant.get("showBusinessEmail") and merchant.get("businessEmail") else {}),
         **({"businessPhone": merchant.get("businessPhone", "")} if merchant.get("showPhone") and merchant.get("businessPhone") else {}),
         "productCount": len(owned),

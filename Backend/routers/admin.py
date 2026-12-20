@@ -27,6 +27,7 @@ from core import (
     find_category, put_row, drop_row, seller_catalog_products, seller_products,
     remove_media_blob, require_permission, require_staff, rows_of, storage_info,
     sync_pending_media, upload_media_blob, validate_media_upload, verify_password, hash_password, BOOTSTRAP_SECRET,
+    marketplace_brand,
 )
 from seed import seed_platform_pages
 
@@ -477,7 +478,7 @@ def _merchant_row(db, merchant: dict) -> dict:
         "surface": str(brand_data.get("surface") or "#ffffff"),
         "ink": str(brand_data.get("ink") or "#17242e"),
         "muted": str(brand_data.get("muted") or "#6c7882"),
-        "accent": str(brand_data.get("accent") or "#e4572e"),
+        "accent": str(brand_data.get("accent") or marketplace_brand()["accent"]),
         "accentInk": str(brand_data.get("accentInk") or "#ffffff"),
     }
     return {
