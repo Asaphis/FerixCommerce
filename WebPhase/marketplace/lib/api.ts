@@ -73,6 +73,10 @@ export type Product = {
   merchantId: string;
   merchantName: string;
   merchantSlug: string;
+  /** Who is selling this: the platform's own catalogue, or an independent store. */
+  ownership?: "platform" | "seller";
+  /** Display name for the seller line: "Ferixas" for the platform's own listings. */
+  soldBy?: string;
   brand?: string;
   brandSlug?: string;
   brandName?: string;

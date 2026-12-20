@@ -82,6 +82,16 @@ export function ProductCard({
             </span>
           ) : null}
           {showDiscountBadges && discount ? <Pill tone="ember">−{discount}%</Pill> : null}
+          {/* The platform's own listings are marked, so a shopper can tell our
+              catalogue from an independent store's at a glance. */}
+          {product.ownership === "platform" ? (
+            <span
+              title="Sold and shipped by Ferixas"
+              className="inline-flex items-center rounded-[3px] bg-ink px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-bone"
+            >
+              Ferixas
+            </span>
+          ) : null}
           {product.stockStatus === "limited" ? <Pill tone="warn">Limited availability</Pill> : null}
           {product.stockStatus === "out_of_stock" ? <Pill tone="danger">Sold out</Pill> : null}
           {showRemaining && sectionRemaining > 0 && product.stockStatus !== "out_of_stock" ? (
@@ -93,9 +103,15 @@ export function ProductCard({
       </Link>
 
       <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
-        <Link href={`/store/${product.merchantSlug}`} className="block truncate font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft transition-colors hover:text-ember sm:text-[11px] sm:tracking-[0.14em]">
-          {product.merchantName}
-        </Link>
+        {product.ownership === "platform" ? (
+          <span className="block truncate font-mono text-[11px] uppercase tracking-[0.12em] text-ink sm:text-[11px] sm:tracking-[0.14em]">
+            {product.soldBy || "Ferixas"}
+          </span>
+        ) : (
+          <Link href={`/store/${product.merchantSlug}`} className="block truncate font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft transition-colors hover:text-ember sm:text-[11px] sm:tracking-[0.14em]">
+            {product.soldBy || product.merchantName}
+          </Link>
+        )}
         <Link href={href} style={{ color: safeColor(display?.textColor) }} className="mt-1 line-clamp-2 min-h-[2.75em] font-display text-[12.5px] font-semibold leading-snug text-ink transition-colors group-hover:text-ember sm:mt-1.5 sm:text-[14.5px]">
           {product.title}
         </Link>
