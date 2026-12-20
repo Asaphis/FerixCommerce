@@ -103,6 +103,30 @@ def _home_sections() -> list[dict]:
     ]
 
 
+def _product_sections() -> list[dict]:
+    """The product page template.
+
+    The storefront draws the gallery, buy box, delivery block and reviews only
+    when the page document publishes them, so a product page whose document was
+    created empty showed a breadcrumb and nothing else. These four are the
+    template every product page starts with.
+    """
+    return [
+        {"id": "sec_product_gallery", "type": "product_gallery", "position": 0, "visible": True,
+         "title": "Gallery"},
+        {"id": "sec_product_buy_box", "type": "buy_box", "position": 1, "visible": True,
+         "title": "Buy box"},
+        {"id": "sec_product_delivery", "type": "delivery_block", "position": 2, "visible": True,
+         "title": "Delivery and returns"},
+        {"id": "sec_product_reviews", "type": "reviews", "position": 3, "visible": True,
+         "title": "Reviews"},
+        {"id": "sec_related", "type": "product_carousel", "position": 4, "visible": True,
+         "title": "Related products", "kicker": "More from this store",
+         "selectionMode": "automatic", "source": "related",
+         "presentation": "standard", "layout": "horizontal", "limit": 8},
+    ]
+
+
 def _position(row: object) -> int:
     """Sections sort on a number; stored JSON may hold a string or nothing."""
     try:
@@ -156,6 +180,8 @@ def seed_platform_pages(db: Session) -> dict:
             data: dict = {"sections": [], "kind": kind}
             if doc_type == "marketplace_home":
                 data["sections"] = _home_sections()
+            elif doc_type == "marketplace_product":
+                data["sections"] = _product_sections()
             db.add(ContentDocument(
                 id=doc_id,
                 owner_type="platform",
@@ -186,6 +212,12 @@ def seed_platform_pages(db: Session) -> dict:
         # document on an older sequence means the page never matches the board.
         # Sections an operator added that the seed does not know are left alone,
         # and they keep their position after the seeded ones.
+        # A product page with no template draws nothing, because the storefront
+        # asks the document what to render before it renders it.
+        if doc_type == "marketplace_product" and not data.get("sections"):
+            data["sections"] = _product_sections()
+            changed = True
+
         if doc_type == "marketplace_home":
             if not data.get("sections"):
                 data["sections"] = _home_sections()
