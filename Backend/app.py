@@ -1704,3 +1704,23 @@ def public_seller_profile(merchant_id: str):
 
 
 # ── Public Catalog: strictly approved only ─────────────────────────────────
+
+@app.get("/admin/cms/diagnostics")
+def admin_cms_diagnostics(pageType: str = "marketplace_home",
+                          session: Optional[str] = Header(None, alias="X-Ferix-Session")):
+    """Why each section of a platform page does or does not reach the shop.
+
+    The storefront already computes this so it can explain its own output. The
+    same answer is what an operator needs while composing a page, so it is
+    exposed here instead of leaving them to guess why a saved section is absent.
+    """
+    from core import ContentDocument, require_permission, require_staff, visible_published_sections
+
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        document = db.scalar(select(ContentDocument).where(
+            ContentDocument.owner_type == "platform",
+            ContentDocument.document_type == pageType,
+        ))
+        return _section_diagnostics(db, document, visible_published_sections(document))
