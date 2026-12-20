@@ -158,8 +158,18 @@ def seed_demo_catalogue(db: Session) -> dict:
         wanted = next((tags for key, tags in PRODUCT_COLLECTIONS.items() if key in slug), None)
         if not wanted:
             continue
+        patch: dict = {}
         if sorted(data.get("collections") or []) != sorted(wanted):
-            put_row(db, "product", slug, {**data, "collections": list(wanted)})
+            patch["collections"] = list(wanted)
+        if not data.get("bullets"):
+            brand_name = dict((b[0], b[1]) for b in BRANDS).get(str(data.get("brand") or ""), data.get("brand"))
+            patch["bullets"] = [
+                f"{data.get('title') or slug} from {brand_name}",
+                f"Ships from {str(data.get('department') or 'stock').replace('-', ' ')} in 2-5 working days",
+                "30-day returns, one cart across every store",
+            ]
+        if patch:
+            put_row(db, "product", slug, {**data, **patch})
             created["backfilled"] = created.get("backfilled", 0) + 1
 
     db.commit()
