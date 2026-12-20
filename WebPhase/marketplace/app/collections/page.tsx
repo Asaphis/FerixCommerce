@@ -24,7 +24,7 @@ export default async function CollectionsPage() {
         }
       />
 
-      <div className="mx-auto max-w-[1360px] px-4 py-7 lg:px-6 lg:py-9">
+      <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-7 lg:px-6 lg:py-9">
         {feed.collections.length ? (
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
             {feed.collections.map((collection) => (

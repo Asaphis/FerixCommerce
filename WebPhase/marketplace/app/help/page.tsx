@@ -67,7 +67,7 @@ const TOPICS = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8 lg:px-6">
+    <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Help</h1>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

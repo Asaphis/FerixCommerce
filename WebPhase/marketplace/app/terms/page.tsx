@@ -111,7 +111,7 @@ const CLAUSES: Clause[] = [
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8 lg:px-6">
+    <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Terms of service</h1>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
         Last updated 1 October 2026 · Applies to every Ferixas marketplace

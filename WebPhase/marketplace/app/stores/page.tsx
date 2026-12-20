@@ -31,7 +31,7 @@ export default async function StoresPage({
         }
       />
 
-      <div className="mx-auto max-w-[1360px] px-4 py-7 lg:px-6 lg:py-9">
+      <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-7 lg:px-6 lg:py-9">
         <AutoForm action="/stores" method="get" className="flex flex-wrap items-center gap-3">
           <input
             name="q"

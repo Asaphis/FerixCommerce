@@ -11,7 +11,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
 
   if (!cart.lines.length) {
     return (
-      <div className="mx-auto max-w-[1360px] px-4 py-16">
+      <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-16">
         <EmptyState
           title="Your cart is empty"
           body="Items you add from the marketplace appear here."
@@ -22,7 +22,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
   }
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8">
+    <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8">
       {query.error ? (
         <p role="alert" className="mb-4 rounded-[3px] border border-ember/40 bg-ember/8 px-3.5 py-3 text-[12.5px] text-ember">
           {query.error}

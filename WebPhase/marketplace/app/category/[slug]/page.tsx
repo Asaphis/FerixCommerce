@@ -39,7 +39,7 @@ export default async function CategoryPage({
   return (
     <>
       <section className="border-b border-line-warm bg-gradient-to-b from-panel to-bone">
-        <div className="mx-auto max-w-[1360px] px-4 pb-6 pt-5 lg:px-6 lg:pb-8 lg:pt-7">
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 pb-6 pt-5 lg:px-6 lg:pb-8 lg:pt-7">
           <nav className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft lg:mx-0 lg:px-0">
             <Link href="/" className="transition-colors hover:text-ember">Home</Link>
             <span className="text-ink-soft/50">/</span>

@@ -23,7 +23,7 @@ export default async function BrandsPage() {
           </div>
         }
       />
-      <div className="mx-auto max-w-[1360px] px-4 py-7 lg:px-6 lg:py-9">
+      <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-7 lg:px-6 lg:py-9">
       {brands.length ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {brands.map((brand) => {

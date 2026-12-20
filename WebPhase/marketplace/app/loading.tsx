@@ -1,7 +1,7 @@
 /** Route-level loading skeleton: a generic page — header lines plus a card grid. */
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8" aria-busy="true">
+    <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8" aria-busy="true">
       <span className="sr-only">Loading this page</span>
 
       <div className="h-3 w-24 animate-pulse rounded-[2px] bg-bone-soft" />

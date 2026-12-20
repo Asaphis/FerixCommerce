@@ -67,7 +67,7 @@ export default async function CheckoutPage({
   const step = chosenAddress ? 2 : 1;
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-8">
+    <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8">
       <h1 className="mt-2 font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">
         {step === 1 ? "Where should this go?" : "Review your delivery"}
       </h1>
