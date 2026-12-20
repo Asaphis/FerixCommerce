@@ -51,7 +51,7 @@ export default async function OrderDetailPage({
         <>
           <Link
             href="/account/orders"
-            className="inline-flex items-center gap-2 rounded-[2px] border border-line-warm bg-white px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+            className="inline-flex items-center gap-2 rounded-[2px] border border-line-warm bg-panel px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
           >
             <ArrowLeft width={13} height={13} /> All orders
           </Link>
@@ -141,7 +141,7 @@ export default async function OrderDetailPage({
           <div className="mt-2 flex flex-wrap gap-2">
             <Link
               href="/help"
-              className="inline-flex items-center gap-2 rounded-[2px] bg-lime px-3.5 py-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-void transition-colors hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-[2px] bg-lime px-3.5 py-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-void transition-colors hover:bg-panel-hi"
             >
               <MessageSquare width={14} height={14} /> Get help with this order
             </Link>
@@ -160,7 +160,7 @@ export default async function OrderDetailPage({
         <div className="space-y-3">
           <h2 className="font-display text-[17px] font-semibold text-ink">What's in this order</h2>
           {merchants.map((merchant) => (
-            <section key={merchant.id} className="overflow-hidden rounded-[3px] border border-line-warm bg-white">
+            <section key={merchant.id} className="overflow-hidden rounded-[3px] border border-line-warm bg-panel">
               <header className="flex items-center gap-3 border-b border-line-warm px-3.5 py-3 lg:px-5">
                 <span
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] font-display text-[14px] font-extrabold"
@@ -206,7 +206,7 @@ export default async function OrderDetailPage({
           <div className="flex flex-wrap gap-2">
             <Link
               href="/browse"
-              className="inline-flex items-center gap-2 rounded-[2px] border border-ink/20 bg-white px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink"
+              className="inline-flex items-center gap-2 rounded-[2px] border border-ink/20 bg-panel px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink"
             >
               <Package width={13} height={13} /> Keep shopping
             </Link>
@@ -215,7 +215,7 @@ export default async function OrderDetailPage({
 
         {/* ── delivery, payment ──────────────────────────────────── */}
         <aside className="space-y-3">
-          <section className="rounded-[3px] border border-line-warm bg-white p-3.5 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-3.5 lg:p-5">
             <p className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">
               <MapPin width={13} height={13} className="text-ember" /> Delivering to
             </p>
@@ -238,7 +238,7 @@ export default async function OrderDetailPage({
             </p>
           </section>
 
-          <section className="rounded-[3px] border border-line-warm bg-white p-3.5 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-3.5 lg:p-5">
             <p className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">
               <CreditCard width={13} height={13} className="text-ember" /> Payment
             </p>

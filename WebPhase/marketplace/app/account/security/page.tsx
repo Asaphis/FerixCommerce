@@ -23,7 +23,7 @@ export default async function SecurityPage() {
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-4">
-          <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
             <div className="flex items-start gap-3">
               <KeyRound width={16} height={16} className="mt-0.5 shrink-0 text-ember" />
               <div className="min-w-0 flex-1">
@@ -45,7 +45,7 @@ export default async function SecurityPage() {
             </div>
           </section>
 
-          <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
             <div className="flex items-start gap-3">
               <Monitor width={16} height={16} className="mt-0.5 shrink-0 text-ember" />
               <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export default async function SecurityPage() {
         </div>
 
         <div className="space-y-4">
-          <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck width={15} height={15} className="text-ember" />
               <h2 className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Account</h2>

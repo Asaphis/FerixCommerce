@@ -104,12 +104,12 @@ export function MediaHero({
                 {showButtons && (ctaLabel || secondaryLabel) ? (
                   <div className="mt-3 flex flex-wrap gap-2 sm:mt-5">
                     {ctaLabel ? (
-                      <Link href={ctaHref || "/browse"} className="inline-flex min-h-10 w-fit items-center gap-2 bg-white px-4 py-2 text-[12px] font-bold text-[#bd421e] transition-colors hover:bg-[#fff3ed] sm:min-h-11 sm:px-5 sm:text-[13px]">
+                      <Link href={ctaHref || "/browse"} className="inline-flex min-h-10 w-fit items-center gap-2 bg-panel px-4 py-2 text-[12px] font-bold text-[#e23d2b] transition-colors hover:bg-[#2a2018] sm:min-h-11 sm:px-5 sm:text-[13px]">
                         {ctaLabel}<ArrowRight width={14} height={14} />
                       </Link>
                     ) : null}
                     {secondaryLabel ? (
-                      <Link href={secondaryHref || "/browse"} className="inline-flex min-h-10 w-fit items-center border border-white/60 bg-black/10 px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-white/15 sm:min-h-11 sm:px-5 sm:text-[13px]">
+                      <Link href={secondaryHref || "/browse"} className="inline-flex min-h-10 w-fit items-center border border-white/60 bg-black/10 px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-panel/15 sm:min-h-11 sm:px-5 sm:text-[13px]">
                         {secondaryLabel}
                       </Link>
                     ) : null}

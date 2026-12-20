@@ -112,7 +112,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
               { label: "Fulfilment rate", value: fulfilmentRate == null ? "Not yet measured" : `${fulfilmentRate}%` },
               { label: "Followers", value: compact(stats.followers) },
             ].map((item) => (
-              <div key={item.label} className="rounded-[3px] border border-line-warm bg-white p-3.5">
+              <div key={item.label} className="rounded-[3px] border border-line-warm bg-panel p-3.5">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{item.label}</p>
                 <p className="mt-1.5 font-mono text-[19px] font-semibold text-ink">{item.value}</p>
               </div>
@@ -125,7 +125,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <Link
               key={category.slug}
               href={`/browse?store=${store.slug}&category=${category.slug}`}
-              className="rounded-[2px] border border-line-warm bg-white px-3 py-2 text-[12.5px] text-ink transition-colors hover:border-ink/30"
+              className="rounded-[2px] border border-line-warm bg-panel px-3 py-2 text-[12.5px] text-ink transition-colors hover:border-ink/30"
             >
               {category.name} <span className="text-ink-soft">({category.count})</span>
             </Link>

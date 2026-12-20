@@ -19,7 +19,7 @@ export default async function AddressesPage() {
         <div className="space-y-3">
           {addresses.length ? (
             addresses.map((address) => (
-              <section key={address.id} className="rounded-[3px] border border-line-warm bg-white p-5">
+              <section key={address.id} className="rounded-[3px] border border-line-warm bg-panel p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export default async function AddressesPage() {
           )}
         </div>
 
-        <section className="rounded-[3px] border border-line-warm bg-white p-5 lg:sticky lg:top-[132px] lg:self-start">
+        <section className="rounded-[3px] border border-line-warm bg-panel p-5 lg:sticky lg:top-[132px] lg:self-start">
           <div className="flex items-center gap-2">
             <Plus width={15} height={15} className="text-ember" />
             <Eyebrow>Add an address</Eyebrow>

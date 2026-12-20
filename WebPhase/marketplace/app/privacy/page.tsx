@@ -136,7 +136,7 @@ export default function PrivacyPage() {
             </section>
           ))}
 
-          <div className="mt-6 rounded-[3px] border border-line-warm bg-white p-4">
+          <div className="mt-6 rounded-[3px] border border-line-warm bg-panel p-4">
             <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Data requests</p>
             <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
               Email privacy@ferixas.com, or use the{" "}

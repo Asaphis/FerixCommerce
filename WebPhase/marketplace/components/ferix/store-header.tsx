@@ -41,7 +41,7 @@ export function StoreHeader({
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
             following
               ? "border border-ink bg-ink text-bone hover:border-ink hover:text-bone"
-              : "border border-line-warm bg-white text-ink transition-colors hover:border-ember hover:text-ember"
+              : "border border-line-warm bg-panel text-ink transition-colors hover:border-ember hover:text-ember"
           } ${loading ? "cursor-wait opacity-60" : ""}`}
         >
           <UserPlus width={14} height={14} />

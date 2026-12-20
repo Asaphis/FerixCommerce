@@ -34,7 +34,7 @@ export function AuthBenefitsPanel({
   return (
     <aside
       className={cn(
-        "relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden bg-[#f8e8df] p-5 sm:min-h-[290px] sm:p-7 lg:min-h-full lg:p-9",
+        "relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden bg-[#2a2018] p-5 sm:min-h-[290px] sm:p-7 lg:min-h-full lg:p-9",
         "max-lg:order-1",
         className,
       )}
@@ -55,7 +55,7 @@ export function AuthBenefitsPanel({
             <Link
               key={title}
               href={href}
-              className="flex min-h-9 items-center gap-2 rounded-[2px] border border-white/70 bg-white/85 px-2.5 text-[11px] font-semibold text-ink transition-colors hover:bg-white"
+              className="flex min-h-9 items-center gap-2 rounded-[2px] border border-white/70 bg-panel/85 px-2.5 text-[11px] font-semibold text-ink transition-colors hover:bg-panel-hi"
             >
               <span className="grid h-6 w-6 place-items-center rounded-[2px] bg-[#241d18] text-ember">
                 <Icon width={13} height={13} />

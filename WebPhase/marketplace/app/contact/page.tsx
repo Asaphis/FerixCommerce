@@ -44,12 +44,12 @@ export default function ContactPage() {
       <section className="mt-8">
         <h2 className="font-display text-[19px] font-semibold text-ink">Send us a message</h2>
         <div className="mt-4 grid gap-6 lg:grid-cols-[1.5fr_0.5fr]">
-          <div className="rounded-[3px] border border-line-warm bg-white p-4 sm:p-5">
+          <div className="rounded-[3px] border border-line-warm bg-panel p-4 sm:p-5">
             <ContactForm />
           </div>
 
           <aside className="grid content-start gap-4">
-            <div className="rounded-[3px] border border-line-warm bg-white p-4">
+            <div className="rounded-[3px] border border-line-warm bg-panel p-4">
               <p className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">
                 <Clock width={13} height={13} /> Response times
               </p>
@@ -60,7 +60,7 @@ export default function ContactPage() {
               </ul>
             </div>
 
-            <div className="rounded-[3px] border border-line-warm bg-white p-4">
+            <div className="rounded-[3px] border border-line-warm bg-panel p-4">
               <p className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">
                 <Mail width={13} height={13} /> Direct addresses
               </p>

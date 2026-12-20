@@ -60,7 +60,7 @@ export default function ReturnsPage() {
         <h2 className="font-display text-[19px] font-semibold text-ink">How a return works</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((item) => (
-            <article key={item.step} className="flex flex-col rounded-[3px] border border-line-warm bg-white p-4">
+            <article key={item.step} className="flex flex-col rounded-[3px] border border-line-warm bg-panel p-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="grid h-8 w-8 place-items-center rounded-[2px] bg-bone-soft text-ember">
                   <RotateCcw width={15} height={15} strokeWidth={1.8} />
@@ -81,7 +81,7 @@ export default function ReturnsPage() {
       <section className="mt-8">
         <h2 className="font-display text-[19px] font-semibold text-ink">What can and cannot be returned</h2>
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
-          <div className="rounded-[3px] border border-line-warm bg-white p-4">
+          <div className="rounded-[3px] border border-line-warm bg-panel p-4">
             <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Accepted</p>
             <ul className="mt-3 space-y-2.5">
               {ELIGIBLE.map((line) => (
@@ -92,7 +92,7 @@ export default function ReturnsPage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-[3px] border border-line-warm bg-white p-4">
+          <div className="rounded-[3px] border border-line-warm bg-panel p-4">
             <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Not accepted</p>
             <ul className="mt-3 space-y-2.5">
               {NOT_ELIGIBLE.map((line) => (

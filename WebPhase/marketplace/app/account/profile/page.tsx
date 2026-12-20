@@ -21,7 +21,7 @@ export default async function ProfilePage() {
       description="The name and contact details sellers use when they need to reach you about an order."
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+        <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
           <h2 className="font-display text-[15px] font-semibold text-ink">Your details</h2>
           <p className="mt-1 text-[12.5px] text-ink-soft">
             Changing your name updates the initials shown on reviews and the header.
@@ -32,7 +32,7 @@ export default async function ProfilePage() {
         </section>
 
         <div className="space-y-4">
-          <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
             <div className="flex items-center gap-3">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink font-display text-[19px] font-extrabold text-lime">
                 {user.avatarInitials}

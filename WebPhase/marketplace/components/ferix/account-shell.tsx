@@ -50,7 +50,7 @@ export function AccountShell({
           <button
             type="submit"
             aria-label="Sign out"
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-[2px] border border-line-warm bg-white text-ink-soft transition-colors hover:text-ember"
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-[2px] border border-line-warm bg-panel text-ink-soft transition-colors hover:text-ember"
           >
             <LogOut width={15} height={15} />
           </button>
@@ -58,7 +58,7 @@ export function AccountShell({
         <Link
           href="/"
           aria-label="Shop marketplace"
-          className="grid h-9 w-9 place-items-center rounded-[2px] border border-line-warm bg-white text-ink-soft transition-colors hover:text-ember"
+          className="grid h-9 w-9 place-items-center rounded-[2px] border border-line-warm bg-panel text-ink-soft transition-colors hover:text-ember"
         >
           <ShoppingBag width={15} height={15} />
         </Link>
@@ -78,7 +78,7 @@ export function AccountShell({
       <div className="lg:grid lg:grid-cols-[232px_1fr] lg:gap-7 lg:pt-0">
         <aside className="hidden lg:block">
           <div className="sticky top-[132px] space-y-2.5">
-            <div className="rounded-[3px] border border-line-warm bg-white p-3.5">
+            <div className="rounded-[3px] border border-line-warm bg-panel p-3.5">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] bg-ink font-display text-[13px] font-extrabold text-lime">
                   {user.avatarInitials}
@@ -93,7 +93,7 @@ export function AccountShell({
             </div>
             <Link
               href="/"
-              className="flex items-center justify-center gap-2 rounded-[3px] border border-line-warm bg-white px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
+              className="flex items-center justify-center gap-2 rounded-[3px] border border-line-warm bg-panel px-3 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
             >
               <ArrowLeft width={14} height={14} />
               Shop marketplace

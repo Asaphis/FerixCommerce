@@ -25,7 +25,7 @@ export function AddToCartButton({
   const { pending } = useFormStatus();
   const tones = {
     solid: "bg-ember text-white hover:bg-ink",
-    light: "bg-white text-ink hover:bg-bone-soft",
+    light: "bg-panel text-ink hover:bg-bone-soft",
     lime: "bg-lime text-void hover:bg-chalk",
   };
   return (
@@ -148,7 +148,7 @@ export function WishlistForm({ productId, back, saved }: { productId: string; ba
           "grid h-9 w-9 cursor-pointer place-items-center rounded-[10px] border transition-colors",
           saved
             ? "border-ember bg-ember text-white"
-            : "border-line-warm bg-white text-ink-soft hover:border-ember/50 hover:text-ember",
+            : "border-line-warm bg-panel text-ink-soft hover:border-ember/50 hover:text-ember",
         )}
       >
         {/* A drawn heart, filled when it is saved - not the text character, which sits on

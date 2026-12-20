@@ -24,7 +24,7 @@ export default async function PreferencesPage() {
       description="How the marketplace reads to you, and what we are allowed to send you."
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+        <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
           <h2 className="font-display text-[15px] font-semibold text-ink">Display and messages</h2>
           <p className="mt-1 text-[12.5px] text-ink-soft">
             These choices are stored on your account, so they follow you to any device.
@@ -35,7 +35,7 @@ export default async function PreferencesPage() {
         </section>
 
         <div className="space-y-4">
-          <section className="rounded-[3px] border border-line-warm bg-white p-4 lg:p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-4 lg:p-5">
             <h2 className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Currently set</h2>
             <dl className="mt-3 space-y-3">
               <div className="flex items-center gap-2.5">

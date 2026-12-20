@@ -49,7 +49,7 @@ export default function ShippingPolicyPage() {
         <h2 className="font-display text-[19px] font-semibold text-ink">Delivery options and timelines</h2>
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {OPTIONS.map((option) => (
-            <div key={option.title} className="rounded-[3px] border border-line-warm bg-white p-4">
+            <div key={option.title} className="rounded-[3px] border border-line-warm bg-panel p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="font-display text-[15px] font-semibold text-ink">{option.title}</p>
                 <p className="font-mono text-[12.5px] font-semibold text-ink">{option.price}</p>
@@ -81,7 +81,7 @@ export default function ShippingPolicyPage() {
               packed.
             </p>
           </div>
-          <ul className="grid content-start gap-3 rounded-[3px] border border-line-warm bg-white p-4">
+          <ul className="grid content-start gap-3 rounded-[3px] border border-line-warm bg-panel p-4">
             {[
               { Icon: Package, text: "Sellers dispatch within two working days of accepting an order." },
               { Icon: MapPin, text: "Tracking appears on the order as soon as the first scan is recorded." },

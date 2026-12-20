@@ -31,7 +31,7 @@ export default function Error({
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-[440px] flex-col justify-center px-4 py-10">
-      <div className="rounded-[3px] border border-line-warm bg-white p-5 lg:p-6">
+      <div className="rounded-[3px] border border-line-warm bg-panel p-5 lg:p-6">
         <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ember">Something went wrong</span>
         <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight text-ink">
           This page stopped loading

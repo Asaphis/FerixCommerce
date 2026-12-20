@@ -16,7 +16,7 @@ const routes = [
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-[440px] flex-col justify-center px-4 py-10">
-      <div className="rounded-[3px] border border-line-warm bg-white p-5 lg:p-6">
+      <div className="rounded-[3px] border border-line-warm bg-panel p-5 lg:p-6">
         <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight text-ink">
           We could not find that page
         </h1>
@@ -32,7 +32,7 @@ export default function NotFound() {
             name="q"
             placeholder="Search products and stores"
             aria-label="Search products, stores and categories"
-            className="h-10 w-full min-w-0 rounded-[2px] border border-line-warm bg-white pl-9 pr-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-ink"
+            className="h-10 w-full min-w-0 rounded-[2px] border border-line-warm bg-panel pl-9 pr-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-ink"
           />
           <button
             type="submit"

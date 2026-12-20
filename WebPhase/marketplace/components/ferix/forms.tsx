@@ -20,7 +20,7 @@ import { money } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const field =
-  "h-11 w-full rounded-[10px] border border-line-warm bg-white px-3.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-ember focus:ring-2 focus:ring-ember/15";
+  "h-11 w-full rounded-[10px] border border-line-warm bg-panel px-3.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-ember focus:ring-2 focus:ring-ember/15";
 const label = "font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft";
 
 function Field({ title, children }: { title: string; children: React.ReactNode }) {
@@ -253,7 +253,7 @@ export function SettingsForm({ user, settings }: { user: AccountUser; settings: 
         </Field>
       </div>
 
-      <div className="rounded-[14px] border border-line-warm bg-white p-4">
+      <div className="rounded-[14px] border border-line-warm bg-panel p-4">
         <p className={label}>Notifications and privacy</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {toggles.map((item) => (
@@ -358,7 +358,7 @@ export function PlaceOrderForm({
           {paymentMethods.map((method, index) => (
             <label
               key={method.id}
-              className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line-warm bg-white p-3.5 transition-colors hover:border-ember/60 has-[:checked]:border-ember has-[:checked]:bg-ember/5 has-[:checked]:ring-1 has-[:checked]:ring-ember"
+              className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line-warm bg-panel p-3.5 transition-colors hover:border-ember/60 has-[:checked]:border-ember has-[:checked]:bg-ember/5 has-[:checked]:ring-1 has-[:checked]:ring-ember"
             >
               <input
                 type="radio"
@@ -469,7 +469,7 @@ export function PreferencesForm({ settings }: { settings: Record<string, unknown
         </Field>
       </div>
 
-      <div className="rounded-[14px] border border-line-warm bg-white p-4">
+      <div className="rounded-[14px] border border-line-warm bg-panel p-4">
         <p className={label}>Messages and privacy</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {toggles.map((item) => (

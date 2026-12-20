@@ -35,7 +35,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           {cart.merchants.map((group) => (
-            <section key={group.merchant.id} className="rounded-[3px] border border-line-warm bg-white">
+            <section key={group.merchant.id} className="rounded-[3px] border border-line-warm bg-panel">
               <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line-warm px-4 py-3.5">
                 <div className="flex items-center gap-3">
                   <span
@@ -74,7 +74,7 @@ export default async function CartPage({ searchParams }: { searchParams?: Promis
         </div>
 
         <aside className="lg:sticky lg:top-[132px] lg:self-start">
-          <div className="rounded-[3px] border border-line-warm bg-white p-5">
+          <div className="rounded-[3px] border border-line-warm bg-panel p-5">
             <Eyebrow>Order summary</Eyebrow>
             <dl className="mt-4 space-y-2.5">
               <Row label={`Subtotal (${cart.distinctItems} lines)`} value={money(cart.subtotal)} />

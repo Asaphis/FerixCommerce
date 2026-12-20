@@ -47,7 +47,7 @@ export default async function CheckoutPage({
         {quoteFailed ? (
           <p
             role="status"
-            className="mt-4 rounded-[3px] border border-[#c0392b]/40 bg-[#c0392b]/8 px-4 py-3 text-[13px] leading-relaxed text-[#a33022]"
+            className="mt-4 rounded-[3px] border border-[#c0392b]/40 bg-[#c0392b]/8 px-4 py-3 text-[13px] leading-relaxed text-[#e23d2b]"
           >
             <span className="font-semibold">We could not work out your totals.</span> {quoteFailed} Your cart is
             untouched — try again in a moment.
@@ -114,7 +114,7 @@ export default async function CheckoutPage({
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           {!addressList.length ? (
-            <section className="rounded-[14px] border border-line-warm bg-white p-5 shadow-[0_1px_2px_rgba(15,35,56,0.04)]">
+            <section className="rounded-[14px] border border-line-warm bg-panel p-5 shadow-[0_1px_2px_rgba(15,35,56,0.04)]">
               <Eyebrow>Step 1 · Delivery address</Eyebrow>
               <p className="mt-1.5 max-w-[56ch] text-[13px] leading-relaxed text-ink-soft">
                 Where this order should arrive. If you are signed in, it is saved to your account and
@@ -125,7 +125,7 @@ export default async function CheckoutPage({
               </div>
             </section>
           ) : (
-            <section className="rounded-[3px] border border-line-warm bg-white p-5">
+            <section className="rounded-[3px] border border-line-warm bg-panel p-5">
               <Eyebrow>Step 1 · Delivery address</Eyebrow>
               <div className="mt-3 grid gap-2">
                 {addressList.map((address) => (
@@ -161,7 +161,7 @@ export default async function CheckoutPage({
             </section>
           )}
 
-          <section className="rounded-[3px] border border-line-warm bg-white p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-5">
             <Eyebrow>Step 2 · Shipping</Eyebrow>
             <div className="mt-3">
               <ShippingPicker options={options} selected={shippingMethod} addressId={chosenAddress} />
@@ -171,7 +171,7 @@ export default async function CheckoutPage({
             </p>
           </section>
 
-          <section className="rounded-[3px] border border-line-warm bg-white p-5">
+          <section className="rounded-[3px] border border-line-warm bg-panel p-5">
             <Eyebrow>Step 3 · Checkout availability</Eyebrow>
             <p className="mt-1.5 text-[13px] text-ink-soft">
               Secure payment processing is not configured yet. No payment method is enabled, and no order can be
@@ -181,7 +181,7 @@ export default async function CheckoutPage({
         </div>
 
         <aside className="lg:sticky lg:top-[132px] lg:self-start">
-          <div className="rounded-[3px] border border-line-warm bg-white p-5">
+          <div className="rounded-[3px] border border-line-warm bg-panel p-5">
             <Eyebrow>Order summary</Eyebrow>
             <ul className="mt-4 space-y-3">
               {quote.cart.merchants.map((group) => (

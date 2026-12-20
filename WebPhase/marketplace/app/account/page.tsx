@@ -60,7 +60,7 @@ export default async function AccountPage() {
     >
       {/* ── tracking ───────────────────────────────────────────────── */}
       {focus ? (
-        <section className="overflow-hidden rounded-[3px] rounded-tr-[16px] border border-line-warm bg-white text-ink shadow-[0_4px_18px_rgba(16,45,67,0.06)]">
+        <section className="overflow-hidden rounded-[3px] rounded-tr-[16px] border border-line-warm bg-panel text-ink shadow-[0_4px_18px_rgba(16,45,67,0.06)]">
           <div className="lg:grid lg:grid-cols-[1.6fr_1fr]">
             <div className="p-4 sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -162,7 +162,7 @@ export default async function AccountPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-[3px] border border-dashed border-line-warm bg-white/60 px-6 py-12 text-center">
+        <section className="rounded-[3px] border border-dashed border-line-warm bg-panel/60 px-6 py-12 text-center">
           <Package width={22} height={22} className="mx-auto text-ink-soft" />
           <p className="mt-3 font-display text-[17px] font-semibold text-ink">No orders yet</p>
           <p className="mx-auto mt-1.5 max-w-[44ch] text-[13px] leading-relaxed text-ink-soft">
@@ -188,7 +188,7 @@ export default async function AccountPage() {
           <Link
             key={tile.label}
             href={tile.href}
-            className="flex min-h-[78px] min-w-0 items-center gap-2.5 rounded-[2px] rounded-tr-[9px] border border-line-warm bg-white p-2.5 transition-colors hover:border-ink/25 sm:min-h-[92px] sm:p-3.5"
+            className="flex min-h-[78px] min-w-0 items-center gap-2.5 rounded-[2px] rounded-tr-[9px] border border-line-warm bg-panel p-2.5 transition-colors hover:border-ink/25 sm:min-h-[92px] sm:p-3.5"
           >
             <tile.Icon width={16} height={16} className="shrink-0 text-ember" />
             <span className="min-w-0 flex-1">
@@ -215,7 +215,7 @@ export default async function AccountPage() {
         </div>
 
         {account.follows.length ? (
-          <div className="mt-3 grid grid-cols-2 gap-2.5 rounded-[3px] border border-line-warm bg-white p-3 sm:grid-cols-3 lg:gap-3 lg:p-4">
+          <div className="mt-3 grid grid-cols-2 gap-2.5 rounded-[3px] border border-line-warm bg-panel p-3 sm:grid-cols-3 lg:gap-3 lg:p-4">
             {account.follows.slice(0, 3).map((slug) => (
               <Link
                 key={slug}
@@ -245,7 +245,7 @@ export default async function AccountPage() {
             ) : null}
           </div>
         ) : (
-          <div className="mt-3 rounded-[3px] border border-dashed border-line-warm bg-white p-6 text-center sm:p-8">
+          <div className="mt-3 rounded-[3px] border border-dashed border-line-warm bg-panel p-6 text-center sm:p-8">
             <Store width={20} height={20} className="mx-auto text-ink-soft" />
             <p className="mt-2.5 font-display text-[14px] font-semibold text-ink">
               You are not following any stores yet
@@ -276,7 +276,7 @@ export default async function AccountPage() {
         </div>
 
         {recent.length ? (
-          <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-white">
+          <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-panel">
             {recent.map((order) => (
               <li key={order.id}>
                 <details className="group">
@@ -329,7 +329,7 @@ export default async function AccountPage() {
                         <input type="hidden" name="orderId" value={order.id} />
                         <button
                           type="submit"
-                          className="cursor-pointer rounded-[2px] border border-ink/20 bg-white px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+                          className="cursor-pointer rounded-[2px] border border-ink/20 bg-panel px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
                         >
                           Buy again
                         </button>
@@ -376,7 +376,7 @@ export default async function AccountPage() {
             <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">From recent orders</span>
           </div>
           {buyAgain.length ? (
-            <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-white">
+            <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-panel">
               {buyAgain.map(({ order, item }) => (
                 <li key={order.id} className="flex items-center gap-3 p-3">
                   <Plate seed={item.productId} src={assetUrl(item.image)} alt={item.title} className="h-10 w-10 shrink-0 rounded-[2px]" />
@@ -409,7 +409,7 @@ export default async function AccountPage() {
       </div>
 
       {/* ── delivery and payment strip ─────────────────────────────── */}
-      <section className="mt-7 overflow-hidden rounded-[3px] border border-line-warm bg-white">
+      <section className="mt-7 overflow-hidden rounded-[3px] border border-line-warm bg-panel">
         <div className="grid divide-y divide-line-warm lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           <div className="flex items-start gap-3 p-3.5">
             <Truck width={16} height={16} className="mt-0.5 shrink-0 text-ember" />

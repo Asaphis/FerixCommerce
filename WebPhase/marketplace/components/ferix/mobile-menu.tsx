@@ -103,7 +103,7 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
           />
 
           <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-[380px] flex-col overflow-y-auto bg-bone shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-line-warm bg-white px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-line-warm bg-panel px-4 py-3">
               <span className="flex items-center gap-2">
                 <span className="grid h-8 w-8 place-items-center rounded-[6px] bg-ink">
                   <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
@@ -122,7 +122,7 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
               </button>
             </div>
 
-            <div className="border-b border-line-warm bg-white px-4 py-3">
+            <div className="border-b border-line-warm bg-panel px-4 py-3">
               {user ? (
                 <Link href="/account" className="flex items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink font-display text-[13px] font-extrabold text-lime">
@@ -154,14 +154,14 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
               )}
             </div>
 
-            <form action="/search" className="relative flex items-center border-b border-line-warm bg-white px-4 py-3">
+            <form action="/search" className="relative flex items-center border-b border-line-warm bg-panel px-4 py-3">
               <Search width={16} height={16} className="pointer-events-none absolute left-7 text-ink-soft" />
               <input
                 type="search"
                 name="q"
                 placeholder="Search products, stores and categories"
                 aria-label="Search"
-                className="h-10 w-full rounded-[2px] border border-line-warm bg-white pl-9 pr-3 text-[13.5px] text-ink outline-none placeholder:text-ink-soft/70 focus:border-ink"
+                className="h-10 w-full rounded-[2px] border border-line-warm bg-panel pl-9 pr-3 text-[13.5px] text-ink outline-none placeholder:text-ink-soft/70 focus:border-ink"
               />
             </form>
 

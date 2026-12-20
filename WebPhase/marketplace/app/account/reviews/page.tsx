@@ -20,7 +20,7 @@ export default async function ReviewsPage() {
       {reviews.length ? (
         <div className="space-y-3">
           {reviews.map((review) => (
-            <section key={review.id} className="rounded-[3px] border border-line-warm bg-white p-5">
+            <section key={review.id} className="rounded-[3px] border border-line-warm bg-panel p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   {review.product ? (

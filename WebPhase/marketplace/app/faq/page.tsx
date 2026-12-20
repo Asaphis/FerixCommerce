@@ -161,7 +161,7 @@ export default function FaqPage() {
           <a
             key={group.id}
             href={`#${group.id}`}
-            className="rounded-[2px] border border-line-warm bg-white px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
+            className="rounded-[2px] border border-line-warm bg-panel px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
           >
             {group.title}
           </a>
@@ -194,7 +194,7 @@ export default function FaqPage() {
         </div>
       </section>
 
-      <section className="mt-10 max-w-[80ch] rounded-[3px] border border-line-warm bg-white p-5">
+      <section className="mt-10 max-w-[80ch] rounded-[3px] border border-line-warm bg-panel p-5">
         <h2 className="font-display text-[17px] font-semibold text-ink">Question not here?</h2>
         <div className="mt-4 flex flex-wrap gap-2.5">
           <LinkButton href="/contact">Contact support</LinkButton>

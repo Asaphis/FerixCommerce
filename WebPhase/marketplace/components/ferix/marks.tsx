@@ -62,7 +62,7 @@ export function Plate({
     <div
       className={cn("relative overflow-hidden rounded-[3px] bg-bone-soft", className)}
       style={{
-        background: `linear-gradient(135deg, hsl(${hue} 24% 92%), hsl(${(hue + 28) % 360} 20% 88%) 60%, hsl(${(hue + 52) % 360} 26% 90%))`,
+        background: `linear-gradient(135deg, hsl(${hue} 22% 16%), hsl(${(hue + 28) % 360} 20% 12%) 60%, hsl(${(hue + 52) % 360} 24% 18%))`,
       }}
       aria-hidden="true"
     >
@@ -73,37 +73,37 @@ export function Plate({
         style={{ transform: `rotate(${spin}deg) scale(1.12)` }}
       >
         <g opacity="0.55">
-          <rect x="8" y="8" width="84" height="84" rx="4" fill="none" stroke="#14100d" strokeOpacity="0.08" />
+          <rect x="8" y="8" width="84" height="84" rx="4" fill="none" stroke="#ffffff" strokeOpacity="0.10" />
           {variant === 0 ? (
             <>
               <circle cx="50" cy="50" r={26 + (h % 8)} fill={accent} fillOpacity="0.13" />
               <circle cx="50" cy="50" r={40 + (h % 6)} fill="none" stroke={accent} strokeOpacity="0.35" />
-              <path d="M18 74 Q50 40 82 74" fill="none" stroke="#14100d" strokeOpacity="0.16" strokeWidth="1.2" />
+              <path d="M18 74 Q50 40 82 74" fill="none" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="1.2" />
             </>
           ) : variant === 1 ? (
             <>
               <rect x="22" y="26" width="56" height="48" rx="8" fill={accent} fillOpacity="0.14" />
-              <rect x="30" y="34" width="40" height="32" rx="6" fill="none" stroke="#14100d" strokeOpacity="0.18" />
-              <line x1="16" y1="50" x2="22" y2="50" stroke="#14100d" strokeOpacity="0.2" />
-              <line x1="78" y1="50" x2="84" y2="50" stroke="#14100d" strokeOpacity="0.2" />
+              <rect x="30" y="34" width="40" height="32" rx="6" fill="none" stroke="#ffffff" strokeOpacity="0.20" />
+              <line x1="16" y1="50" x2="22" y2="50" stroke="#ffffff" strokeOpacity="0.22" />
+              <line x1="78" y1="50" x2="84" y2="50" stroke="#ffffff" strokeOpacity="0.22" />
             </>
           ) : variant === 2 ? (
             <>
               <path d="M20 78 L50 22 L80 78 Z" fill={accent} fillOpacity="0.12" />
-              <path d="M32 78 L50 44 L68 78" fill="none" stroke="#14100d" strokeOpacity="0.18" />
+              <path d="M32 78 L50 44 L68 78" fill="none" stroke="#ffffff" strokeOpacity="0.20" />
               <circle cx="50" cy="22" r="4" fill={accent} fillOpacity="0.6" />
             </>
           ) : (
             <>
-              <rect x="24" y="20" width="52" height="60" rx="10" fill="#ffffff" fillOpacity="0.55" />
-              <rect x="24" y="20" width="52" height="60" rx="10" fill="none" stroke="#14100d" strokeOpacity="0.14" />
+              <rect x="24" y="20" width="52" height="60" rx="10" fill="#ffffff" fillOpacity="0.08" />
+              <rect x="24" y="20" width="52" height="60" rx="10" fill="none" stroke="#ffffff" strokeOpacity="0.16" />
               <circle cx="50" cy="46" r="13" fill={accent} fillOpacity="0.2" />
-              <rect x="35" y="64" width="30" height="6" rx="3" fill="#14100d" fillOpacity="0.12" />
+              <rect x="35" y="64" width="30" height="6" rx="3" fill="#ffffff" fillOpacity="0.10" />
             </>
           )}
         </g>
       </svg>
-      <span className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
     </div>
   );
 }
@@ -123,8 +123,8 @@ export function Stars({ value, size = 12, className }: { value: number | null | 
           <path
             d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"
             fill={i <= full ? "#f5a623" : "none"}
-            stroke={i <= full ? "#f5a623" : "#14100d"}
-            strokeOpacity={i <= full ? 1 : 0.25}
+            stroke={i <= full ? "#f5a623" : "#ffffff"}
+            strokeOpacity={i <= full ? 1 : 0.22}
             strokeWidth="1.4"
           />
         </svg>
@@ -173,7 +173,7 @@ export function Pill({
   const tones: Record<string, string> = {
     neutral: "border-line-warm text-ink-soft",
     success: "border-pine/40 bg-pine/10 text-pine",
-    warn: "border-sand/50 bg-sand/12 text-[#8a6a1f]",
+    warn: "border-sand/50 bg-sand/12 text-[#e0b477]",
     info: "border-azure/40 bg-azure/10 text-azure",
     danger: "border-ember/40 bg-ember/10 text-ember",
     ember: "border-ember/40 bg-ember/10 text-ember",
@@ -219,7 +219,7 @@ export function Price({
 
 export function StockNote({ status }: { status: "in_stock" | "limited" | "out_of_stock" }) {
   if (status === "out_of_stock") return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ember">Out of stock</span>;
-  if (status === "limited") return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#8a6a1f]">Limited availability</span>;
+  if (status === "limited") return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#e0b477]">Limited availability</span>;
   return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft">In stock</span>;
 }
 
@@ -235,10 +235,10 @@ export function LinkButton({
   className?: string;
 }) {
   const variants = {
-    solid: "bg-ember text-white hover:bg-ink",
-    outline: "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-bone",
+    solid: "bg-ember text-bone hover:bg-ember-soft",
+    outline: "border border-line-warm bg-panel text-ink hover:border-ember/60 hover:text-ember",
     ghost: "text-ink-soft hover:text-ink",
-    light: "bg-white/90 text-ink hover:bg-white",
+    light: "bg-panel text-ink hover:bg-panel-hi",
   };
   return (
     <Link
@@ -254,9 +254,34 @@ export function LinkButton({
   );
 }
 
+export function PageBand({
+  eyebrow,
+  title,
+  body,
+  aside,
+}: {
+  eyebrow: string;
+  title: string;
+  body?: string;
+  aside?: ReactNode;
+}) {
+  return (
+    <section className="border-b border-line-warm bg-gradient-to-b from-panel to-bone">
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-6 px-4 pb-6 pt-6 lg:px-6 lg:pb-8 lg:pt-8">
+        <div className="min-w-0">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ember">{eyebrow}</span>
+          <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.05] text-ink lg:text-[40px]">{title}</h1>
+          {body ? <p className="mt-3 max-w-[64ch] text-[13px] leading-relaxed text-ink-soft lg:text-[14px]">{body}</p> : null}
+        </div>
+        {aside ? <div className="shrink-0">{aside}</div> : null}
+      </div>
+    </section>
+  );
+}
+
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="rounded-[3px] border border-dashed border-line-warm bg-white/60 px-6 py-12 text-center">
+    <div className="rounded-[3px] border border-dashed border-line-warm bg-panel/60 px-6 py-12 text-center">
       <p className="font-display text-[17px] font-semibold text-ink">{title}</p>
       <p className="mx-auto mt-2 max-w-[46ch] text-[13.5px] leading-relaxed text-ink-soft">{body}</p>
       {action ? <div className="mt-5 flex justify-center">{action}</div> : null}

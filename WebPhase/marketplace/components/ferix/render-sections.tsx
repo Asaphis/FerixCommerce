@@ -164,9 +164,9 @@ function HomeAdvert({ advert, label }: { advert: Advert; label: string }) {
   return (
     <a
       href={safeSectionHref(advert.href, "/browse")}
-      className="group grid overflow-hidden rounded-[14px] border border-line-warm bg-white transition-colors hover:border-ember/40 sm:grid-cols-[minmax(0,120px)_minmax(0,1fr)]"
+      className="group grid overflow-hidden rounded-[14px] border border-line-warm bg-panel transition-colors hover:border-ember/40 sm:grid-cols-[minmax(0,120px)_minmax(0,1fr)]"
     >
-      <span className="relative block min-h-[104px] bg-gradient-to-br from-[#5b3a7a] via-[#8b63b0] to-[#c8a7e0]">
+      <span className="relative block min-h-[104px] bg-gradient-to-br from-[#3a2a12] via-[#6b4a15] to-[#a3730f]">
         {media && !isVideo ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={media} alt="" className="h-full w-full object-cover" />
@@ -310,7 +310,7 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
               className="rounded-[3px] rounded-tr-[18px] shadow-[0_10px_28px_rgba(16,45,67,0.10)] max-lg:rounded-none max-lg:shadow-none"
             />
           )}
-          <div className="mt-2.5 grid grid-cols-3 divide-line-warm rounded-[3px] border border-line-warm bg-white py-2.5 sm:divide-x max-lg:mt-0 max-lg:rounded-none max-lg:border-x-0 max-lg:py-0">
+          <div className="mt-2.5 grid grid-cols-3 divide-line-warm rounded-[3px] border border-line-warm bg-panel py-2.5 sm:divide-x max-lg:mt-0 max-lg:rounded-none max-lg:border-x-0 max-lg:py-0">
             <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><ShoppingBag width={14} height={14} className="shrink-0 text-ember" />One cart, many stores</div>
             <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><BadgeCheck width={14} height={14} className="shrink-0 text-ember" />Seller profiles</div>
             <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><StoreIcon width={14} height={14} className="shrink-0 text-ember" />{home.stats.merchants} stores</div>
@@ -691,7 +691,7 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
       if (!home.stores.length) return null;
       const shown = limit ? home.stores.slice(0, limit) : home.stores;
       return (
-        <section key={section.id ?? index} className="border-y border-line-warm bg-white" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
+        <section key={section.id ?? index} className="border-y border-line-warm bg-panel" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
           <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9">
             <SectionHead
               title={section.title ?? "Meet the stores"}

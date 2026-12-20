@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { assetUrl, getBrands } from "@/lib/api";
-import { Eyebrow } from "@/components/ferix/marks";
+import { PageBand } from "@/components/ferix/marks";
 
 export const metadata = {
   title: "Brands — Ferixas",
@@ -11,18 +11,25 @@ export default async function BrandsPage() {
   const { brands } = await getBrands().catch(() => ({ brands: [] }));
 
   return (
-    <main className="mx-auto max-w-[1240px] px-4 py-7 lg:px-6 lg:py-10">
-      <Eyebrow>Brand directory</Eyebrow>
-      <h1 className="mt-2 font-display text-[26px] font-semibold text-ink sm:text-[32px]">Shop by brand</h1>
-      <p className="mt-2 max-w-[68ch] text-[13px] leading-relaxed text-ink-soft">
-        Explore brands managed by Ferixas and browse their available products.
-      </p>
+    <main>
+      <PageBand
+        eyebrow="Brand directory"
+        title="Shop by brand"
+        body="Explore the brands managed by Ferixas and browse everything each one has in the catalogue."
+        aside={
+          <div className="rounded-[14px] border border-line-warm bg-bone px-5 py-3.5 text-center">
+            <p className="font-display text-[22px] font-bold leading-none text-ember">{brands.length}</p>
+            <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Brands</p>
+          </div>
+        }
+      />
+      <div className="mx-auto max-w-[1360px] px-4 py-7 lg:px-6 lg:py-9">
       {brands.length ? (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {brands.map((brand) => {
             const image = assetUrl(brand.imageUrl);
             return (
-              <Link key={brand.id || brand.slug} href={`/brands/${brand.slug}`} className="group flex min-w-0 flex-col items-center rounded-[3px] border border-line-warm bg-white px-3 py-5 transition-colors hover:border-ember/40">
+              <Link key={brand.id || brand.slug} href={`/brands/${brand.slug}`} className="group flex min-w-0 flex-col items-center rounded-[16px] border border-line-warm bg-panel px-3 py-5 transition-colors hover:border-ember/40">
                 {image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={image} alt={brand.name} className="h-16 w-16 rounded-full object-cover ring-1 ring-line-warm" />
@@ -36,10 +43,11 @@ export default async function BrandsPage() {
           })}
         </div>
       ) : (
-        <p className="mt-6 rounded-[3px] border border-line-warm bg-white px-4 py-8 text-center text-[13px] text-ink-soft">
+        <p className="rounded-[16px] border border-dashed border-line-warm bg-panel px-4 py-10 text-center text-[13px] text-ink-soft">
           Brands will appear here when they are added by the marketplace team.
         </p>
       )}
+      </div>
     </main>
   );
 }

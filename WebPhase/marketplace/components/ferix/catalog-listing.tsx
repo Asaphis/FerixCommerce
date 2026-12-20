@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type Product } from "@/lib/api";
 import { savedIds } from "@/lib/data";
 import { ProductGrid } from "@/components/ferix/cards";
@@ -72,18 +72,30 @@ export function buildHref(basePath: string, query: Query, patch: Record<string, 
 
 export type Locked = { brand?: string; category?: string; collection?: string; store?: string };
 
+/** The band above a listing. Only the standalone explore page supplies one. */
+export type ListingHero = {
+  eyebrow: string;
+  title: string;
+  body: string;
+  /** Left empty, the band counts what the facet response actually returned. */
+  stats?: { label: string; value: string }[];
+  pills?: { label: string; href: string }[];
+};
+
 export async function CatalogListing({
   query,
   basePath,
   locked = {},
   heading,
   crumbs,
+  hero,
 }: {
   query: Query;
   basePath: string;
   locked?: Locked;
   heading: string;
   crumbs?: { label: string; href?: string }[];
+  hero?: ListingHero;
 }) {
   const filters = {
     search: one(query.q) ?? one(query.search),
@@ -169,17 +181,78 @@ export async function CatalogListing({
   if (filters.onSale) chips.push({ label: "On offer", href: href({ onSale: undefined }) });
   if (filters.rating) chips.push({ label: `${filters.rating}★ and up`, href: href({ rating: undefined }) });
 
+  // The explore band is never hand-written copy with made-up numbers: the
+  // counts and department pills come from the same facet response the grid uses.
+  const resolvedHero: ListingHero | undefined = hero
+    ? {
+        ...hero,
+        stats: hero.stats?.length
+          ? hero.stats
+          : [
+              { label: "Products", value: String(feed.total) },
+              { label: "Departments", value: String(feed.facets.categories.length) },
+              { label: "Stores", value: String(feed.facets.stores.length) },
+            ],
+        pills:
+          hero.pills ??
+          feed.facets.categories
+            .filter((category) => category.count > 0)
+            .slice(0, 8)
+            .map((category) => ({
+              label: `${category.name} (${category.count})`,
+              href: buildHref(basePath, query, { category: category.slug }),
+            })),
+      }
+    : undefined;
+
   const panel = (
     <FilterPanel query={query} basePath={basePath} filters={filters} facets={feed.facets} locked={locked} />
   );
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-6 lg:px-6 lg:py-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-5 lg:px-6 lg:py-8">
+      {resolvedHero ? (
+        <section className="mb-6 overflow-hidden rounded-[18px] border border-line-warm bg-panel">
+          <div className="flex flex-wrap items-end justify-between gap-6 px-5 py-7 lg:px-8 lg:py-9">
+            <div className="min-w-0">
+              <Eyebrow className="text-ember">{resolvedHero.eyebrow}</Eyebrow>
+              <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.05] text-ink lg:text-[40px]">
+                {resolvedHero.title}
+              </h1>
+              <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-ink-soft lg:text-[14px]">
+                {resolvedHero.body}
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {(resolvedHero.stats ?? []).map((stat) => (
+                <div key={stat.label} className="rounded-[14px] border border-line-warm bg-bone px-4 py-3">
+                  <p className="font-display text-[20px] font-bold leading-none text-ember">{stat.value}</p>
+                  <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          {resolvedHero.pills?.length ? (
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-line-warm px-5 py-3 lg:px-8">
+              {resolvedHero.pills.map((pill) => (
+                <Link
+                  key={pill.href}
+                  href={pill.href}
+                  className="shrink-0 rounded-full border border-line-warm bg-bone px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft transition-colors hover:border-ember/50 hover:text-ink"
+                >
+                  {pill.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {crumbs?.length ? (
-        <nav className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft lg:mx-0 lg:px-0">
+        <nav className="no-scrollbar -mx-4 mb-3 flex items-center gap-2 overflow-x-auto px-4 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft lg:mx-0 lg:px-0">
           {crumbs.map((crumb, index) => (
             <span key={`${crumb.label}-${index}`} className="flex shrink-0 items-center gap-2">
-              {index > 0 ? <span>/</span> : null}
+              {index > 0 ? <span className="text-ink-soft/50">/</span> : null}
               {crumb.href ? (
                 <Link href={crumb.href} className="transition-colors hover:text-ember">
                   {crumb.label}
@@ -200,12 +273,12 @@ export async function CatalogListing({
         mode: "page",
       }) : null}
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-[21px] font-semibold capitalize leading-tight text-ink lg:text-[28px]">
+          <h2 className="font-display text-[22px] font-bold capitalize leading-tight text-ink lg:text-[30px]">
             {displayHeading}
-          </h1>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
+          </h2>
+          <p className="mt-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft">
             {feed.total} product{feed.total === 1 ? "" : "s"}
             {chips.length ? ` · ${chips.length} filter${chips.length === 1 ? "" : "s"} on` : ""}
           </p>
@@ -217,12 +290,12 @@ export async function CatalogListing({
           {locked.collection ? <input type="hidden" name="collection" value={locked.collection} /> : null}
           {locked.store ? <input type="hidden" name="store" value={locked.store} /> : null}
           {filters.search ? <input type="hidden" name="q" value={filters.search} /> : null}
-          <label className="flex items-center gap-2">
+          <label className="relative flex items-center">
             <span className="sr-only">Sort products</span>
             <select
               name="sort"
               defaultValue={filters.sort}
-              className="h-9 rounded-[2px] border border-line-warm bg-white px-2 text-[12.5px] text-ink outline-none focus:border-ink"
+              className="h-10 appearance-none rounded-full border border-line-warm bg-panel pl-4 pr-9 text-[12.5px] font-semibold text-ink outline-none transition-colors hover:border-ember/50 focus:border-ember"
             >
               {SORTS.map((sort) => (
                 <option key={sort.id} value={sort.id}>
@@ -230,50 +303,54 @@ export async function CatalogListing({
                 </option>
               ))}
             </select>
+            <ChevronDown width={14} height={14} className="pointer-events-none absolute right-3.5 text-ink-soft" />
           </label>
           <noscript>
-            <button type="submit" className="rounded-[2px] border border-ink/25 px-3 py-2 text-[12px] font-semibold text-ink">
+            <button type="submit" className="rounded-full border border-ember px-4 py-2.5 text-[12px] font-semibold text-ember">
               Apply
             </button>
           </noscript>
         </AutoForm>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-[236px_1fr] lg:gap-8">
-        <aside>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[252px_1fr] lg:gap-7">
+        <aside className="lg:sticky lg:top-[190px] lg:self-start">
           {/* Mobile: one disclosure instead of a full screen of filters. */}
-          <details className="group overflow-hidden rounded-[3px] border border-line-warm bg-white lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 [&::-webkit-details-marker]:hidden">
+          <details className="group overflow-hidden rounded-[16px] border border-line-warm bg-panel lg:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink">
                 <SlidersHorizontal width={14} height={14} className="text-ember" />
                 Filters
                 {chips.length ? (
-                  <span className="rounded-[2px] bg-ink px-1.5 py-[1px] text-[9.5px] text-bone">{chips.length}</span>
+                  <span className="rounded-full bg-ember px-1.5 py-[1px] font-mono text-[9.5px] font-bold text-bone">{chips.length}</span>
                 ) : null}
               </span>
               <ChevronDown width={16} height={16} className="text-ink-soft transition-transform group-open:rotate-180" />
             </summary>
-            <div className="space-y-5 border-t border-line-warm p-3.5">{panel}</div>
+            <div className="space-y-5 border-t border-line-warm p-4">{panel}</div>
           </details>
 
-          {/* Desktop: always open. */}
-          <div className="hidden lg:block">
-            <div className="flex items-center gap-2 border-b border-line-warm pb-2">
+          {/* Desktop: a standing filter card. */}
+          <div className="hidden rounded-[16px] border border-line-warm bg-panel p-4 lg:block">
+            <div className="flex items-center gap-2 border-b border-line-warm pb-3">
               <SlidersHorizontal width={14} height={14} className="text-ember" />
               <Eyebrow className="text-ink">Filters</Eyebrow>
+              {chips.length ? (
+                <span className="ml-auto rounded-full bg-ember px-2 py-[1px] font-mono text-[9.5px] font-bold text-bone">{chips.length}</span>
+              ) : null}
             </div>
-            <div className="mt-6 space-y-6">{panel}</div>
+            <div className="mt-4 space-y-5">{panel}</div>
           </div>
 
           {activeStore && locked.store !== activeStore.slug ? (
-            <div className="mt-4 rounded-[3px] border border-line-warm bg-white p-3.5">
+            <div className="mt-4 rounded-[16px] border border-line-warm bg-panel p-4">
               <Eyebrow>Only showing</Eyebrow>
               <p className="mt-1.5 font-display text-[14px] font-semibold text-ink">{activeStore.name}</p>
               <Link
                 href={`/store/${activeStore.slug}`}
-                className="mt-2 inline-block font-mono text-[11px] uppercase tracking-[0.14em] text-ember underline decoration-2 underline-offset-4"
+                className="mt-2 inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ember hover:underline"
               >
-                Visit the store
+                Visit the store <ArrowRight width={11} height={11} />
               </Link>
             </div>
           ) : null}
@@ -286,7 +363,7 @@ export async function CatalogListing({
                 <Link
                   key={chip.label}
                   href={chip.href}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-ink/20 bg-white px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ember/50 hover:text-ember"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ember/40 bg-panel px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink transition-colors hover:border-ember hover:text-ember"
                 >
                   {chip.label}
                   <X width={11} height={11} />
@@ -294,7 +371,7 @@ export async function CatalogListing({
               ))}
               <Link
                 href={basePath}
-                className="inline-flex shrink-0 items-center rounded-[2px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft underline decoration-ember decoration-2 underline-offset-4"
+                className="inline-flex shrink-0 items-center rounded-full px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-soft underline decoration-ember decoration-2 underline-offset-4"
               >
                 Clear all
               </Link>
@@ -349,7 +426,7 @@ export async function CatalogListing({
             </div>
           ) : null}
 
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft/70">
+          <p className="mt-6 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft/70">
             Free delivery over {money(120, { cents: false })} · 30-day returns
           </p>
         </div>
@@ -390,7 +467,7 @@ function FilterPanel({
                 href={href({ category: category.slug })}
                 active={filters.category === category.slug}
               >
-                {category.name} <span className="text-ink-soft">({category.count})</span>
+                {category.name} <span className="text-ink-soft/70">({category.count})</span>
               </FilterLink>
             ))}
         </FilterGroup>
@@ -417,7 +494,7 @@ function FilterPanel({
             .filter((store) => store.count > 0)
             .map((store) => (
               <FilterLink key={store.slug} href={href({ store: store.slug })} active={filters.store === store.slug}>
-                {store.name} <span className="text-ink-soft">({store.count})</span>
+                {store.name} <span className="text-ink-soft/70">({store.count})</span>
               </FilterLink>
             ))}
         </FilterGroup>
@@ -442,7 +519,7 @@ function FilterGroup({ title, children }: { title: string; children: React.React
   return (
     <div>
       <Eyebrow>{title}</Eyebrow>
-      <div className="mt-2.5 flex flex-wrap gap-1.5 lg:flex-col lg:gap-1">{children}</div>
+      <div className="mt-2.5 flex flex-wrap gap-1.5 lg:flex-col lg:gap-0.5">{children}</div>
     </div>
   );
 }
@@ -452,8 +529,8 @@ function FilterLink({ href, active, children }: { href: string; active?: boolean
     <Link
       href={href}
       className={cn(
-        "rounded-[2px] px-2 py-1.5 text-[13px] transition-colors",
-        active ? "bg-ink text-bone" : "text-ink-soft hover:bg-bone-soft hover:text-ink",
+        "rounded-full px-2.5 py-1.5 text-[12.5px] transition-colors lg:rounded-[8px]",
+        active ? "bg-ember font-semibold text-bone" : "text-ink-soft hover:bg-panel-hi hover:text-ink",
       )}
     >
       {children}
@@ -474,9 +551,9 @@ function AdvertSlot({ advert, label }: { advert: Advert; label: string }) {
   return (
     <a
       href={safeSectionHref(advert.href, "/browse")}
-      className="group grid overflow-hidden rounded-[14px] border border-line-warm bg-white transition-colors hover:border-ember/40 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      className="group grid overflow-hidden rounded-[18px] border border-line-warm bg-panel transition-colors hover:border-ember/40 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
     >
-      <span className="relative block min-h-[132px] bg-gradient-to-br from-[#5b3a7a] via-[#8b63b0] to-[#c8a7e0]">
+      <span className="relative block min-h-[132px] bg-gradient-to-br from-[#3a2a12] via-[#6b4a15] to-[#a3730f]">
         {media && !isVideo ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={media} alt="" className="h-full w-full object-cover" />

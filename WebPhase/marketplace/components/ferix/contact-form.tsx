@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** Same control styling as components/ferix/forms.tsx, kept local so this file stays self-contained. */
 const field =
-  "h-10 w-full rounded-[2px] border border-line-warm bg-white px-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-ink";
+  "h-10 w-full rounded-[2px] border border-line-warm bg-panel px-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-ink";
 const label = "font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft";
 
 const TOPICS = [

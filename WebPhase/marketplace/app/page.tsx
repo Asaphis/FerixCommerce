@@ -227,9 +227,9 @@ function HomeAdvert({ advert, label }: { advert: Advert; label: string }) {
   return (
     <a
       href={advert.href || "/browse"}
-      className="group grid overflow-hidden rounded-[14px] border border-line-warm bg-white transition-colors hover:border-ember/40 sm:grid-cols-[minmax(0,120px)_minmax(0,1fr)]"
+      className="group grid overflow-hidden rounded-[14px] border border-line-warm bg-panel transition-colors hover:border-ember/40 sm:grid-cols-[minmax(0,120px)_minmax(0,1fr)]"
     >
-      <span className="relative block min-h-[104px] bg-gradient-to-br from-[#5b3a7a] via-[#8b63b0] to-[#c8a7e0]">
+      <span className="relative block min-h-[104px] bg-gradient-to-br from-[#3a2a12] via-[#6b4a15] to-[#a3730f]">
         {media && !isVideo ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={media} alt="" className="h-full w-full object-cover" />

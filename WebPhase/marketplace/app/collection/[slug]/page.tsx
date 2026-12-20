@@ -29,25 +29,25 @@ export default async function CollectionPage({
 
   return (
     <>
-      <section className="bg-void">
-        <div className="mx-auto max-w-[1240px] px-4 py-6 lg:px-6 lg:py-9">
+      <section className="border-b border-line-warm bg-gradient-to-b from-panel to-bone">
+        <div className="mx-auto max-w-[1360px] px-4 pb-6 pt-5 lg:px-6 lg:pb-8 lg:pt-7">
           <Link
             href="/collections"
-            className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-chalk-dim transition-colors hover:text-lime"
+            className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft transition-colors hover:text-ember"
           >
             <ArrowLeft width={12} height={12} /> All collections
           </Link>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <Eyebrow className="text-lime">Curated edit</Eyebrow>
-              <h2 className="mt-2 font-display text-[24px] font-semibold leading-tight text-chalk lg:text-[34px]">
+              <Eyebrow className="text-ember">Curated edit</Eyebrow>
+              <h2 className="mt-2 font-display text-[28px] font-bold leading-[1.05] text-ink lg:text-[40px]">
                 {collection.name}
               </h2>
-              <p className="mt-2 max-w-[64ch] text-[13px] leading-relaxed text-chalk-dim lg:text-[13.5px]">
+              <p className="mt-3 max-w-[64ch] text-[13px] leading-relaxed text-ink-soft lg:text-[14px]">
                 {collection.blurb}
               </p>
             </div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-chalk-dim">
+            <p className="rounded-[14px] border border-line-warm bg-bone px-4 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-soft">
               {collection.count} product{collection.count === 1 ? "" : "s"}
             </p>
           </div>

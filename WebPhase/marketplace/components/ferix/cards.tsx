@@ -58,7 +58,7 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden rounded-[2px] rounded-tr-[14px] border border-line-warm bg-white shadow-[0_2px_10px_rgba(16,45,67,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-ember/40 hover:shadow-[0_8px_24px_rgba(16,45,67,0.12)]",
+        "group relative flex min-w-0 flex-col overflow-hidden rounded-[2px] rounded-tr-[14px] border border-line-warm bg-panel shadow-[0_2px_10px_rgba(16,45,67,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-ember/40 hover:shadow-[0_8px_24px_rgba(16,45,67,0.12)]",
         className,
       )}
       style={{ ...safeBackgroundStyle(display?.backgroundColor), color: safeColor(display?.textColor) }}
@@ -95,7 +95,7 @@ export function ProductCard({
           {product.stockStatus === "limited" ? <Pill tone="warn">Limited availability</Pill> : null}
           {product.stockStatus === "out_of_stock" ? <Pill tone="danger">Sold out</Pill> : null}
           {showRemaining && sectionRemaining > 0 && product.stockStatus !== "out_of_stock" ? (
-            <span className="inline-flex items-center rounded-[3px] bg-white/95 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-soft">
+            <span className="inline-flex items-center rounded-[3px] bg-panel/95 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-soft">
               Section limit: {sectionRemaining}
             </span>
           ) : null}
@@ -211,7 +211,7 @@ export function CategoryTile({
     return (
       <Link
         href={`/category/${category.slug}`}
-        className="group flex flex-col overflow-hidden rounded-[14px] border border-line-warm bg-white transition-colors hover:border-ember/40"
+        className="group flex flex-col overflow-hidden rounded-[14px] border border-line-warm bg-panel transition-colors hover:border-ember/40"
       >
         <span className="block aspect-[4/3] w-full overflow-hidden">
           <Plate
@@ -237,7 +237,7 @@ export function CategoryTile({
   return (
     <Link
       href={`/category/${category.slug}`}
-      className="group relative flex min-h-[72px] items-center gap-2.5 overflow-hidden rounded-[2px] rounded-tr-[9px] border border-line-warm bg-white p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 sm:block sm:p-4"
+      className="group relative flex min-h-[72px] items-center gap-2.5 overflow-hidden rounded-[14px] border border-line-warm bg-panel p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ember/40 sm:block sm:p-4"
     >
       <Plate
         seed={category.slug}
@@ -262,7 +262,7 @@ export function CollectionCard({ collection }: { collection: Collection }) {
   return (
     <Link
       href={`/browse?collection=${collection.slug}`}
-      className="group relative overflow-hidden rounded-[2px] rounded-tr-[9px] border border-line-warm bg-void p-3 transition-all duration-300 hover:-translate-y-0.5 sm:p-5"
+      className="group relative overflow-hidden rounded-[14px] border border-line-warm bg-panel p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-ember/40 sm:p-5"
     >
       <Eyebrow className="text-[11px] text-lime sm:text-[11px]">{collection.count} products</Eyebrow>
       <p className="mt-1 truncate font-display text-[14px] font-semibold text-chalk sm:mt-2 sm:text-[18px]">{collection.name}</p>
@@ -294,15 +294,15 @@ export function StoreCard({ store }: { store: Merchant }) {
   return (
     <Link
       href={`/store/${store.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-[14px] border border-line-warm bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25"
+      className="group relative flex flex-col overflow-hidden rounded-[14px] border border-line-warm bg-panel transition-all duration-300 hover:-translate-y-0.5 hover:border-ember/40"
     >
       <span aria-hidden className="relative block h-[60px] w-full" style={{ background: store.brand.accent }}>
         <span
-          className="absolute inset-0 opacity-25"
+          className="absolute inset-0 opacity-[0.14]"
           style={{ background: "radial-gradient(circle at 88% 8%, #ffffff, transparent 62%)" }}
         />
         <span
-          className="absolute -bottom-[18px] left-3.5 grid h-11 w-11 place-items-center overflow-hidden rounded-[12px] border-[3px] border-white font-display text-[15px] font-extrabold sm:left-4"
+          className="absolute -bottom-[18px] left-3.5 grid h-11 w-11 place-items-center overflow-hidden rounded-[12px] border-[3px] border-panel font-display text-[15px] font-extrabold sm:left-4"
           style={{ background: store.brand.accent, color: store.brand.accentInk }}
         >
           {store.logo ? (
@@ -403,7 +403,7 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
 
 export function QtyStepper({ lineKey, qty }: { lineKey: string; qty: number }) {
   return (
-    <div className="inline-flex items-center rounded-[2px] border border-line-warm bg-white">
+    <div className="inline-flex items-center rounded-[2px] border border-line-warm bg-panel">
       <form action={setQtyAction}>
         <input type="hidden" name="key" value={lineKey} />
         <input type="hidden" name="qty" value={qty - 1} />
@@ -451,7 +451,7 @@ export function CartLineRow({ line }: { line: { key: string; product: Product; v
             </Link>
             {line.variant ? <p className="mt-1 font-mono text-[10.5px] text-ink-soft">{line.variant}</p> : null}
             {line.sectionLabel ? <p className="mt-1 font-mono text-[11px] text-ink-soft">Section offer: {line.sectionLabel} · {money(line.unitPrice)} each</p> : <p className="mt-1 font-mono text-[11px] text-ink-soft">{money(line.unitPrice)} each</p>}
-            {line.sectionUnavailable ? <p role="status" className="mt-2 max-w-[48ch] rounded-[3px] bg-[#fff0dc] px-2 py-1.5 text-[11px] font-medium text-[#744a08]">This section offer has ended or changed. The basket now shows the regular product price; review it before continuing.</p> : null}
+            {line.sectionUnavailable ? <p role="status" className="mt-2 max-w-[48ch] rounded-[3px] bg-[#2a2018] px-2 py-1.5 text-[11px] font-medium text-[#e0b477]">This section offer has ended or changed. The basket now shows the regular product price; review it before continuing.</p> : null}
           </div>
           <p className="font-mono text-[14px] font-semibold text-ink">{money(line.lineTotal)}</p>
         </div>

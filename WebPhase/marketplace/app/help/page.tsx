@@ -72,7 +72,7 @@ export default function HelpPage() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {TOPICS.map((topic) => (
-          <article key={topic.id} className="flex flex-col rounded-[3px] border border-line-warm bg-white p-4">
+          <article key={topic.id} className="flex flex-col rounded-[3px] border border-line-warm bg-panel p-4">
             <span className="grid h-9 w-9 place-items-center rounded-[2px] bg-bone-soft text-ember">
               <topic.Icon width={17} height={17} strokeWidth={1.7} />
             </span>

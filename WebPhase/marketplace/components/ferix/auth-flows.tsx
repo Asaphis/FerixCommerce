@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * sharp 2px controls, 3px cards, no rounded-lg.
  */
 const field =
-  "h-10 w-full rounded-[2px] border border-line-warm bg-white px-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-ink";
+  "h-10 w-full rounded-[2px] border border-line-warm bg-panel px-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus:border-ink";
 const label = "font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft";
 
 type Status = "idle" | "submitting" | "success";
@@ -62,7 +62,7 @@ function PrimaryButton({
 function Notice({ tone, children }: { tone: "info" | "warn" | "success" | "error"; children: React.ReactNode }) {
   const tones: Record<string, string> = {
     info: "border-line-warm bg-bone-soft text-ink-soft",
-    warn: "border-sand/50 bg-sand/12 text-[#8a6a1f]",
+    warn: "border-sand/50 bg-sand/12 text-[#e0b477]",
     success: "border-pine/40 bg-pine/8 text-pine",
     error: "border-ember/40 bg-ember/8 text-ember",
   };
@@ -287,7 +287,7 @@ export function ResetPasswordFlow() {
                   <span
                     className={cn(
                       "mt-[1px] grid h-4 w-4 shrink-0 place-items-center rounded-[2px] border",
-                      met ? "border-pine bg-pine text-white" : "border-line-warm bg-white text-transparent",
+                      met ? "border-pine bg-pine text-white" : "border-line-warm bg-panel text-transparent",
                     )}
                     aria-hidden="true"
                   >

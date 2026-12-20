@@ -18,7 +18,7 @@ export default async function TrackOrderPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-[560px] px-4 py-10 lg:py-16">
-        <div className="rounded-[3px] border border-line-warm bg-white p-5 lg:p-6">
+        <div className="rounded-[3px] border border-line-warm bg-panel p-5 lg:p-6">
           <Truck width={20} height={20} className="text-ember" />
           <h1 className="mt-3 font-display text-[22px] font-semibold leading-tight text-ink">Track an order</h1>
           <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
@@ -60,7 +60,7 @@ export default async function TrackOrderPage() {
           {live.map((order) => {
             const stages = orderStages(order);
             return (
-              <section key={order.id} className="overflow-hidden rounded-[3px] border border-line-warm bg-white">
+              <section key={order.id} className="overflow-hidden rounded-[3px] border border-line-warm bg-panel">
                 <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line-warm px-3.5 py-3 lg:px-5">
                   <div className="min-w-0">
                     <Link
@@ -136,7 +136,7 @@ export default async function TrackOrderPage() {
       {past.length ? (
         <section className="mt-6">
           <h2 className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">Already delivered</h2>
-          <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-white">
+          <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-panel">
             {past.slice(0, 5).map((order) => (
               <li key={order.id} className="flex items-center gap-3 px-3.5 py-3">
                 <span className="min-w-0 flex-1">

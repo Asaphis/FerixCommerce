@@ -57,16 +57,16 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const maxQuantity = Math.max(1, Math.min(product.availableQuantity ?? (product.stockStatus === "out_of_stock" ? 0 : 10), 10));
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col px-4 py-5 sm:py-8">
-      <nav className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
+    <div className="mx-auto flex max-w-[1360px] flex-col px-4 py-5 sm:py-8 lg:px-6">
+      <nav className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
         <Link href="/" className="transition-colors hover:text-ember">
           Home
         </Link>
-        <span>/</span>
+        <span className="text-ink-soft/50">/</span>
         <Link href={`/category/${product.category}`} className="capitalize transition-colors hover:text-ember">
           {product.category}
         </Link>
-        <span>/</span>
+        <span className="text-ink-soft/50">/</span>
         <span className="text-ink">{product.title}</span>
       </nav>
 
@@ -77,7 +77,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
         ) : null}
 
-        {sectionVisible("buy_box") ? <div style={{ order: sectionPosition("buy_box") }}>
+        {sectionVisible("buy_box") ? <div style={{ order: sectionPosition("buy_box") }} className="rounded-[18px] border border-line-warm bg-panel p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={merchant.verified ? "success" : "neutral"}>
               <Check width={10} height={10} /> {merchant.verified ? "Verified seller" : "Marketplace seller"}
@@ -87,7 +87,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
           {/* Who is selling this. A name alone tells a shopper nothing; the card
               gives the seller a face, a place and a rating before they buy. */}
-          <div className="mt-3 flex items-center gap-3 rounded-[14px] border border-line-warm bg-white p-3">
+          <div className="mt-3 flex items-center gap-3 rounded-[14px] border border-line-warm bg-bone p-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-ink font-display text-[15px] font-extrabold text-bone">
               {merchant.name.slice(0, 1)}
             </span>
@@ -167,7 +167,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">{variant.name}</span>
                     <select
                       name={`variant_${variant.name}`}
-                      className="mt-1.5 h-10 w-full rounded-[2px] border border-line-warm bg-white px-2 text-[13px] text-ink outline-none focus:border-ink"
+                      className="mt-1.5 h-10 w-full rounded-[2px] border border-line-warm bg-panel px-2 text-[13px] text-ink outline-none focus:border-ink"
                     >
                       {variant.values.map((value) => (
                         <option key={value} value={value}>
@@ -186,7 +186,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                 <select
                   name="qty"
                   defaultValue="1"
-                  className="h-10 rounded-[2px] border border-line-warm bg-white px-2 text-[13px] text-ink outline-none focus:border-ink"
+                  className="h-10 rounded-[10px] border border-line-warm bg-panel-hi px-3 text-[13px] text-ink outline-none transition-colors focus:border-ember"
                 >
                   {Array.from({ length: maxQuantity }, (_, i) => i + 1).map((qty) => (
                     <option key={qty} value={qty}>
@@ -204,7 +204,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
             {/* On a phone the buy control scrolls away, so it travels with the
                 shopper. Two submit buttons, one form, one action — no extra state. */}
-            <div className="sticky bottom-[72px] z-20 -mx-4 mt-1 flex items-center gap-3 border-t border-line-warm bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+            <div className="sticky bottom-[72px] z-20 -mx-4 mt-1 flex items-center gap-3 border-t border-line-warm bg-bone/95 px-4 py-3 backdrop-blur sm:-mx-5 lg:hidden">
               <span className="min-w-0 shrink-0">
                 <span className="block font-display text-[17px] font-bold leading-none text-ink">
                   {money(product.price)}
@@ -230,7 +230,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             <input type="hidden" name="back" value={`/product/${product.slug}`} />
             <button
               type="submit"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] border border-line-warm px-4 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-ink/40"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-warm px-4 py-2.5 text-[13px] font-medium text-ink transition-colors hover:border-ember/60 hover:text-ember"
             >
               <Heart width={15} height={15} fill={isSaved ? "currentColor" : "none"} className={isSaved ? "text-ember" : ""} />
               {isSaved ? "Saved for later" : "Save for later"}
@@ -249,7 +249,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
         </div> : null}
 
-        {sectionVisible("delivery_block") ? <section style={{ order: sectionPosition("delivery_block") }} className="grid gap-3 rounded-[3px] border border-line-warm bg-white p-4 lg:col-span-2">
+        {sectionVisible("delivery_block") ? <section style={{ order: sectionPosition("delivery_block") }} className="grid gap-3 rounded-[16px] border border-line-warm bg-panel p-4 lg:col-span-2">
             {shipping.map((option) => (
               <div key={option.label} className="flex items-start gap-2.5">
                 <Truck width={15} height={15} className="mt-[2px] shrink-0 text-ember" />
@@ -279,7 +279,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           <SectionHead title="Reviews" />
           <ReviewList reviews={reviews} />
 
-          <div className="mt-8 rounded-[3px] border border-line-warm bg-white p-5">
+          <div className="mt-8 rounded-[16px] border border-line-warm bg-panel p-5">
             <Eyebrow>Write a review</Eyebrow>
             <p className="mt-1.5 text-[13px] text-ink-soft">
               Reviews are attached to your account, so you can edit or delete them later.

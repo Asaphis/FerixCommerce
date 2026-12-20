@@ -256,7 +256,7 @@ function SlideCopy({ slide, active }: { slide: Banner; active: boolean }) {
                     tabIndex={active ? 0 : -1}
                     className={cn(
                       "hidden h-10 cursor-pointer items-center gap-2 rounded-[2px] border px-4 text-[12.5px] font-medium backdrop-blur-sm transition-colors sm:inline-flex sm:h-11 sm:px-5 sm:text-[13.5px]",
-                      light ? "border-white/40 text-white hover:border-white/80 hover:bg-white/10" : "border-ink/25 text-ink hover:border-ink/70",
+                      light ? "border-white/40 text-white hover:border-white/80 hover:bg-panel/10" : "border-ink/25 text-ink hover:border-ink/70",
                     )}
                   >
                     {slide.secondaryLabel}

@@ -66,7 +66,7 @@ export function AccountSidebar({ counts }: { counts: AccountCounts }) {
   const all = entries(counts);
 
   return (
-    <nav aria-label="Account sections" className="rounded-[3px] border border-line-warm bg-white p-1.5">
+    <nav aria-label="Account sections" className="rounded-[3px] border border-line-warm bg-panel p-1.5">
       {GROUPS.map((group, index) => (
         <div key={group.title} className={cn(index > 0 && "mt-1.5 border-t border-line-warm pt-1.5")}>
           <p className="px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">{group.title}</p>
@@ -133,7 +133,7 @@ export function AccountChips({ counts }: { counts: AccountCounts }) {
                 "shrink-0 rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors",
                 active
                   ? "border-ink bg-ink text-bone"
-                  : "border-line-warm bg-white text-ink-soft hover:border-ink/30 hover:text-ink",
+                  : "border-line-warm bg-panel text-ink-soft hover:border-ink/30 hover:text-ink",
               )}
             >
               {entry.label}

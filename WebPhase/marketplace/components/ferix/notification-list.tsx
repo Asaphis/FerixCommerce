@@ -72,7 +72,7 @@ export function NotificationList({ items }: { items: FeedItem[] }) {
                 "cursor-pointer rounded-[2px] border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
                 filter === value
                   ? "border-ink bg-ink text-bone"
-                  : "border-line-warm bg-white text-ink-soft hover:border-ink/30 hover:text-ink",
+                  : "border-line-warm bg-panel text-ink-soft hover:border-ink/30 hover:text-ink",
               )}
             >
               {value === "all" ? "All" : "Unread"}
@@ -92,7 +92,7 @@ export function NotificationList({ items }: { items: FeedItem[] }) {
       </div>
 
       {visible.length ? (
-        <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-white">
+        <ul className="mt-3 divide-y divide-line-warm overflow-hidden rounded-[3px] border border-line-warm bg-panel">
           {visible.map((item) => {
             const Icon = ICONS[item.kind];
             const isUnread = !read.includes(item.id);

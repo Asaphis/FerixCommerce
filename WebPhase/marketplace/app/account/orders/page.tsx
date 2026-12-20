@@ -40,7 +40,7 @@ export default async function OrdersPage({
               "shrink-0 rounded-[2px] border px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
               active === filter.id
                 ? "border-ink bg-ink text-bone"
-                : "border-line-warm bg-white text-ink-soft hover:border-ink/30 hover:text-ink",
+                : "border-line-warm bg-panel text-ink-soft hover:border-ink/30 hover:text-ink",
             )}
           >
             {filter.label}
@@ -56,7 +56,7 @@ export default async function OrdersPage({
       {orders.length ? (
         <div className="mt-4 space-y-3">
           {orders.map((order) => (
-            <section key={order.id} className="overflow-hidden rounded-[3px] border border-line-warm bg-white">
+            <section key={order.id} className="overflow-hidden rounded-[3px] border border-line-warm bg-panel">
               <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line-warm px-3.5 py-3 lg:px-5 lg:py-4">
                 <div className="min-w-0">
                   <Link
