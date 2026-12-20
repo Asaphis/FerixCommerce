@@ -27,7 +27,7 @@ from core import (
     find_category, put_row, drop_row, seller_catalog_products, seller_products,
     remove_media_blob, require_permission, require_staff, rows_of, storage_info,
     sync_pending_media, upload_media_blob, validate_media_upload, verify_password, hash_password, BOOTSTRAP_SECRET,
-    marketplace_brand,
+    marketplace_brand, TAX_RATE, FREE_SHIPPING_OVER,
 )
 from seed import seed_platform_pages
 
@@ -68,8 +68,8 @@ DEFAULT_SETTINGS = {
     "marketplaceEnabled": True,
     "newMerchantsNeedReview": True,
     "payoutCadence": "Monthly",
-    "taxRatePct": 7.5,
-    "freeShippingOver": 120.0,
+    "taxRatePct": round(TAX_RATE * 100, 2),
+    "freeShippingOver": FREE_SHIPPING_OVER,
 }
 
 
