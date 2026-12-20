@@ -350,11 +350,27 @@ export function BoardStores({ section, stores }: { section: AnySection; stores: 
   );
 }
 
+/**
+ * The offer card: one photograph, one scrim, the copy laid over it.
+ *
+ * Taken from the reference screen, where the promo is an image with the offer
+ * written across it rather than a flat block of colour beside a picture. The
+ * scrim is what makes that readable - white type on a bright photograph is the
+ * usual way this pattern goes wrong.
+ */
 export function BoardBanner({ section }: { section: AnySection }) {
   const title = String(section.title ?? "").trim();
   if (!title) return null;
+  const art = assetUrl((section.bannerUrl as string) || null);
   return (
     <div className="fxb-banner">
+      {art ? (
+        <div className="fxb-banner-art">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={art} alt="" loading="lazy" />
+        </div>
+      ) : null}
+      <div className="fxb-banner-scrim" />
       <div className="fxb-banner-in">
         {String(section.kicker ?? "").trim() ? (
           <span className="fxb-lbl" style={{ color: "#e7c08a" }}>
@@ -364,11 +380,7 @@ export function BoardBanner({ section }: { section: AnySection }) {
         <h3>{title}</h3>
         {String(section.subtitle ?? "").trim() ? <p>{String(section.subtitle)}</p> : null}
         {String(section.ctaLabel ?? "").trim() ? (
-          <Link
-            href={safeSectionHref(section.ctaHref, "/stores")}
-            className="fxb-btn"
-            style={{ width: "max-content", marginTop: 6 }}
-          >
+          <Link href={safeSectionHref(section.ctaHref, "/stores")} className="fxb-pill">
             {String(section.ctaLabel)}
           </Link>
         ) : null}
