@@ -1499,6 +1499,14 @@ def public_product_fields(product: dict, valid_section_tags: Optional[set] = Non
     # or cost fields. This value is refreshed from the same product row used by
     # cart validation.
     public["availableQuantity"] = stock
+    # Who the shopper is buying from, stated rather than inferred in the browser.
+    # The platform's own catalogue is labelled Ferixas so an operator listing is
+    # never mistaken for an independent seller's, and every seller listing names
+    # its store. Derived from the row's own ownership markers, so a renamed store
+    # cannot silently change who appears to be selling.
+    platform_owned = product_owner_kind(product) == "platform"
+    public["ownership"] = "platform" if platform_owned else "seller"
+    public["soldBy"] = "Ferixas" if platform_owned else str(product.get("merchantName") or "")
     return public
 
 

@@ -93,12 +93,18 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             </span>
             <div className="min-w-0 flex-1 leading-tight">
               <div className="flex items-center gap-1.5">
-                <Link
-                  href={`/store/${merchant.slug}`}
-                  className="truncate text-[13px] font-semibold text-ink transition-colors hover:text-ember"
-                >
-                  {merchant.name}
-                </Link>
+                {product.ownership === "platform" ? (
+                  <span className="truncate text-[13px] font-semibold text-ink">
+                    {product.soldBy || "Ferixas"}
+                  </span>
+                ) : (
+                  <Link
+                    href={`/store/${merchant.slug}`}
+                    className="truncate text-[13px] font-semibold text-ink transition-colors hover:text-ember"
+                  >
+                    {merchant.name}
+                  </Link>
+                )}
                 {merchant.verified ? (
                   <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-pine text-white">
                     <Check width={10} height={10} />
@@ -106,16 +112,28 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
                 ) : null}
               </div>
               <span className="mt-0.5 block truncate font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft">
-                {merchant.location}
-                {typeof merchant.rating === "number" ? ` · ${merchant.rating.toFixed(1)} ★` : ""}
+                {product.ownership === "platform" ? (
+                  "Sold and shipped by Ferixas"
+                ) : (
+                  <>
+                    {merchant.location}
+                    {typeof merchant.rating === "number" ? ` · ${merchant.rating.toFixed(1)} ★` : ""}
+                  </>
+                )}
               </span>
             </div>
-            <Link
-              href={`/store/${merchant.slug}`}
-              className="shrink-0 rounded-[9px] border border-line-warm px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-ember hover:text-ember"
-            >
-              Visit store
-            </Link>
+            {product.ownership === "platform" ? (
+              <span className="shrink-0 rounded-[9px] border border-line-warm px-3 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-ink-soft">
+                Official
+              </span>
+            ) : (
+              <Link
+                href={`/store/${merchant.slug}`}
+                className="shrink-0 rounded-[9px] border border-line-warm px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-ember hover:text-ember"
+              >
+                Visit store
+              </Link>
+            )}
           </div>
           <h1 className="mt-1.5 font-display text-[27px] font-semibold leading-tight text-ink sm:text-[32px]">
             {product.title}
