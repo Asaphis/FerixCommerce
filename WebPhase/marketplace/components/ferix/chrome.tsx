@@ -18,11 +18,13 @@ export function FerixHeader({
   user,
   cartCount,
   categories,
+  menuCounts,
   freeShippingOver = 0,
 }: {
   user: AccountUser | null;
   cartCount: number;
   categories: Category[];
+  menuCounts?: { departments: number; stores: number; brands: number; collections: number };
   /** Owned by the backend; the strip prints it rather than inventing one. */
   freeShippingOver?: number;
 }) {
@@ -53,7 +55,7 @@ export function FerixHeader({
           <span className="fxb-n">{cartCount > 99 ? "99+" : cartCount}</span>
         </Link>
 
-        <FerixMobileMenu categories={categories} user={user} />
+        <FerixMobileMenu categories={categories} counts={menuCounts} user={user} />
       </div>
     </header>
   );

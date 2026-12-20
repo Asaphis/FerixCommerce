@@ -5,7 +5,7 @@ import "./globals.css";
 import { FerixFooter, FerixHeader } from "@/components/ferix/chrome";
 import { FerixMobileNav } from "@/components/ferix/mobile-nav";
 import { headerState } from "@/lib/data";
-import { getCategories, getShipping } from "@/lib/api";
+import { getCategories, getMenuCounts, getShipping } from "@/lib/api";
 
 const display = localFont({
   src: [{ path: "./fonts/bricolage-grotesque.woff2", weight: "200 800", style: "normal" }],
@@ -47,10 +47,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [{ user, cartCount }, categoryFeed, shipping] = await Promise.all([
+  const [{ user, cartCount }, categoryFeed, shipping, menuCounts] = await Promise.all([
     headerState().catch(() => ({ user: null, cartCount: 0 })),
     getCategories().catch(() => ({ categories: [] })),
     getShipping().catch(() => ({ freeShippingOver: 0 })),
+    getMenuCounts().catch(() => ({ departments: 0, stores: 0, brands: 0, collections: 0 })),
   ]);
 
   return (
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             cartCount={cartCount}
             categories={categoryFeed.categories}
             freeShippingOver={shipping.freeShippingOver}
+            menuCounts={menuCounts}
           />
           <main className="flex-1">{children}</main>
           <FerixFooter freeShippingOver={shipping.freeShippingOver} />

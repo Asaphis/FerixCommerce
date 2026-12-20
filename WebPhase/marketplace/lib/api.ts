@@ -515,6 +515,32 @@ export const getCollection = (slug: string, sort = "relevance") =>
 export const listStores = (params: Params = {}) =>
   call<{ stores: Merchant[]; total: number }>("GET", "catalog/stores", { params });
 
+/**
+ * The totals the menu prints beside Departments, Stores, Brands and Collections.
+ *
+ * Every call degrades to nothing rather than blocking the header: a count is a
+ * nicety, the menu is not.
+ */
+export const getMenuCounts = async (): Promise<{
+  departments: number;
+  stores: number;
+  brands: number;
+  collections: number;
+}> => {
+  const [categories, stores, brands, collections] = await Promise.all([
+    getCategories().catch(() => ({ categories: [] as Category[] })),
+    listStores({ perPage: 1 }).catch(() => ({ stores: [] as Merchant[], total: 0 })),
+    getBrands().catch(() => ({ brands: [] as CatalogueBrand[] })),
+    getCollections().catch(() => ({ collections: [] as Collection[] })),
+  ]);
+  return {
+    departments: categories.categories.length,
+    stores: Number(stores.total) || stores.stores.length,
+    brands: brands.brands.length,
+    collections: collections.collections.length,
+  };
+};
+
 export const getStore = (slug: string) =>
   call<{
     store: Merchant;
