@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferixas Marketplace — Home UI Proposal</title>
+<style>
+  :root {
+    --ember: #F05A28; --ember-deep: #C2410C; --ember-soft: #E64E21; --peach: #FFB38A;
+    --void: #102D43; --ink: #172B3B; --ink-soft: #637586;
+    --bone: #F3F6FA; --bone-soft: #EAF0F5; --line: #DFE6ED;
+    --pine: #16856F; --sand: #C58A21; --azure: #3479A8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Archivo', system-ui, sans-serif; background: var(--bone); color: var(--ink); }
+  .display { font-family: 'Bricolage Grotesque', 'Archivo', system-ui, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* Top bar */
+  header { background: var(--void); color: #fff; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .logo { font-family: 'Bricolage Grotesque', system-ui; font-size: 24px; font-weight: 700; }
+  .logo span { color: var(--ember); }
+  nav { display: flex; gap: 28px; font-size: 14px; }
+  nav a { color: #cdd9e2; text-decoration: none; }
+  nav a:hover { color: #fff; }
+  .icons { display: flex; gap: 16px; align-items: center; font-size: 13px; color: #cdd9e2; }
+  .cart-count { background: var(--ember); color: #fff; border-radius: 20px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+
+  /* Hero — void band, ember CTA, chamfered card */
+  .hero { background: linear-gradient(135deg, var(--void) 0%, #16405e 100%); color: #fff; padding: 72px 0; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .eyebrow { display: inline-block; background: rgba(240,90,40,.18); color: var(--peach); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 6px 14px; border-radius: 20px; margin-bottom: 18px; }
+  .hero h1 { font-size: 46px; line-height: 1.12; font-weight: 700; margin-bottom: 16px; }
+  .hero p { color: #b9c9d6; font-size: 16px; line-height: 1.6; max-width: 46ch; margin-bottom: 28px; }
+  .btn { display: inline-block; background: var(--ember); color: #fff; font-weight: 600; font-size: 15px; padding: 14px 30px; text-decoration: none; border-radius: 4px 4px 4px 18px; border: none; cursor: pointer; }
+  .btn:hover { background: var(--ember-soft); }
+  .btn-ghost { background: transparent; border: 1.5px solid rgba(255,255,255,.35); margin-left: 12px; }
+  .btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+  .hero-art { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 4px 4px 4px 28px; padding: 28px; }
+  .hero-art .stat { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 14px; }
+  .hero-art .stat:last-child { border: none; }
+  .hero-art .stat b { color: var(--peach); }
+
+  /* Section heading */
+  .section { padding: 56px 0 8px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
+  .section-head h2 { font-size: 26px; font-weight: 700; }
+  .see-all { color: var(--ember-deep); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+  /* Department tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 4px 20px; padding: 22px; text-decoration: none; color: var(--ink); transition: transform .15s, box-shadow .15s; }
+  .tile:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16,45,67,.08); }
+  .tile .glyph { font-size: 26px; margin-bottom: 12px; }
+  .tile h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .tile span { font-size: 12.5px; color: var(--ink-soft); }
+
+  /* Product cards */
+  .products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-bottom: 24px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 4px 20px; overflow: hidden; }
+  .card .img { height: 170px; background: var(--bone-soft); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .card .body { padding: 14px 16px 18px; }
+  .card .merchant { font-size: 11.5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
+  .card h3 { font-size: 14.5px; font-weight: 600; margin: 6px 0 10px; line-height: 1.35; }
+  .card .price { font-size: 17px; font-weight: 700; }
+  .card .price s { color: var(--ink-soft); font-weight: 400; font-size: 13px; margin-left: 8px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-bottom: 8px; }
+  .badge.sale { background: #fdeae2; color: var(--ember-deep); }
+  .badge.ok { background: #e2f2ee; color: var(--pine); }
+
+  /* Flash sale band */
+  .flash { background: linear-gradient(120deg, #fff3ec, #ffe3d3); border: 1px solid #f6cdb4; border-radius: 4px 4px 4px 24px; padding: 28px; display: flex; align-items: center; justify-content: space-between; margin: 40px 0; }
+  .flash h2 { color: var(--ember-deep); font-size: 24px; margin-bottom: 6px; }
+  .flash p { color: var(--ink-soft); font-size: 14px; }
+  .timer { display: flex; gap: 10px; }
+  .timer .chip { background: var(--void); color: #fff; text-align: center; padding: 12px 16px; border-radius: 4px 4px 4px 14px; min-width: 64px; }
+  .timer .chip b { display: block; font-size: 22px; font-family: 'IBM Plex Mono', monospace; }
+  .timer .chip span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--peach); }
+
+  footer { background: var(--void); color: #9fb4c4; padding: 36px 0; margin-top: 56px; font-size: 13.5px; }
+  footer .wrap { display: flex; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .tiles, .products { grid-template-columns: repeat(2, 1fr); }
+    .hero h1 { font-size: 34px; }
+    .flash { flex-direction: column; gap: 20px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="logo display">Ferix<span>as</span></div>
+    <nav>
+      <a href="#">Home</a><a href="#">Departments</a><a href="#">Stores</a><a href="#">Deals</a>
+    </nav>
+    <div class="icons">
+      <span>Sign in</span>
+      <span>Cart <span class="cart-count">3</span></span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Nationwide delivery</span>
+      <h1 class="display">Everything you love,<br>from sellers you trust.</h1>
+      <p>Shop thousands of approved products from verified Ferixas sellers. Secure checkout, tracked delivery, one account.</p>
+      <a class="btn" href="#">Start shopping</a>
+      <a class="btn btn-ghost" href="#">Sell on Ferixas</a>
+    </div>
+    <div class="hero-art">
+      <div class="stat"><span>Approved products</span><b>12,400+</b></div>
+      <div class="stat"><span>Verified sellers</span><b>380+</b></div>
+      <div class="stat"><span>Departments</span><b>9</b></div>
+      <div class="stat"><span>Free delivery over</span><b>$120</b></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="section">
+    <div class="section-head">
+      <h2 class="display">Shop by department</h2>
+      <a class="see-all" href="#">See all →</a>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="#"><div class="glyph">💻</div><h3>Computing</h3><span>1,204 products</span></a>
+      <a class="tile" href="#"><div class="glyph">🎧</div><h3>Audio</h3><span>862 products</span></a>
+      <a class="tile" href="#"><div class="glyph">👕</div><h3>Fashion</h3><span>2,310 products</span></a>
+      <a class="tile" href="#"><div class="glyph">🏠</div><h3>Home & Living</h3><span>1,547 products</span></a>
+    </div>
+  </section>
+
+  <div class="flash">
+    <div>
+      <h2 class="display">Flash Sale ends soon</h2>
+      <p>Up to 40% off selected deals. While stocks last.</p>
+    </div>
+    <div class="timer">
+      <div class="chip"><b>08</b><span>Hours</span></div>
+      <div class="chip"><b>24</b><span>Min</span></div>
+      <div class="chip"><b>51</b><span>Sec</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="display">Trending now</h2>
+      <a class="see-all" href="#">See all →</a>
+    </div>
+    <div class="products">
+      <div class="card">
+        <div class="img">🎧</div>
+        <div class="body">
+          <span class="badge sale">-25% today</span>
+          <div class="merchant">AuraSound Official</div>
+          <h3>Studio Monitor Headphones</h3>
+          <div class="price">$89.00 <s>$119.00</s></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="img">⌨️</div>
+        <div class="body">
+          <span class="badge ok">In stock</span>
+          <div class="merchant">PixelForge</div>
+          <h3>Mechanical Keyboard K87</h3>
+          <div class="price">$74.50</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="img">☕</div>
+        <div class="body">
+          <span class="badge ok">In stock</span>
+          <div class="merchant">Sahel Supply</div>
+          <h3>Single Origin Coffee Trio</h3>
+          <div class="price">$32.00</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="img">🛋️</div>
+        <div class="body">
+          <span class="badge sale">-15%</span>
+          <div class="merchant">Lumen Home</div>
+          <h3>Stoneware Dinner Set</h3>
+          <div class="price">$140.00 <s>$165.00</s></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© Ferixas Commerce — UI proposal, not live.</span>
+    <span>Marketplace · Merchant Studio · Admin Console</span>
+  </div>
+</footer>
+
+</body>
+</html>

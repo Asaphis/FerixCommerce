@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferixas Admin — Console UI Proposal</title>
+<style>
+  :root {
+    --ember: #F05A28; --ember-deep: #C2410C; --void: #102D43; --ink: #172B3B; --ink-soft: #637586;
+    --bone: #F3F6FA; --bone-soft: #EAF0F5; --line: #DFE6ED;
+    --pine: #16856F; --sand: #C58A21; --azure: #3479A8; --danger: #E34D32;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Archivo', system-ui, sans-serif; background: var(--bone); color: var(--ink); display: flex; min-height: 100vh; }
+  .display { font-family: 'Bricolage Grotesque', 'Archivo', system-ui; }
+
+  /* Sidebar */
+  aside { width: 240px; background: var(--void); color: #cdd9e2; padding: 24px 16px; flex-shrink: 0; }
+  .logo { font-family: 'Bricolage Grotesque', system-ui; font-size: 22px; font-weight: 700; color: #fff; padding: 0 8px 24px; }
+  .logo span { color: var(--ember); }
+  .nav-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: #6f8ba0; padding: 16px 8px 8px; }
+  aside a { display: block; color: #cdd9e2; text-decoration: none; font-size: 14px; padding: 10px 12px; border-radius: 4px 4px 4px 12px; margin-bottom: 2px; }
+  aside a:hover { background: rgba(255,255,255,.06); color: #fff; }
+  aside a.active { background: var(--ember); color: #fff; font-weight: 600; }
+
+  /* Main */
+  main { flex: 1; padding: 28px 32px; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .page-head h1 { font-size: 24px; font-weight: 700; }
+  .page-head p { color: var(--ink-soft); font-size: 13.5px; margin-top: 4px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ember); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+
+  /* Stat cards */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 4px 18px; padding: 20px; }
+  .stat .label { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .stat .value { font-size: 28px; font-weight: 700; }
+  .stat .delta { font-size: 12.5px; margin-top: 8px; }
+  .delta.up { color: var(--pine); } .delta.down { color: var(--danger); } .delta.flat { color: var(--ink-soft); }
+
+  /* Panels */
+  .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 4px 18px; padding: 20px; }
+  .panel h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--ink-soft); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--bone-soft); }
+  tr:last-child td { border: none; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .pill.paid { background: #e2f2ee; color: var(--pine); }
+  .pill.pending { background: #faf0dc; color: var(--sand); }
+  .pill.review { background: #e3edf5; color: var(--azure); }
+
+  .queue-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bone-soft); font-size: 13.5px; }
+  .queue-item:last-child { border: none; }
+  .queue-item .actions { display: flex; gap: 8px; }
+  .btn-sm { font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 4px 4px 4px 10px; border: none; cursor: pointer; }
+  .btn-approve { background: var(--pine); color: #fff; }
+  .btn-reject { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+
+  .notice { background: #faf0dc; border: 1px solid #ecd9ae; color: #7a5a12; font-size: 13px; padding: 12px 16px; border-radius: 4px 4px 4px 12px; margin-bottom: 20px; }
+
+  @media (max-width: 1000px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    aside { width: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">Ferix<span>as</span> <span style="font-size:11px; color:#6f8ba0; font-weight:400;">console</span></div>
+  <div class="nav-label">Operations</div>
+  <a href="#" class="active">Overview</a>
+  <a href="#">Orders</a>
+  <a href="#">Merchants</a>
+  <a href="#">Customers</a>
+  <a href="#">Payments</a>
+  <div class="nav-label">Catalog</div>
+  <a href="#">Products</a>
+  <a href="#">Review queue <span class="pill review" style="float:right;">5</span></a>
+  <a href="#">Categories</a>
+  <div class="nav-label">Content</div>
+  <a href="#">CMS Pages</a>
+  <a href="#">Banners</a>
+  <a href="#">Media library</a>
+  <div class="nav-label">Platform</div>
+  <a href="#">Team & roles</a>
+  <a href="#">Settings</a>
+  <a href="#">Audit log</a>
+</aside>
+
+<main>
+  <div class="page-head">
+    <div>
+      <h1 class="display">Overview</h1>
+      <p>Platform performance at a glance · demo data</p>
+    </div>
+    <div class="avatar">AD</div>
+  </div>
+
+  <div class="notice">Payments are not connected yet — financial figures below reflect recorded orders only, not captured funds.</div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Recorded GMV</div><div class="value">$48,210</div><div class="delta up">▲ 12% vs last month</div></div>
+    <div class="stat"><div class="label">Orders</div><div class="value">316</div><div class="delta up">▲ 8% vs last month</div></div>
+    <div class="stat"><div class="label">Active merchants</div><div class="value">38</div><div class="delta flat">● 4 awaiting review</div></div>
+    <div class="stat"><div class="label">Products live</div><div class="value">1,204</div><div class="delta flat">● 57 in review queue</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2 class="display">Recent orders</h2>
+      <table>
+        <tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Fulfilment</th></tr>
+        <tr><td>#FR-1042</td><td>Amina K.</td><td>$214.00</td><td><span class="pill paid">Paid</span></td><td>Processing</td></tr>
+        <tr><td>#FR-1041</td><td>Daniel O.</td><td>$89.50</td><td><span class="pill pending">Pending</span></td><td>Awaiting payment</td></tr>
+        <tr><td>#FR-1040</td><td>Sofia M.</td><td>$460.00</td><td><span class="pill paid">Paid</span></td><td>Shipped</td></tr>
+        <tr><td>#FR-1039</td><td>James T.</td><td>$57.20</td><td><span class="pill paid">Paid</span></td><td>Delivered</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h2 class="display">Review queue</h2>
+      <div class="queue-item"><span>PixelForge Keyboard</span><span class="actions"><button class="btn-sm btn-approve">Approve</button><button class="btn-sm btn-reject">Reject</button></span></div>
+      <div class="queue-item"><span>Lumen Dinner Set</span><span class="actions"><button class="btn-sm btn-approve">Approve</button><button class="btn-sm btn-reject">Reject</button></span></div>
+      <div class="queue-item"><span>Sahel Coffee Trio</span><span class="actions"><button class="btn-sm btn-approve">Approve</button><button class="btn-sm btn-reject">Reject</button></span></div>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

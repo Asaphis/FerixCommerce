@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferixas Merchant Studio — UI Proposal</title>
+<style>
+  :root {
+    --ember: #F05A28; --ember-deep: #C2410C; --void: #102D43; --ink: #172B3B; --ink-soft: #637586;
+    --bone: #F3F6FA; --bone-soft: #EAF0F5; --line: #DFE6ED;
+    --pine: #16856F; --sand: #C58A21; --azure: #3479A8; --danger: #E34D32;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Archivo', system-ui, sans-serif; background: var(--bone); color: var(--ink); display: flex; min-height: 100vh; }
+  .display { font-family: 'Bricolage Grotesque', 'Archivo', system-ui; }
+
+  aside { width: 240px; background: #fff; border-right: 1px solid var(--line); padding: 24px 16px; flex-shrink: 0; }
+  .logo { font-family: 'Bricolage Grotesque', system-ui; font-size: 22px; font-weight: 700; padding: 0 8px 6px; }
+  .logo span { color: var(--ember); }
+  .store { font-size: 12px; color: var(--ink-soft); padding: 0 8px 20px; }
+  .nav-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); padding: 16px 8px 8px; }
+  aside a { display: block; color: var(--ink); text-decoration: none; font-size: 14px; padding: 10px 12px; border-radius: 4px 4px 4px 12px; margin-bottom: 2px; }
+  aside a:hover { background: var(--bone-soft); }
+  aside a.active { background: #fdeae2; color: var(--ember-deep); font-weight: 600; }
+
+  main { flex: 1; padding: 28px 32px; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .page-head h1 { font-size: 24px; font-weight: 700; }
+  .page-head p { color: var(--ink-soft); font-size: 13.5px; margin-top: 4px; }
+  .btn { display: inline-block; background: var(--ember); color: #fff; font-weight: 600; font-size: 14px; padding: 11px 22px; text-decoration: none; border-radius: 4px 4px 4px 14px; border: none; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 4px 18px; padding: 20px; }
+  .stat .label { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .stat .value { font-size: 28px; font-weight: 700; }
+  .stat .delta { font-size: 12.5px; margin-top: 8px; color: var(--ink-soft); }
+  .delta.up { color: var(--pine); }
+
+  .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 4px 18px; padding: 20px; }
+  .panel h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--ink-soft); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--bone-soft); }
+  tr:last-child td { border: none; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .pill.processing { background: #faf0dc; color: var(--sand); }
+  .pill.shipped { background: #e3edf5; color: var(--azure); }
+  .pill.delivered { background: #e2f2ee; color: var(--pine); }
+  .pill.review { background: #e3edf5; color: var(--azure); }
+  .pill.live { background: #e2f2ee; color: var(--pine); }
+
+  .notice { background: #e3edf5; border: 1px solid #c4d8e8; color: #24567e; font-size: 13px; padding: 12px 16px; border-radius: 4px 4px 4px 12px; margin-bottom: 20px; }
+  .product-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bone-soft); font-size: 13.5px; }
+  .product-row:last-child { border: none; }
+  .stock-low { color: var(--danger); font-weight: 600; }
+
+  @media (max-width: 1000px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    aside { width: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo">Ferix<span>as</span></div>
+  <div class="store">Merchant Studio · AuraSound</div>
+  <div class="nav-label">Workspace</div>
+  <a href="#" class="active">Dashboard</a>
+  <a href="#">Products</a>
+  <a href="#">Inventory</a>
+  <a href="#">Orders</a>
+  <a href="#">Customers</a>
+  <div class="nav-label">Grow</div>
+  <a href="#">Promotions</a>
+  <a href="#">Audience</a>
+  <a href="#">Analytics</a>
+  <div class="nav-label">Account</div>
+  <a href="#">Payouts</a>
+  <a href="#">Store design <span class="pill review" style="float:right;">Soon</span></a>
+  <a href="#">Settings</a>
+</aside>
+
+<main>
+  <div class="page-head">
+    <div>
+      <h1 class="display">Dashboard</h1>
+      <p>AuraSound · demo data · marketplace channel only</p>
+    </div>
+    <a class="btn" href="#">+ New product</a>
+  </div>
+
+  <div class="notice">Payments are not connected yet. Revenue figures below are recorded order values, not payouts. Payouts stay unavailable until a provider is connected.</div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Recorded revenue</div><div class="value">$12,480</div><div class="delta up">▲ 9% this month</div></div>
+    <div class="stat"><div class="label">Orders</div><div class="value">84</div><div class="delta">6 awaiting fulfilment</div></div>
+    <div class="stat"><div class="label">Followers</div><div class="value">1,209</div><div class="delta up">▲ 34 this week</div></div>
+    <div class="stat"><div class="label">Avg. rating</div><div class="value">4.8</div><div class="delta">212 reviews</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2 class="display">Recent orders</h2>
+      <table>
+        <tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr>
+        <tr><td>#FR-1042</td><td>Amina K.</td><td>$214.00</td><td><span class="pill processing">Processing</span></td></tr>
+        <tr><td>#FR-1040</td><td>Sofia M.</td><td>$460.00</td><td><span class="pill shipped">Shipped</span></td></tr>
+        <tr><td>#FR-1039</td><td>James T.</td><td>$57.20</td><td><span class="pill delivered">Delivered</span></td></tr>
+        <tr><td>#FR-1038</td><td>Lena W.</td><td>$132.00</td><td><span class="pill processing">Processing</span></td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h2 class="display">Stock alerts</h2>
+      <div class="product-row"><span>Studio Monitor Pair</span><span class="stock-low">3 left</span></div>
+      <div class="product-row"><span>Go Mini Speaker</span><span class="stock-low">5 left</span></div>
+      <div class="product-row"><span>ANC Headphones</span><span>42 in stock</span></div>
+      <div class="product-row"><span>Desktop Monitor Pair</span><span>18 in stock</span></div>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>
