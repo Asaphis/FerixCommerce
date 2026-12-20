@@ -70,9 +70,9 @@ def seed_demo_catalogue(db: Session) -> dict:
         created["store"] = 1
 
     for slug, name, photo_seed in DEPARTMENTS:
-        if _exists(db, f"department:{slug}"):
+        if _exists(db, f"category:{slug}"):
             continue
-        put_row(db, "department", slug, {
+        put_row(db, "category", slug, {
             "id": slug, "name": name, "title": name, "slug": slug, "status": "active",
             "image": PHOTO.format(seed=photo_seed), "description": f"Shop {name.lower()}",
         })

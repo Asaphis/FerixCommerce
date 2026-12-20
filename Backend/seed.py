@@ -37,52 +37,65 @@ PLATFORM_PAGES: tuple[tuple[str, str, str, str], ...] = (
 def _home_sections() -> list[dict]:
     """The homepage a new installation opens with.
 
-    Deliberately generic: a banner, a message strip, department tiles and a
-    product row. Each one is a section the contract already knows how to render,
-    so the storefront looks composed before anyone has configured anything.
+    Every section type the storefront can draw appears here, with real image
+    files and an automatic product source, so the shop is composed rather than
+    blank. An operator can reorder or replace any of it.
     """
+    photo = "https://picsum.photos/seed/{}/{}"
     return [
         {
-            "id": "sec_home_hero",
-            "type": "hero_banner",
-            "position": 0,
-            "visible": True,
+            "id": "sec_home_hero", "type": "hero_banner", "position": 0, "visible": True,
             "kicker": "Welcome to Ferixas",
             "title": "Everything you need, from people you trust",
             "subtitle": "Shop the platform's own catalogue alongside verified independent stores.",
-            "ctaLabel": "Shop the sale",
-            "ctaHref": "/browse",
-            "secondaryLabel": "Explore stores",
-            "secondaryHref": "/stores",
-            "overlay": {"enabled": True, "tone": "dark", "align": "left", "vertical": "middle", "scrim": 45},
+            "ctaLabel": "Shop the sale", "ctaHref": "/browse",
+            "secondaryLabel": "Explore stores", "secondaryHref": "/stores",
+            "bannerUrl": photo.format("hero-main", "1600/700"),
+            "slides": [{"kind": "image", "src": photo.format("hero-main", "1600/700")}],
+            "overlay": {"enabled": True, "tone": "dark", "align": "left",
+                        "vertical": "middle", "scrim": 45},
         },
         {
-            "id": "sec_home_strip",
-            "type": "promo_strip",
-            "position": 1,
-            "visible": True,
-            "message": "Free delivery on qualifying orders",
-            "href": "/shipping-policy",
+            "id": "sec_home_strip", "type": "promo_strip", "position": 1, "visible": True,
+            "message": "Free delivery on qualifying orders", "href": "/shipping-policy",
         },
         {
-            "id": "sec_home_departments",
-            "type": "category_grid",
-            "position": 2,
-            "visible": True,
-            "kicker": "Shop by",
-            "title": "Departments",
-            "limit": 6,
+            "id": "sec_home_departments", "type": "category_grid", "position": 2, "visible": True,
+            "kicker": "Shop by", "title": "Departments", "limit": 6,
         },
         {
-            "id": "sec_home_products",
-            "type": "product_grid",
-            "position": 3,
-            "visible": True,
-            "kicker": "Curated",
-            "title": "Ferixas picks",
-            "source": "official",
-            "presentation": "standard",
-            "limit": 8,
+            "id": "sec_home_picks", "type": "product_grid", "position": 3, "visible": True,
+            "kicker": "Curated", "title": "Ferixas picks",
+            "selectionMode": "automatic", "source": "official",
+            "presentation": "standard", "limit": 8,
+        },
+        {
+            "id": "sec_home_brands", "type": "brand_carousel", "position": 4, "visible": True,
+            "kicker": "Brands", "title": "Shop by brand", "limit": 8,
+        },
+        {
+            "id": "sec_home_stores", "type": "featured_stores", "position": 5, "visible": True,
+            "kicker": "Trusted", "title": "Featured stores", "limit": 4,
+        },
+        {
+            "id": "sec_home_carousel", "type": "product_carousel", "position": 6, "visible": True,
+            "kicker": "New in", "title": "Just arrived",
+            "selectionMode": "automatic", "source": "newest_arrivals",
+            "presentation": "standard", "limit": 8,
+        },
+        {
+            "id": "sec_home_slot", "type": "promo_slots", "position": 7, "visible": True,
+            "title": "Offers", "limit": 2,
+        },
+        {
+            "id": "sec_home_slim", "type": "hero_slim", "position": 8, "visible": True,
+            "kickear": "", "title": "Become a seller on Ferixas",
+            "subtitle": "Reach buyers across the region.",
+            "ctaLabel": "Start selling", "ctaHref": "/login",
+            "bannerUrl": photo.format("hero-slim", "1600/300"),
+        },
+        {
+            "id": "sec_home_footer", "type": "footer", "position": 9, "visible": True,
         },
     ]
 
