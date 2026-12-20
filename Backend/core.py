@@ -1904,6 +1904,9 @@ def media_json(asset) -> dict:
         "originSection": getattr(asset, "origin_section", "") or "",
         "contentHash": getattr(asset, "content_hash", "") or "",
         "inLibrary": True,
+        # What content should store. The console writes this into a section or a
+        # banner instead of the URL, so a change of storage does not orphan it.
+        "ref": f"asset:{asset.id}",
     })
     return row
 
