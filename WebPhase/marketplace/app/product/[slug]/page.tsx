@@ -7,7 +7,8 @@ import { savedIds } from "@/lib/data";
 import { toggleWishlistAction } from "@/lib/actions";
 import { AddToCartButton, AddToCartForm } from "@/components/ferix/add-to-cart";
 import { ReviewForm } from "@/components/ferix/forms";
-import { ProductGrid, RatingBars, ReviewList } from "@/components/ferix/cards";
+import { RatingBars, ReviewList } from "@/components/ferix/cards";
+import { BoardProductCard } from "@/components/ferix/board";
 import { ProductGallery } from "@/components/ferix/product-gallery";
 import { HorizontalRail, SetSwiper } from "@/components/ferix/set-swiper";
 import { Eyebrow, Pill, Price, SectionHead, Stars, StockNote } from "@/components/ferix/marks";
@@ -57,7 +58,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const maxQuantity = Math.max(1, Math.min(product.availableQuantity ?? (product.stockStatus === "out_of_stock" ? 0 : 10), 10));
 
   return (
-    <div className="mx-auto flex max-w-[1360px] flex-col px-4 py-5 sm:py-8 lg:px-6">
+    <div className="fxb-root mx-auto flex max-w-[1440px] flex-col px-3 py-5 sm:px-4 sm:py-8 lg:px-12">
       <nav className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
         <Link href="/" className="transition-colors hover:text-ember">
           Home
@@ -77,7 +78,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
         ) : null}
 
-        {sectionVisible("buy_box") ? <div style={{ order: sectionPosition("buy_box") }} className="rounded-[18px] border border-line-warm bg-panel p-4 sm:p-5">
+        {sectionVisible("buy_box") ? <div className="fxb-card" style={{ order: sectionPosition("buy_box"), gap: 0, padding: 16 }}>
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={merchant.verified ? "success" : "neutral"}>
               <Check width={10} height={10} /> {merchant.verified ? "Verified seller" : "Marketplace seller"}
@@ -147,7 +148,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
 
           <div className="mt-5 flex flex-wrap items-end gap-4 border-y border-line-warm py-4">
-            <Price value={product.price} compareAt={product.compareAt} discount={product.discount} className="text-[18px]" />
+            <span className="fxb-price">
+              <b style={{ fontSize: 26 }}>{money(product.price)}</b>
+              {product.compareAt ? <s style={{ fontSize: 14 }}>{money(product.compareAt)}</s> : null}
+            </span>
             <StockNote status={product.stockStatus ?? "in_stock"} />
           </div>
 
@@ -309,7 +313,11 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           {String(relatedSection.layout ?? "horizontal") === "groups" ? (
             <SetSwiper products={relatedProducts} savedIds={saved} across={relatedAcross} rowsPerSet={Number(relatedSection.rowsPerSet) || 2} />
           ) : String(relatedSection.layout) === "grid" ? (
-            <ProductGrid products={relatedProducts} savedIds={saved} across={relatedAcross} />
+            <div className="fxb-grid" style={{ padding: 0 }}>
+              {relatedProducts.map((item) => (
+                <BoardProductCard key={item.id ?? item.slug} product={item} showAdd={false} />
+              ))}
+            </div>
           ) : (
             <HorizontalRail products={relatedProducts} savedIds={saved} across={relatedAcross} />
           )}
