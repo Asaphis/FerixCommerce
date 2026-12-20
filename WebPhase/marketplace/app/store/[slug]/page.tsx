@@ -44,11 +44,11 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   return (
     <div>
       <section
-        style={{ background: brand.canvas, borderTop: `4px solid ${brand.accent}` }}
+        style={{ background: brand.canvas, borderTop: `3px solid ${brand.accent}` }}
         className="border-b border-line-warm"
       >
-        <div className="mx-auto max-w-[1240px] px-4 py-10">
-          <nav className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
+        <div className="mx-auto max-w-[1360px] px-4 py-10 lg:px-6">
+          <nav className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
             <Link href="/" className="transition-colors hover:text-ember">Ferixas</Link>
             <span>/</span>
             <Link href="/stores" className="transition-colors hover:text-ember">Stores</Link>
@@ -96,7 +96,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-8">
+      <section className="mx-auto max-w-[1360px] px-4 lg:px-6 py-8">
         <div className="grid grid-cols-1 gap-6 border-b border-line-warm pb-8 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <Eyebrow>About the seller</Eyebrow>

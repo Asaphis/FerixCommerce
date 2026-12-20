@@ -153,7 +153,7 @@ const GROUPS: Group[] = [
 
 export default function FaqPage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-4 py-8 lg:px-6">
+    <div className="mx-auto max-w-[1360px] px-4 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Frequently asked questions</h1>
 
       <div className="mt-5 flex flex-wrap gap-1.5">

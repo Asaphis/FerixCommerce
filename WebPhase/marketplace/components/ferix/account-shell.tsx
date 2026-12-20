@@ -35,7 +35,7 @@ export function AccountShell({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 pb-10 pt-4 lg:px-6 lg:pt-8">
+    <div className="mx-auto w-full max-w-[1360px] px-4 pb-10 pt-4 lg:px-6 lg:pt-8">
       <section className="flex items-center gap-3 pb-3 lg:hidden">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink font-display text-[15px] font-extrabold text-lime">
           {user.avatarInitials}

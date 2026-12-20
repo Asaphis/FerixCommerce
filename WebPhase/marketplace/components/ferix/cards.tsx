@@ -478,7 +478,7 @@ export function CartLineRow({ line }: { line: { key: string; product: Product; v
 export function TrustStrip() {
   return (
     <section className="border-y border-line-warm bg-bone-soft/60">
-      <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { title: "Approved listings", body: "Reviewed before they appear" },
           { title: "Independent sellers", body: "Each packs and ships their own items" },

@@ -11,7 +11,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const heroImage = assetUrl("/media/banners/bnr_launch.jpg");
 
   return (
-    <div className="mx-auto grid max-w-[1240px] gap-0 sm:gap-8 sm:px-4 sm:py-6 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-14">
+    <div className="mx-auto grid max-w-[1360px] gap-0 sm:gap-8 sm:px-4 sm:py-6 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-14">
       <div className="max-w-[420px] px-4 pt-6 max-lg:order-2 sm:px-0 sm:pt-0">
         <FerixMark className="h-8 w-8" />
         <h1 className="mt-2 font-display text-[28px] font-semibold text-ink">Create your Ferixas account</h1>
