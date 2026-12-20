@@ -152,6 +152,37 @@ export function BoardPromo({ section }: { section: AnySection }) {
 
 // ── departments ───────────────────────────────────────────────────────────
 
+/** One department, as a photograph with its name across it. */
+export function BoardDepartmentCard({
+  category,
+  lead = false,
+}: {
+  category: Category;
+  lead?: boolean;
+}) {
+  const image = assetUrl(category.image);
+  return (
+    <Link
+      href={`/category/${category.slug}`}
+      className={lead ? "fxb-offer fxb-lead" : "fxb-offer"}
+    >
+      {image ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={image} alt="" loading="lazy" />
+      ) : null}
+      <span className="fxb-scrim" />
+      <span className="fxb-offer-body">
+        <b className="fxb-offer-count">
+          {category.count} item{category.count === 1 ? "" : "s"}
+        </b>
+        <strong>{category.name}</strong>
+        {category.blurb ? <small>{category.blurb}</small> : null}
+        <em>Shop department</em>
+      </span>
+    </Link>
+  );
+}
+
 export function BoardDepartments({
   section,
   categories,
@@ -171,26 +202,10 @@ export function BoardDepartments({
         href="/departments"
         linkLabel="All"
       />
-      <div className="fxb-cats">
-        {shown.map((category) => {
-          const image = assetUrl(category.image);
-          return (
-            <Link key={category.slug} href={`/category/${category.slug}`} className="fxb-cat">
-              <span className="fxb-ring">
-                {image ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                ) : (
-                  <span>{glyphFor(category.name)}</span>
-                )}
-              </span>
-              <b>{category.name}</b>
-              <small>
-                {category.count} item{category.count === 1 ? "" : "s"}
-              </small>
-            </Link>
-          );
-        })}
+      <div className="fxb-offers">
+        {shown.map((category) => (
+          <BoardDepartmentCard key={category.slug} category={category} />
+        ))}
       </div>
     </section>
   );

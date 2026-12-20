@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { getCategories } from "@/lib/api";
 import { CatalogListing, type Query } from "@/components/ferix/catalog-listing";
 import { Eyebrow } from "@/components/ferix/marks";
+import { assetUrl } from "@/lib/api";
 
 /**
  * Department landing pages — the "shop" surface.
@@ -38,8 +39,23 @@ export default async function CategoryPage({
 
   return (
     <>
-      <section className="border-b border-line-warm bg-gradient-to-b from-panel to-bone">
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 pb-6 pt-5 lg:px-6 lg:pb-8 lg:pt-7">
+      <section className="relative overflow-hidden border-b border-line-warm">
+        {assetUrl(category.image) ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={assetUrl(category.image) as string}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : null}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(20,16,13,.35) 0%, rgba(20,16,13,.80) 55%, rgba(20,16,13,.97) 100%)",
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-[1440px] px-3 pb-7 pt-5 sm:px-4 lg:px-12 lg:pb-9 lg:pt-7">
           <nav className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft lg:mx-0 lg:px-0">
             <Link href="/" className="transition-colors hover:text-ember">Home</Link>
             <span className="text-ink-soft/50">/</span>
@@ -48,13 +64,13 @@ export default async function CategoryPage({
             <span className="text-ink">{category.name}</span>
           </nav>
 
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-5">
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0">
               <Eyebrow className="text-ember">Department</Eyebrow>
-              <h1 className="mt-2 font-display text-[30px] font-bold leading-[1.04] text-ink lg:text-[44px]">
+              <h1 className="mt-2 font-display text-[32px] font-extrabold leading-[1.03] tracking-[-0.02em] text-white lg:text-[46px]">
                 {category.name}
               </h1>
-              <p className="mt-2.5 max-w-[62ch] text-[13px] leading-relaxed text-ink-soft lg:text-[14px]">
+              <p className="mt-2.5 max-w-[62ch] text-[13px] leading-relaxed text-[#d8ccc0] lg:text-[14px]">
                 {category.blurb}
               </p>
             </div>

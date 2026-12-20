@@ -1,5 +1,5 @@
 import { getCategories } from "@/lib/api";
-import { CategoryTile } from "@/components/ferix/cards";
+import { BoardDepartmentCard } from "@/components/ferix/board";
 import { PageBand } from "@/components/ferix/marks";
 
 export const metadata = {
@@ -14,7 +14,7 @@ export default async function DepartmentsPage() {
   );
 
   return (
-    <main>
+    <main className="fxb-root">
       <PageBand
         eyebrow="Shop by department"
         title="All departments"
@@ -29,9 +29,9 @@ export default async function DepartmentsPage() {
 
       <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-7 lg:px-6 lg:py-10">
         {tiles.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="fxb-offers" style={{ padding: 0 }}>
             {tiles.map((category) => (
-              <CategoryTile key={category.slug} category={category} size="large" />
+              <BoardDepartmentCard key={category.slug} category={category} />
             ))}
           </div>
         ) : (
