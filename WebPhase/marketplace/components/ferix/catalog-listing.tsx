@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type Product } from "@/lib/api";
 import { savedIds } from "@/lib/data";
 import { ProductGrid } from "@/components/ferix/cards";
+import { BoardProductCard } from "@/components/ferix/board";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 import { EmptyState, Eyebrow, LinkButton } from "@/components/ferix/marks";
 import { RenderSections, isSectionOn, safeSectionHref, type HomePayload, type Section as CmsSection } from "@/components/ferix/render-sections";
@@ -210,42 +211,43 @@ export async function CatalogListing({
   );
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-5 lg:px-6 lg:py-8">
+    <div className="fxb-root mx-auto max-w-[1440px] pb-8">
       {resolvedHero ? (
-        <section className="mb-6 overflow-hidden rounded-[18px] border border-line-warm bg-panel">
-          <div className="flex flex-wrap items-end justify-between gap-6 px-5 py-7 lg:px-8 lg:py-9">
-            <div className="min-w-0">
-              <Eyebrow className="text-ember">{resolvedHero.eyebrow}</Eyebrow>
-              <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.05] text-ink lg:text-[40px]">
-                {resolvedHero.title}
-              </h1>
-              <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-ink-soft lg:text-[14px]">
-                {resolvedHero.body}
-              </p>
+        <>
+          <section className="fxb-hero">
+            <div className="fxb-hero-fade" />
+            <div className="fxb-hero-in">
+              <span className="fxb-lbl">{resolvedHero.eyebrow}</span>
+              <h1>{resolvedHero.title}</h1>
+              <p>{resolvedHero.body}</p>
+              <div className="fxb-cta">
+                <Link href="/stores" className="fxb-btn">
+                  Explore stores
+                </Link>
+                <Link href="/collections" className="fxb-btn fxb-ghost">
+                  Curated edits
+                </Link>
+              </div>
+              <div style={{ display: "flex", gap: 18, marginTop: 6 }}>
+                {(resolvedHero.stats ?? []).map((stat) => (
+                  <div key={stat.label}>
+                    <b style={{ display: "block", fontSize: 18, color: "var(--fxb-amber)" }}>{stat.value}</b>
+                    <span className="fxb-lbl">{stat.label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="flex shrink-0 gap-2">
-              {(resolvedHero.stats ?? []).map((stat) => (
-                <div key={stat.label} className="rounded-[14px] border border-line-warm bg-bone px-4 py-3">
-                  <p className="font-display text-[20px] font-bold leading-none text-ember">{stat.value}</p>
-                  <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          </section>
           {resolvedHero.pills?.length ? (
-            <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-line-warm px-5 py-3 lg:px-8">
+            <div className="fxb-chips">
               {resolvedHero.pills.map((pill) => (
-                <Link
-                  key={pill.href}
-                  href={pill.href}
-                  className="shrink-0 rounded-full border border-line-warm bg-bone px-3 py-1.5 text-[11.5px] font-semibold text-ink-soft transition-colors hover:border-ember/50 hover:text-ink"
-                >
+                <Link key={pill.href} href={pill.href} className="fxb-chip">
                   {pill.label}
                 </Link>
               ))}
             </div>
           ) : null}
-        </section>
+        </>
       ) : null}
 
       {crumbs?.length ? (
@@ -273,15 +275,15 @@ export async function CatalogListing({
         mode: "page",
       }) : null}
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4 px-3 sm:px-4 lg:px-12">
         <div className="min-w-0">
-          <h2 className="font-display text-[22px] font-bold capitalize leading-tight text-ink lg:text-[30px]">
+          <span className="fxb-lbl">
+            {feed.total} product{feed.total === 1 ? "" : "s"}
+            {chips.length ? ` · ${chips.length} filter${chips.length === 1 ? "" : "s"}` : ""}
+          </span>
+          <h2 style={{ margin: "2px 0 0", fontSize: 19, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--fxb-text)" }}>
             {displayHeading}
           </h2>
-          <p className="mt-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft">
-            {feed.total} product{feed.total === 1 ? "" : "s"}
-            {chips.length ? ` · ${chips.length} filter${chips.length === 1 ? "" : "s"} on` : ""}
-          </p>
         </div>
 
         <AutoForm action={basePath} method="get" className="flex items-center gap-2">
@@ -313,7 +315,7 @@ export async function CatalogListing({
         </AutoForm>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[252px_1fr] lg:gap-7">
+      <div className="mt-2 grid gap-5 px-3 sm:px-4 lg:grid-cols-[248px_1fr] lg:gap-6 lg:px-12">
         <aside className="lg:sticky lg:top-[190px] lg:self-start">
           {/* Mobile: one disclosure instead of a full screen of filters. */}
           <details className="group overflow-hidden rounded-[16px] border border-line-warm bg-panel lg:hidden">
@@ -331,7 +333,7 @@ export async function CatalogListing({
           </details>
 
           {/* Desktop: a standing filter card. */}
-          <div className="hidden rounded-[16px] border border-line-warm bg-panel p-4 lg:block">
+          <div className="hidden p-0 lg:block">
             <div className="flex items-center gap-2 border-b border-line-warm pb-3">
               <SlidersHorizontal width={14} height={14} className="text-ember" />
               <Eyebrow className="text-ink">Filters</Eyebrow>
@@ -358,21 +360,14 @@ export async function CatalogListing({
 
         <div className="min-w-0">
           {chips.length ? (
-            <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+            <div className="fxb-chips" style={{ paddingBottom: 6 }}>
               {chips.map((chip) => (
-                <Link
-                  key={chip.label}
-                  href={chip.href}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ember/40 bg-panel px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink transition-colors hover:border-ember hover:text-ember"
-                >
+                <Link key={chip.label} href={chip.href} className="fxb-chip fxb-on" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   {chip.label}
                   <X width={11} height={11} />
                 </Link>
               ))}
-              <Link
-                href={basePath}
-                className="inline-flex shrink-0 items-center rounded-full px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-soft underline decoration-ember decoration-2 underline-offset-4"
-              >
+              <Link href={basePath} className="fxb-chip">
                 Clear all
               </Link>
             </div>
@@ -383,7 +378,11 @@ export async function CatalogListing({
               {/* One block of products, then whatever promotion follows it. */}
               {productChunks(feed.items, slotEvery).map((chunk, index) => (
                 <div key={chunk[0]?.id ?? index} className="grid gap-3.5">
-                  <ProductGrid products={chunk} savedIds={saved} across={Number(gridSection?.across) || 2} />
+                  <div className="fxb-grid">
+                    {chunk.map((product) => (
+                      <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={false} />
+                    ))}
+                  </div>
                   {adverts[index] ? (
                     <AdvertSlot advert={adverts[index]} label={slotSection?.subtitle ?? "Advertisement"} />
                   ) : null}
