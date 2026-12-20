@@ -19,19 +19,24 @@ import {
   Settings,
   Star,
   Store,
-  User2,
   X,
 } from "lucide-react";
 import type { AccountUser, Category } from "@/lib/api";
 import { signOutAction } from "@/lib/actions";
 
 /**
- * The mobile "Menu" button and its drawer.
+ * The Menu button, and the sheet it opens.
  *
- * Everything that used to sit in a second and third header row on small screens
- * now lives behind this one control: search, departments and every account
- * shortcut. The bottom tab bar stays reserved for the five destinations a
- * shopper uses constantly.
+ * The sheet rises from the bottom edge rather than sliding in from the left.
+ * The page already navigates from the bottom — the pill bar lives down there —
+ * so a left drawer gave the shopper two navigation surfaces on opposite edges,
+ * one of them at the hardest point to reach with a thumb.
+ *
+ * The trigger has not moved: same place in the header bar, same size, same icon.
+ *
+ * It carries everything the drawer carried — the account card, search, every
+ * department, the seven account shortcuts and the five shopping links — because
+ * this is the only menu a phone gets.
  */
 
 const ACCOUNT_LINKS = [
@@ -57,15 +62,12 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
 
-  // The header is backdrop-blurred, which makes it a containing block for
-  // `position: fixed`. The drawer is therefore portalled to <body> so it covers
-  // the whole screen instead of being trapped inside the 56px header.
+  // The header is a containing block for `position: fixed`, so the sheet is
+  // portalled to <body> to escape it and cover the viewport.
   useEffect(() => setMounted(true), []);
 
-  // Close on navigation.
   useEffect(() => setOpen(false), [pathname]);
 
-  // Escape closes; the page behind must not scroll while the drawer is open.
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -74,9 +76,13 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
     window.addEventListener("keydown", onKey);
     const previous = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
+    // The pill bar hides while the sheet is open: two navigation layers on screen
+    // at once is what makes a menu feel like a web page rather than an app.
+    document.documentElement.classList.add("fxb-sheet-open");
     return () => {
       window.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = previous;
+      document.documentElement.classList.remove("fxb-sheet-open");
     };
   }, [open]);
 
@@ -94,155 +100,117 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
 
       {mounted && open
         ? createPortal(
-        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 cursor-default bg-void/50 backdrop-blur-[2px]"
-          />
-
-          <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-[380px] flex-col overflow-y-auto bg-bone shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-line-warm bg-panel px-4 py-3">
-              <span className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-[6px] bg-ink">
-                  <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-                    <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#f5a623" />
-                  </svg>
-                </span>
-                <span className="font-display text-[14px] font-extrabold tracking-[0.16em] text-ink">FERIXAS</span>
-              </span>
+            <div className="fxb-sheet-root lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
               <button
                 type="button"
-                onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="grid h-9 w-9 cursor-pointer place-items-center rounded-[2px] text-ink-soft transition-colors hover:bg-bone-soft hover:text-ink"
-              >
-                <X width={18} height={18} />
-              </button>
-            </div>
-
-            <div className="border-b border-line-warm bg-panel px-4 py-3">
-              {user ? (
-                <Link href="/account" className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink font-display text-[13px] font-extrabold text-lime">
-                    {user.avatarInitials}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold text-ink">{user.name}</span>
-                    <span className="block truncate font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">
-                      View your account
-                    </span>
-                  </span>
-                  <ChevronRight width={16} height={16} className="shrink-0 text-ink-soft" />
-                </Link>
-              ) : (
-                <div className="flex gap-2">
-                  <Link
-                    href="/login"
-                    className="flex-1 rounded-[2px] bg-ink px-3 py-2.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-bone"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="flex-1 rounded-[2px] border border-ink/25 px-3 py-2.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink"
-                  >
-                    Create account
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            <form action="/search" className="relative flex items-center border-b border-line-warm bg-panel px-4 py-3">
-              <Search width={16} height={16} className="pointer-events-none absolute left-7 text-ink-soft" />
-              <input
-                type="search"
-                name="q"
-                placeholder="Search products, stores and categories"
-                aria-label="Search"
-                className="h-10 w-full rounded-[2px] border border-line-warm bg-panel pl-9 pr-3 text-[13.5px] text-ink outline-none placeholder:text-ink-soft/70 focus:border-ink"
+                onClick={() => setOpen(false)}
+                className="fxb-sheet-scrim"
               />
-            </form>
 
-            <nav aria-label="Departments" className="px-4 py-4">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">Departments</p>
-              <ul className="mt-2.5 space-y-0.5">
-                <li>
-                  <Link
-                    href="/departments"
-                    className="flex items-center justify-between gap-3 rounded-[2px] px-2 py-2.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-bone-soft"
-                  >
-                    All departments
-                    <ChevronRight width={15} height={15} className="text-ink-soft" />
-                  </Link>
-                </li>
-                {categories.filter((category) => category.showInNav !== false).map((category) => (
-                  <li key={category.slug}>
-                    <Link
-                      href={`/category/${category.slug}`}
-                      className="flex items-center justify-between gap-3 rounded-[2px] px-2 py-2.5 text-[13.5px] text-ink-soft transition-colors hover:bg-bone-soft hover:text-ink"
-                    >
-                      {category.name}
-                      <span className="font-mono text-[11px] tabular-nums text-ink-soft/70">{category.count}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+              <div className="fxb-sheet">
+                <div className="fxb-sheet-grab" aria-hidden="true">
+                  <i />
+                </div>
 
-            <nav aria-label="Account" className="border-t border-line-warm px-4 py-4">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">Your account</p>
-              <ul className="mt-2.5 space-y-0.5">
-                {ACCOUNT_LINKS.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                      href={user ? href : `/login?return=${encodeURIComponent(href)}`}
-                      className="flex items-center gap-3 rounded-[2px] px-2 py-2.5 text-[13.5px] text-ink-soft transition-colors hover:bg-bone-soft hover:text-ink"
-                    >
-                      <Icon width={16} height={16} className="shrink-0" />
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <nav aria-label="Information" className="border-t border-line-warm px-4 py-4">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">Shopping with us</p>
-              <ul className="mt-2.5 space-y-0.5">
-                {INFO_LINKS.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      className="flex items-center gap-3 rounded-[2px] px-2 py-2.5 text-[13.5px] text-ink-soft transition-colors hover:bg-bone-soft hover:text-ink"
-                    >
-                      <Icon width={16} height={16} className="shrink-0" />
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            {user ? (
-              <div className="mt-auto border-t border-line-warm px-4 py-4">
-                <form action={signOutAction}>
-                  <button
-                    type="submit"
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-[2px] px-2 py-2.5 text-left text-[13.5px] text-ink-soft transition-colors hover:bg-bone-soft hover:text-ember"
-                  >
-                    <LogOut width={16} height={16} />
-                    Sign out
+                <div className="fxb-sheet-head">
+                  <b>Menu</b>
+                  <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="fxb-sheet-close">
+                    <X width={18} height={18} />
                   </button>
-                </form>
+                </div>
+
+                <div className="fxb-sheet-body">
+                  <div className="fxb-sheet-pad">
+                    {user ? (
+                      <Link href="/account" className="fxb-account-card">
+                        <span className="fxb-avatar">{user.avatarInitials}</span>
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <b>{user.name}</b>
+                          <small>View your account</small>
+                        </span>
+                        <ChevronRight width={17} height={17} className="fxb-chev" />
+                      </Link>
+                    ) : (
+                      <div className="fxb-signin">
+                        <Link href="/login" className="fxb-btn">
+                          Sign in
+                        </Link>
+                        <Link href="/register" className="fxb-btn fxb-ghost">
+                          Create account
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+
+                  <form action="/search" className="fxb-sheet-pad" style={{ paddingTop: 0 }}>
+                    <label className="fxb-search" style={{ maxWidth: "none", margin: 0, width: "100%" }}>
+                      <Search width={15} height={15} style={{ flex: "0 0 auto", color: "var(--fxb-muted)" }} />
+                      <span className="fxb-sr">Search products, stores and categories</span>
+                      <input type="search" name="q" placeholder="Search products, stores and categories" />
+                    </label>
+                  </form>
+
+                  <div className="fxb-group">
+                    <p className="fxb-glabel">Departments</p>
+                    <Link href="/departments" className="fxb-row">
+                      <LayoutGrid width={19} height={19} />
+                      <span className="fxb-row-t">All departments</span>
+                      <ChevronRight width={16} height={16} className="fxb-chev" />
+                    </Link>
+                    {categories
+                      .filter((category) => category.showInNav !== false)
+                      .map((category) => (
+                        <Link key={category.slug} href={`/category/${category.slug}`} className="fxb-row">
+                          <LayoutGrid width={19} height={19} />
+                          <span className="fxb-row-t">{category.name}</span>
+                          <span className="fxb-row-meta">{category.count}</span>
+                          <ChevronRight width={16} height={16} className="fxb-chev" />
+                        </Link>
+                      ))}
+                  </div>
+
+                  <div className="fxb-group">
+                    <p className="fxb-glabel">Your account</p>
+                    {ACCOUNT_LINKS.map(({ href, label, Icon }) => (
+                      <Link
+                        key={href}
+                        href={user ? href : `/login?return=${encodeURIComponent(href)}`}
+                        className="fxb-row"
+                      >
+                        <Icon width={19} height={19} />
+                        <span className="fxb-row-t">{label}</span>
+                        <ChevronRight width={16} height={16} className="fxb-chev" />
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="fxb-group">
+                    <p className="fxb-glabel">Shopping with us</p>
+                    {INFO_LINKS.map(({ href, label, Icon }) => (
+                      <Link key={href} href={href} className="fxb-row">
+                        <Icon width={19} height={19} />
+                        <span className="fxb-row-t">{label}</span>
+                        <ChevronRight width={16} height={16} className="fxb-chev" />
+                      </Link>
+                    ))}
+                  </div>
+
+                  {user ? (
+                    <div className="fxb-sheet-pad" style={{ paddingTop: 4 }}>
+                      <form action={signOutAction}>
+                        <button type="submit" className="fxb-row fxb-row-signout">
+                          <LogOut width={19} height={19} />
+                          <span className="fxb-row-t">Sign out</span>
+                        </button>
+                      </form>
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
-          </div>
-        </div>
-        ,
-        document.body,
-      )
+            </div>,
+            document.body,
+          )
         : null}
     </>
   );
