@@ -21,11 +21,11 @@ export const apiBase = resolveApiBase();
 export function assetUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   if (/^(https?:)?\/\//.test(path) || path.startsWith("data:")) return path;
-  // Files in Next's public/banners directory are served by the storefront;
-  // bundled catalogue media and uploads are served by the API.
-  if (path === "/banners" || path.startsWith("/banners/") || path === "banners" || path.startsWith("banners/")) {
-    return path.startsWith("/") ? path : `/${path}`;
-  }
+  // Anything under the storefront's own public directory is served by the
+  // storefront. Prefixing it with the API base is what sent the browser to
+  // 127.0.0.1 for a photograph - the visitor's own machine, which has no file.
+  if (/^\/(banners|media)(\/|$)/.test(path)) return path;
+  if (/^(banners|media)\//.test(path)) return `/${path}`;
   return `${apiBase.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
 }
 
