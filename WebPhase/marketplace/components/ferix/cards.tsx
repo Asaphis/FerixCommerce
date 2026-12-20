@@ -7,6 +7,7 @@ import { AddToCartForm, WishlistForm } from "@/components/ferix/add-to-cart";
 import { removeLineAction, saveForLaterAction, setQtyAction } from "@/lib/actions";
 import { compact, dateShort, money } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { DEFAULT_ACCENT } from "@/lib/theme";
 import { PlacementCountdown } from "@/components/ferix/placement-countdown";
 import { contrastInk, safeBackgroundStyle, safeColor } from "@/components/shared/colors";
 
@@ -40,7 +41,7 @@ export function ProductCard({
   // only, so the same product reads differently in two places - or not at all.
   const sectionLabel = (product as { sectionLabel?: string }).sectionLabel;
   const sectionBadgeColor = (product as { sectionBadgeColor?: string }).sectionBadgeColor;
-  const safeBadgeColor = safeColor(sectionBadgeColor, safeColor(display?.accentColor, "#f5a623"));
+  const safeBadgeColor = safeColor(sectionBadgeColor, safeColor(display?.accentColor, DEFAULT_ACCENT));
   const sectionRemaining = Number((product as { sectionRemaining?: number }).sectionRemaining) || 0;
   const showSectionPrice = display?.showSectionPrice !== false;
   const showCompareAt = display?.showCompareAt !== false;
@@ -66,7 +67,7 @@ export function ProductCard({
       <Link href={href} className="relative block">
         <Plate
           seed={product.slug}
-          accent={safeColor(display?.accentColor, "#f5a623")}
+          accent={safeColor(display?.accentColor, DEFAULT_ACCENT)}
           src={assetUrl(product.images?.[0])}
           alt={product.title}
             className="aspect-[1/1] w-full rounded-none sm:aspect-[4/3]"
@@ -216,7 +217,7 @@ export function CategoryTile({
         <span className="block aspect-[4/3] w-full overflow-hidden">
           <Plate
             seed={category.slug}
-            accent="#f5a623"
+            accent={DEFAULT_ACCENT}
             src={assetUrl(category.image)}
             alt={category.name}
             className="h-full w-full"
@@ -241,7 +242,7 @@ export function CategoryTile({
     >
       <Plate
         seed={category.slug}
-        accent="#f5a623"
+        accent={DEFAULT_ACCENT}
         src={assetUrl(category.image)}
         alt={category.name}
         className="h-10 w-10 shrink-0 rounded-[2px] sm:h-16 sm:w-16"
@@ -451,7 +452,7 @@ export function CartLineRow({ line }: { line: { key: string; product: Product; v
             </Link>
             {line.variant ? <p className="mt-1 font-mono text-[10.5px] text-ink-soft">{line.variant}</p> : null}
             {line.sectionLabel ? <p className="mt-1 font-mono text-[11px] text-ink-soft">Section offer: {line.sectionLabel} · {money(line.unitPrice)} each</p> : <p className="mt-1 font-mono text-[11px] text-ink-soft">{money(line.unitPrice)} each</p>}
-            {line.sectionUnavailable ? <p role="status" className="mt-2 max-w-[48ch] rounded-[3px] bg-[#2a2018] px-2 py-1.5 text-[11px] font-medium text-[#e0b477]">This section offer has ended or changed. The basket now shows the regular product price; review it before continuing.</p> : null}
+            {line.sectionUnavailable ? <p role="status" className="mt-2 max-w-[48ch] rounded-[3px] bg-[#2a2018] px-2 py-1.5 text-[11px] font-medium text-amber-tint">This section offer has ended or changed. The basket now shows the regular product price; review it before continuing.</p> : null}
           </div>
           <p className="font-mono text-[14px] font-semibold text-ink">{money(line.lineTotal)}</p>
         </div>

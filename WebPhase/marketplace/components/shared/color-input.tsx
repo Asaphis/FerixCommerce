@@ -144,7 +144,7 @@ export function ColorInput({
                   const next = Number(event.currentTarget.value);
                   setAngle(next);
                   publishGradient(kind, next);
-                }} className="min-h-10 accent-[#f5a623]" />
+                }} className="min-h-10 accent-ember" />
               </label>
             ) : null}
           </div>
@@ -157,7 +157,7 @@ export function ColorInput({
                 </label>
                 <label className="grid gap-1 text-[11px] text-chalk-dim">Position · {stop.position}%
                   <input type="range" min={0} max={100} value={stop.position} disabled={disabled} onChange={(event) => updateStop(index, { position: Number(event.currentTarget.value) })}
-                    className="min-h-10 accent-[#f5a623]" />
+                    className="min-h-10 accent-ember" />
                 </label>
                 <input type="color" aria-label={`Choose gradient stop ${index + 1} color`} disabled={disabled} value={pickerHex(stop.color)} onChange={(event) => updateStop(index, { color: event.currentTarget.value })}
                   className="h-10 w-11 cursor-pointer rounded border border-hairline bg-panel p-1 disabled:opacity-50" />

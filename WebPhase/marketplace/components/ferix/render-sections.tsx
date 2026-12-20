@@ -14,6 +14,7 @@ import { TileSwiper } from "@/components/ferix/tile-swiper";
 import { assetUrl } from "@/lib/api";
 import type { Advert, Banner, CatalogueBrand, Category, Collection, Product } from "@/lib/api";
 import { isSafeBackground, safeBackgroundStyle, safeColor } from "@/components/shared/colors";
+import { DEFAULT_ACCENT } from "@/lib/theme";
 
 /**
  * One section shape, as it is stored in a CMS document. Fields beyond the
@@ -248,7 +249,7 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
             headline: section.title ?? "",
             body: section.subtitle ?? "",
             mediaUrl: String(slot.url ?? ""),
-            accent: section.accent ?? "#f5a623",
+            accent: section.accent ?? DEFAULT_ACCENT,
             showText: section.showText !== false && section.showText !== "false",
             showButtons: isSectionOn(section.showButtons, true),
             ctaLabel: section.ctaLabel ?? "",

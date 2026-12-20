@@ -75,7 +75,7 @@ export function MediaHero({
     <section
       className={cn(
         "relative isolate w-full overflow-hidden",
-        only ? "bg-transparent" : "bg-[#f5a623]",
+        only ? "bg-transparent" : "bg-ember",
         heightClassName,
         className,
       )}
@@ -104,7 +104,7 @@ export function MediaHero({
                 {showButtons && (ctaLabel || secondaryLabel) ? (
                   <div className="mt-3 flex flex-wrap gap-2 sm:mt-5">
                     {ctaLabel ? (
-                      <Link href={ctaHref || "/browse"} className="inline-flex min-h-10 w-fit items-center gap-2 bg-panel px-4 py-2 text-[12px] font-bold text-[#e23d2b] transition-colors hover:bg-[#2a2018] sm:min-h-11 sm:px-5 sm:text-[13px]">
+                      <Link href={ctaHref || "/browse"} className="inline-flex min-h-10 w-fit items-center gap-2 bg-panel px-4 py-2 text-[12px] font-bold text-pine transition-colors hover:bg-[#2a2018] sm:min-h-11 sm:px-5 sm:text-[13px]">
                         {ctaLabel}<ArrowRight width={14} height={14} />
                       </Link>
                     ) : null}

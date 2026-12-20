@@ -47,7 +47,7 @@ export default async function CheckoutPage({
         {quoteFailed ? (
           <p
             role="status"
-            className="mt-4 rounded-[3px] border border-[#c0392b]/40 bg-[#c0392b]/8 px-4 py-3 text-[13px] leading-relaxed text-[#e23d2b]"
+            className="mt-4 rounded-[3px] border border-[#c0392b]/40 bg-[#c0392b]/8 px-4 py-3 text-[13px] leading-relaxed text-pine"
           >
             <span className="font-semibold">We could not work out your totals.</span> {quoteFailed} Your cart is
             untouched — try again in a moment.

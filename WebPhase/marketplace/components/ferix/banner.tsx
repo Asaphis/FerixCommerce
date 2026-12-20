@@ -82,7 +82,7 @@ export function PromoBanner({
     <section
       aria-roledescription="carousel"
       aria-label="Promotions"
-      className={cn("relative isolate w-full overflow-hidden", activeMediaOnly ? "bg-transparent" : "bg-[#f5a623]", heightClassName, className)}
+      className={cn("relative isolate w-full overflow-hidden", activeMediaOnly ? "bg-transparent" : "bg-ember", heightClassName, className)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}

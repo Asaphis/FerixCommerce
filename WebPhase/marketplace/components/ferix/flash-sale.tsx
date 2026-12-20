@@ -6,6 +6,7 @@ import { ArrowRight, Zap } from "lucide-react";
 import { ProductCard, type ProductCardDisplay } from "@/components/ferix/cards";
 import type { Product } from "@/lib/api";
 import { contrastInk, isSafeBackground, safeBackgroundStyle, safeColor } from "@/components/shared/colors";
+import { DEFAULT_ACCENT } from "@/lib/theme";
 
 /**
  * A Flash Sale band.
@@ -96,7 +97,7 @@ export function FlashSaleBand({
   if (!products.length) return null;
 
   const background = safeBackground(backgroundColor, "#1b1b1b");
-  const accent = safeColor(accentColor, "#f5a623");
+  const accent = safeColor(accentColor, DEFAULT_ACCENT);
   const ink = safeColor(textColor, "#ffffff");
   const timerBackground = safeBackground(timerBackgroundColor, "#000000");
   const timerInk = safeColor(timerTextColor, "#ffffff");

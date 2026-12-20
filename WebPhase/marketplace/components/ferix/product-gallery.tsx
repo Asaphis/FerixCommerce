@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { assetUrl } from "@/lib/api";
 import { Plate } from "@/components/ferix/marks";
+import { DEFAULT_ACCENT } from "@/lib/theme";
 
 export function ProductGallery({ slug, title, images }: { slug: string; title: string; images?: string[] }) {
   const items = images?.length ? images.slice(0, 8) : [];
@@ -13,7 +14,7 @@ export function ProductGallery({ slug, title, images }: { slug: string; title: s
     <div>
       <Plate
         seed={slug}
-        accent="#f5a623"
+        accent={DEFAULT_ACCENT}
         src={assetUrl(active)}
         alt={title}
         className="aspect-[4/3] w-full"
@@ -30,7 +31,7 @@ export function ProductGallery({ slug, title, images }: { slug: string; title: s
           >
             <Plate
               seed={`${slug}-${index + 1}`}
-              accent="#f5a623"
+              accent={DEFAULT_ACCENT}
               src={assetUrl(image)}
               alt={image ? `${title} view ${index + 1}` : ""}
               className="aspect-square w-full"

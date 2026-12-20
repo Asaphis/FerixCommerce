@@ -62,7 +62,7 @@ function PrimaryButton({
 function Notice({ tone, children }: { tone: "info" | "warn" | "success" | "error"; children: React.ReactNode }) {
   const tones: Record<string, string> = {
     info: "border-line-warm bg-bone-soft text-ink-soft",
-    warn: "border-sand/50 bg-sand/12 text-[#e0b477]",
+    warn: "border-sand/50 bg-sand/12 text-amber-tint",
     success: "border-pine/40 bg-pine/8 text-pine",
     error: "border-ember/40 bg-ember/8 text-ember",
   };

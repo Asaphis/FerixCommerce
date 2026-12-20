@@ -173,7 +173,7 @@ export function Pill({
   const tones: Record<string, string> = {
     neutral: "border-line-warm text-ink-soft",
     success: "border-pine/40 bg-pine/10 text-pine",
-    warn: "border-sand/50 bg-sand/12 text-[#e0b477]",
+    warn: "border-sand/50 bg-sand/12 text-amber-tint",
     info: "border-azure/40 bg-azure/10 text-azure",
     danger: "border-ember/40 bg-ember/10 text-ember",
     ember: "border-ember/40 bg-ember/10 text-ember",
@@ -219,7 +219,7 @@ export function Price({
 
 export function StockNote({ status }: { status: "in_stock" | "limited" | "out_of_stock" }) {
   if (status === "out_of_stock") return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ember">Out of stock</span>;
-  if (status === "limited") return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#e0b477]">Limited availability</span>;
+  if (status === "limited") return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-amber-tint">Limited availability</span>;
   return <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft">In stock</span>;
 }
 
