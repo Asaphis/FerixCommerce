@@ -622,6 +622,9 @@ export type Banner = {
 export const listBanners = (session: string | null) =>
   call<{ banners: Banner[] }>("GET", "admin/cms/banners", { session });
 
+export const seedPlatform = (session: string | null) =>
+  call<{ created: number; existing: number; seededAt: string }>("POST", "admin/seed", { session });
+
 export const saveBanner = (session: string | null, body: Record<string, unknown>) =>
   call<{ banner: Banner }>("POST", "admin/cms/banner", { body, session });
 

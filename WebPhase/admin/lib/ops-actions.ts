@@ -493,3 +493,19 @@ export async function deleteStaffAction(form: FormData): Promise<void> {
   refresh("/team");
   redirect("/team?saved=1");
 }
+
+export async function seedPlatformAction(_previous: FormState, _form: FormData): Promise<FormState> {
+  const session = await readSession();
+  if (!session) redirect("/login");
+  try {
+    const result = await api.seedPlatform(session);
+    refresh("/cms");
+    return {
+      message: result.created > 0
+        ? `Seeded ${result.created} new page(s); ${result.existing} were already in place.`
+        : `Nothing to create - all ${result.existing} pages were already in place.`,
+    };
+  } catch {
+    return { error: "The seed could not run. Check the API connection and try again." };
+  }
+}

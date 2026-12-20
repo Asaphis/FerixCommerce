@@ -4,6 +4,7 @@ import { requireAdmin, explain } from "@/lib/data";
 import { listCmsPages, type CmsPage } from "@/lib/api";
 import { Empty, Eyebrow, Panel, PanelHead, Pill } from "@/components/ops/bits";
 import { PageHeader } from "@/components/ops/table";
+import { SeedButton } from "./seed-button";
 
 // CMS owns the visible page sections. Campaigns is the only supporting workflow
 // linked here because Flash Sale carries time, price, and quantity rules beyond
@@ -42,6 +43,7 @@ export default async function CmsPage() {
         title="Content"
         action={
           <>
+            <SeedButton />
             <Link
               href="/"
               target="_blank"
