@@ -66,7 +66,7 @@ def _home_sections() -> list[dict]:
         {
             "id": "sec_home_picks", "type": "product_grid", "position": 3, "visible": True,
             "kicker": "Curated", "title": "Ferixas picks",
-            "selectionMode": "automatic", "source": "official",
+            "selectionMode": "automatic", "source": "best_sellers",
             "presentation": "standard", "limit": 8,
         },
         {
