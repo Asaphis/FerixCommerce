@@ -9,6 +9,7 @@ import os
 import tempfile
 import unittest
 import uuid
+from datetime import timedelta
 from unittest.mock import patch
 
 _DB = tempfile.NamedTemporaryFile(prefix="ferixas-lifecycle-test-", suffix=".db", delete=False)
@@ -20,9 +21,14 @@ os.environ["FERIXAS_TEST_STAFF_PASSWORD"] = "TestOnly-Password-123!"
 from fastapi.testclient import TestClient  # noqa: E402
 from app import app  # noqa: E402
 from core import (ContentDocument, ContentVersion, MerchantProfileRequest, Order, SessionLocal,
-                  Review, SessionToken, User, drop_row, find_merchant, hash_password, put_row)  # noqa: E402
+                  Review, SessionToken, User, drop_row, find_merchant, hash_password, now, put_row)  # noqa: E402
 from test_support import reset_test_database  # noqa: E402
 from fixtures import create_test_records  # noqa: E402
+
+
+def _days_ago(days: int) -> str:
+    """ISO timestamp relative to today, so date-window assertions never go stale."""
+    return (now() - timedelta(days=days)).isoformat()
 
 
 class ProductLifecycleTest(unittest.TestCase):
@@ -565,13 +571,13 @@ class ProductLifecycleTest(unittest.TestCase):
                 "status": "approved", "reviewStatus": "approved", "reviewNote": "internal moderation",
                 "owner_type": "seller", "channels": {"marketplace": True, "store": False},
                 "variants": [{"name": "Color", "values": ["Blue"], "supplierCode": "PRIVATE-SUPPLIER"}],
-                "images": [], "createdAt": "2026-10-01T00:00:00+00:00",
+                "images": [], "createdAt": _days_ago(20),
             }
             db.add(User(id=user_id, name="Private Review Shopper", email=email,
                         password_hash=hash_password("Isolated-Test-Password-123!"), settings={}))
             put_row(db, "product", slug, product)
             db.add(Review(id=review_id, user_id=user_id, product_id=product_id, data={
-                "rating": 5, "title": "Great", "body": "Works well", "createdAt": "2026-10-10T00:00:00+00:00",
+                "rating": 5, "title": "Great", "body": "Works well", "createdAt": _days_ago(14),
                 "verifiedPurchase": True, "helpful": 2, "userId": user_id, "email": email,
                 "phone": "+10000000000", "address": "Private address",
             }))
@@ -636,7 +642,7 @@ class ProductLifecycleTest(unittest.TestCase):
             ):
                 order_data = {
                     "id": order_id, "number": order_id, "payment": payment,
-                    "fulfillment": fulfillment, "placedAt": "2026-10-10T08:00:00+00:00",
+                    "fulfillment": fulfillment, "placedAt": _days_ago(1),
                     "subtotal": total, "shipping": 0, "tax": 0, "total": total,
                     "items": [{**shared_item, "price": total}], "address": {"country": "Testland"},
                 }
@@ -730,7 +736,7 @@ class ProductLifecycleTest(unittest.TestCase):
                         password_hash=hash_password("Isolated-Test-Password-123!"), settings={}))
             db.add(Order(id=mixed_id, user_id=user_id, data={
                 "id": mixed_id, "number": mixed_id, "channel": "marketplace", "payment": "paid",
-                "fulfillment": "delivered", "placedAt": "2026-10-10T08:00:00+00:00",
+                "fulfillment": "delivered", "placedAt": _days_ago(1),
                 "subtotal": 1000, "total": 1000, "items": [
                     {"productId": product_a["id"], "merchantId": merchant_a["id"], "title": "Seller A", "price": 100, "qty": 1},
                     {"productId": "product-other-seller", "merchantId": merchant_b["id"], "title": "Seller B", "price": 900, "qty": 1},
@@ -809,7 +815,7 @@ class ProductLifecycleTest(unittest.TestCase):
                         password_hash=hash_password("Isolated-Test-Password-123!"), settings={}))
             db.add(Order(id=order_id, user_id=user_id, data={
                 "id": order_id, "channel": "marketplace", "payment": "paid", "fulfillment": "delivered",
-                "placedAt": "2026-10-10T08:00:00+00:00", "items": [
+                "placedAt": _days_ago(1), "items": [
                     {"productId": product_specs[0][0], "merchantId": seller_id, "price": 25, "qty": 1},
                 ],
             }))

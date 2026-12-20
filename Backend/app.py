@@ -36,7 +36,7 @@ from core import (
     is_seller_product, marketplace_product_available, paid_marketplace_product_units,
     verify_password, Base, engine, banners as banner_rows, MEDIA_ROOT, UPLOAD_ROOT, sync_pending_media,
     merchant_follower_count, is_public_store, public_taxonomy, visible_published_sections,
-    is_assignable_product_section, schema_ready, CMS_PRODUCT_SOURCES,
+    is_assignable_product_section, schema_ready, CMS_PRODUCT_SOURCES, SCHEMA_VERSION,
 )
 from cms_sections import (apply_placement_overrides, feed_rule, is_manual_product_section,
                           is_product_section, moment_of, placement_is_live, section_is_live,
@@ -192,18 +192,20 @@ from contextlib import asynccontextmanager
 async def lifespan(_: FastAPI):
     """Prepare the schema before the first request is served.
 
-    This is the modern equivalent of the startup event below, and it is the one
-    FastAPI guarantees to run. The event handler is kept as well because running
-    both is harmless - create_all and migrate are each idempotent.
-
-    Schema only. This service never writes starter content: a fresh database
-    comes up empty and is populated through the admin console, the seller
-    workspace or a shopper's own actions.
+    The lifespan hook is the only startup path: create_all and migrate are
+    idempotent. Catalogue and CMS content is never seeded here — a fresh
+    database is populated through the admin console, the seller workspace or
+    a shopper's own actions.
     """
     Base.metadata.create_all(engine)
     from core import migrate
 
     migrate()
+    with SessionLocal() as db:
+        # Upload synchronisation is an existing-media storage operation, not
+        # catalogue bootstrap. Request handlers never write as a side effect
+        # of a read; CMS pages are created only through the admin API.
+        sync_pending_media(db)
     print("[ferixas] startup: tables ready, migrations applied")
     yield
 
@@ -211,6 +213,13 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Ferixas Commerce API", version="3.0.0", lifespan=lifespan)
 app.mount("/media", CompatibleMediaFiles(str(MEDIA_ROOT), str(UPLOAD_ROOT)), name="media")
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_ROOT)), name="uploads")
+
+# Registered before the other middleware so it runs innermost: credential
+# normalisation and rate limiting happen before a replay is decided, and CORS
+# headers are still applied to replayed responses on the way out.
+from idempotency import idempotency_middleware
+
+app.middleware("http")(idempotency_middleware)
 # Credentials travel in a header, never a cookie, so a wildcard origin only
 # exposed public reads. It is an explicit list anyway: the day a cookie is
 # added, this must already be safe. CORS_ORIGINS="*" restores the old
@@ -297,23 +306,6 @@ async def carry_frontend_credentials(request: Request, call_next):
     return await call_next(request)
 
 
-@app.on_event("startup")
-def startup():
-    print("[ferixas] startup event fired")
-    Base.metadata.create_all(engine)
-    # create_all creates missing TABLES and never alters an existing one, so a
-    # database provisioned before a column was added would break the moment that
-    # column is queried. startup used to call create_all alone and never reached
-    # the migration that lives in core, which is why this is called here now.
-    from core import migrate
-
-    migrate()
-    with SessionLocal() as db:
-        # Upload synchronisation is an existing-media storage operation, not
-        # catalogue bootstrap. Never create or rewrite catalogue/CMS rows here.
-        sync_pending_media(db)
-
-
 # ── Service ────────────────────────────────────────────────────────────────
 
 @app.get("/")
@@ -335,7 +327,7 @@ def health():
         if ENVIRONMENT in PRODUCTION_ENVIRONMENTS and not db.scalar(select(StaffUser.id).limit(1)):
             raise HTTPException(503, "Privileged bootstrap is required before the service is ready")
         return {
-            "ok": True, "database": "ok", "schemaVersion": 2,
+            "ok": True, "database": "ok", "schemaVersion": SCHEMA_VERSION,
             "storage": "cloudinary-configured" if os.getenv("CLOUDINARY_URL") else "local-mvp",
             "mail": "resend-configured" if os.getenv("RESEND_API_KEY") else "pending-configuration",
             "payments": "configured" if os.getenv("PAYMENT_PROVIDER_KEY") else "pending-configuration",

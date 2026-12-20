@@ -593,6 +593,25 @@ class Payout(Base):
     date: Mapped[str] = mapped_column(String(40), default="")
 
 
+class IdempotencyRecord(Base):
+    """Stored outcome of one idempotent request, keyed by scope + client key.
+
+    ``status = 0`` means the request is still in flight: the row is reserved
+    with a unique (scope, key) constraint before the handler runs, so a
+    concurrent request with the same key can never execute twice. The row is
+    released when the outcome is not cacheable (a server error), allowing a
+    clean retry.
+    """
+    __tablename__ = "idempotency_keys"
+    scope: Mapped[str] = mapped_column(String(64), primary_key=True)
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    status: Mapped[int] = mapped_column(default=0)
+    body: Mapped[str] = mapped_column(Text, default="")
+    content_type: Mapped[str] = mapped_column(String(120), default="application/json")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class SchemaVersion(Base):
     """Singleton schema version used to make readiness explicit and fail closed."""
     __tablename__ = "schema_versions"
