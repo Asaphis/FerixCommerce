@@ -50,13 +50,39 @@ PRODUCTS = [
 
 STORE_ID = "ferixas-official"
 
+# A collection is a curated edit that spans departments. The slugs here are the
+# same ones the products below carry, so the counts on the collections page are
+# derived from real membership rather than typed in.
+COLLECTIONS = [
+    ("new-season", "New season", "The pieces that just landed across every department.", "new-season"),
+    ("under-100", "Under $100", "Useful things that cost less than a hundred.", "value-picks"),
+    ("home-refresh", "Home refresh", "Small upgrades that change how a room feels.", "home-refresh"),
+    ("tech-desk", "Tech desk", "Screens, sound and the kit that sits beside them.", "tech-desk"),
+]
+
+# product slug fragment -> collections it belongs to
+PRODUCT_COLLECTIONS = {
+    "wh-1000xm5": ("new-season", "tech-desk"),
+    "galaxy-tab": ("tech-desk",),
+    "airfryer": ("home-refresh",),
+    "linen-bedding": ("new-season", "home-refresh"),
+    "air-zoom": ("new-season",),
+    "ultraboost": ("new-season",),
+    "oled-evo": ("tech-desk",),
+    "hydrating-face": ("under-100",),
+    "cordless-drill": ("home-refresh",),
+    "everyday-cotton": ("under-100", "new-season"),
+    "smart-watch": ("tech-desk",),
+    "ceramic-pour": ("under-100", "home-refresh"),
+}
+
 
 def _exists(db: Session, key: str) -> bool:
     return db.get(Catalog, key) is not None
 
 
 def seed_demo_catalogue(db: Session) -> dict:
-    created = {"departments": 0, "brands": 0, "products": 0, "store": 0}
+    created = {"departments": 0, "brands": 0, "products": 0, "store": 0, "collections": 0}
 
     if not _exists(db, f"merchant:{STORE_ID}"):
         put_row(db, "merchant", STORE_ID, {
@@ -85,6 +111,16 @@ def seed_demo_catalogue(db: Session) -> dict:
                                     "status": "active", "logo": PHOTO.format(seed=f"brand-{slug}")})
         created["brands"] += 1
 
+    for slug, name, blurb, photo_seed in COLLECTIONS:
+        if _exists(db, f"collection:{slug}"):
+            continue
+        put_row(db, "collection", slug, {
+            "id": slug, "name": name, "title": name, "slug": slug, "status": "active",
+            "visible": True, "blurb": blurb, "description": blurb,
+            "image": PHOTO_WIDE.format(seed=photo_seed),
+        })
+        created["collections"] += 1
+
     for index, (title, dept, brand, price, compare, stock, photo) in enumerate(PRODUCTS):
         slug = title.lower().replace(" ", "-").replace("—", "").replace("--", "-")
         if _exists(db, f"product:{slug}"):
@@ -95,6 +131,7 @@ def seed_demo_catalogue(db: Session) -> dict:
                 "origin": "platform", "owner_type": "platform", "merchantId": STORE_ID,
                 "merchantName": "Ferixas", "merchantSlug": STORE_ID,
                 "department": dept, "category": dept, "brand": brand,
+                "collections": list(next((tags for key, tags in PRODUCT_COLLECTIONS.items() if key in slug), ())),
                 "price": price, "compareAt": compare or None,
                 "cost": None, "stock": stock, "lowStockAt": 5,
                 "images": [PHOTO.format(seed=f"{photo}-{n}") for n in (1, 2, 3)],
