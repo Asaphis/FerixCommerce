@@ -81,7 +81,7 @@ export function FerixHeader({
  */
 export function FerixFooter({ freeShippingOver = 0 }: { freeShippingOver?: number }) {
   return (
-    <footer className="fxb-footer">
+    <footer className="fxb-footer fxb-footer-hold">
       <Link href="/" className="fxb-logo" style={{ marginBottom: 12 }}>
         <span className="fxb-mark">F</span>
         Ferixas

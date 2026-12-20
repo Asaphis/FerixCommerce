@@ -16,8 +16,8 @@ from sqlalchemy import select
 
 from core import Catalog, now, put_row
 
-PHOTO = "https://picsum.photos/seed/{seed}/900/900"
-PHOTO_WIDE = "https://picsum.photos/seed/{seed}/1600/700"
+PHOTO = "/media/demo/{seed}-900x900.jpg"
+PHOTO_WIDE = "/media/demo/{seed}-1600x700.jpg"
 
 DEPARTMENTS = [
     ("electronics", "Electronics", "phones-tablets"),

@@ -41,7 +41,10 @@ def _home_sections() -> list[dict]:
     files and an automatic product source, so the shop is composed rather than
     blank. An operator can reorder or replace any of it.
     """
-    photo = "https://picsum.photos/seed/{}/{}"
+    # Photographs are served by this app. A hotlinked third party is a broken
+    # card the moment the buyer's network cannot reach it.
+    def photo(seed: str, size: str) -> str:
+        return f"/media/demo/{seed}-{size.replace('/', 'x')}.jpg"
     return [
         {
             "id": "sec_home_hero", "type": "hero_banner", "position": 0, "visible": True,

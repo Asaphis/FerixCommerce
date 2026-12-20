@@ -18,6 +18,13 @@ html {
   /* A scrollbar appearing shifts every sticky and centred element by its width;
      this keeps the gutter reserved so nothing moves between pages. */
   scrollbar-gutter: stable;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .fxb-root,
@@ -312,6 +319,7 @@ body {
 
 /* ── departments ────────────────────────────────────────────────────────── */
 .fxb-cats {
+  max-width: 100%;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
@@ -355,15 +363,17 @@ body {
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   padding: 0 12px 6px;
-  /* Cards size to their own content. Stretching them to the tallest in the row
-     is what made a short card look like it was floating in dead space. */
-  align-items: start;
+  /* Cards in a row share one height and their price/action sit on a common
+     baseline, so a two-line title never leaves one card taller than its
+     neighbour. */
+  align-items: stretch;
 }
 .fxb-grid > * {
   min-width: 0;
 }
 .fxb-card {
   min-width: 0;
+  height: 100%;
   background: var(--fxb-surface);
   border: 1px solid var(--fxb-line);
   border-radius: 16px;
@@ -398,6 +408,11 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+  /* If a photograph ever fails, the card shows its surface, never the file
+     name painted over the tag. */
+  color: transparent;
+  font-size: 0;
+  background: linear-gradient(150deg, #2a1f14, #3a2714 60%, #4a2e12);
 }
 .fxb-thumb-fallback {
   position: absolute;
@@ -458,6 +473,7 @@ body {
   color: var(--fxb-muted);
 }
 .fxb-price {
+  margin-top: auto;
   display: flex;
   align-items: baseline;
   gap: 7px;
@@ -576,6 +592,15 @@ body {
   font-size: 12.5px;
   color: #d8ccc0;
   max-width: 30ch;
+}
+
+.fxb-footer-hold {
+  padding-bottom: 88px;
+}
+@media (min-width: 820px) {
+  .fxb-footer-hold {
+    padding-bottom: 0;
+  }
 }
 
 /* ── footer ─────────────────────────────────────────────────────────────── */
