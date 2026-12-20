@@ -164,9 +164,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             showButton={false}
           >
             <input type="hidden" name="productId" value={product.id} />
-            {product.variants.length ? (
+            {(product.variants ?? []).length ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {product.variants.map((variant) => (
+                {(product.variants ?? []).map((variant) => (
                   <label key={variant.name} className="block">
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">{variant.name}</span>
                     <select
@@ -243,7 +243,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
           <p className="mt-5 text-[14px] leading-relaxed text-ink-soft">{product.description}</p>
           <ul className="mt-4 grid gap-2">
-            {product.bullets.map((bullet) => (
+            {(product.bullets ?? []).map((bullet) => (
               <li key={bullet} className="flex items-start gap-2.5 text-[13.5px] text-ink">
                 <Check width={14} height={14} className="mt-[3px] shrink-0 text-ember" />
                 {bullet}
@@ -254,7 +254,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         </div> : null}
 
         {sectionVisible("delivery_block") ? <section style={{ order: sectionPosition("delivery_block") }} className="grid gap-3 rounded-[16px] border border-line-warm bg-panel p-4 lg:col-span-2">
-            {shipping.map((option) => (
+            {(shipping ?? []).map((option) => (
               <div key={option.label} className="flex items-start gap-2.5">
                 <Truck width={15} height={15} className="mt-[2px] shrink-0 text-ember" />
                 <span className="text-[13px] text-ink">

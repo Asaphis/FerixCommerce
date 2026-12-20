@@ -1523,6 +1523,11 @@ def public_product_fields(product: dict, valid_section_tags: Optional[set] = Non
         if name:
             safe_variants.append({"name": name, "values": [str(value) for value in values if value is not None]})
     public["variants"] = safe_variants
+    # A page iterates these directly, so they are arrays even when the row was
+    # written without them - a listing is not allowed to crash on a missing field.
+    for list_field in ("bullets", "images", "collections", "tags", "plates"):
+        if not isinstance(public.get(list_field), list):
+            public[list_field] = []
     try:
         stock = max(0, int(product.get("stock", 0)))
         low_stock_at = max(1, int(product.get("lowStockAt", 8)))

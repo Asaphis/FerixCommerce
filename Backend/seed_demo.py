@@ -139,6 +139,11 @@ def seed_demo_catalogue(db: Session) -> dict:
                 "images": [PHOTO.format(seed=f"{photo}-{n}") for n in (1, 2, 3)],
                 "channels": {"marketplace": True, "store": True},
                 "description": f"{title} — sold and shipped by Ferixas.",
+                "bullets": [
+                    f"{title} from {dict((b[0], b[1]) for b in BRANDS).get(brand, brand)}",
+                    f"Ships from {dept.replace('-', ' ')} stock in 2-5 working days",
+                    "30-day returns, one cart across every store",
+                ],
                 "rating": 4.5, "reviewCount": 12 + index,
                 "submittedAt": now().isoformat(),
         })
