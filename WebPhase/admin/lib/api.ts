@@ -622,6 +622,13 @@ export type Banner = {
 export const listBanners = (session: string | null) =>
   call<{ banners: Banner[] }>("GET", "admin/cms/banners", { session });
 
+export const cmsDiagnostics = (session: string | null, pageType: string) =>
+  call<{ sections?: Array<{ id?: string; reason?: string; status?: string }> }>(
+    "GET",
+    `admin/cms/diagnostics?pageType=${encodeURIComponent(pageType)}`,
+    { session },
+  );
+
 export const seedPlatform = (session: string | null) =>
   call<{ created: number; existing: number; seededAt: string }>("POST", "admin/seed", { session });
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Trash2 } from "lucide-react";
 import { requireAdmin, explain } from "@/lib/data";
-import { getCmsPage, listCmsSectionTypes, type CmsSection, type CmsSectionTypes } from "@/lib/api";
+import { cmsDiagnostics, getCmsPage, listCmsSectionTypes, type CmsSection, type CmsSectionTypes } from "@/lib/api";
 import { CmsActionForm } from "@/components/ops/cms-action-form";
 import { InfoPageFields } from "@/components/ops/info-page-fields";
 import { FALLBACK_SECTION_TYPES, SectionPalette } from "@/components/ops/section-palette";
@@ -67,6 +67,17 @@ export default async function CmsPageSections({ params }: { params: Promise<{ id
     loadError = explain(error);
   }
   if (!loadError && !page) notFound();
+
+  // Why each section is, or is not, on the shop. Read-only and non-fatal: if the
+  // explanation cannot be fetched the page still composes.
+  const diagnostics = page
+    ? await cmsDiagnostics(session, (page as { documentType?: string }).documentType ?? "marketplace_home").catch(() => null)
+    : null;
+  const reasonFor = new Map<string, string>(
+    (diagnostics?.sections ?? [])
+      .filter((entry) => entry.id && (entry.reason || entry.status))
+      .map((entry) => [String(entry.id), String(entry.reason || entry.status)]),
+  );
   if (page && (page as { kind?: string }).kind === "information") {
     return <InfoPageFields page={page as never} />;
   }
@@ -138,6 +149,9 @@ export default async function CmsPageSections({ params }: { params: Promise<{ id
                   <span className="mt-1 block font-mono text-[11.5px] uppercase tracking-[0.1em] text-chalk-dim">
                     {sectionMeta(section, sectionTypes)} · {section.visible ? "on the storefront" : "hidden"}
                   </span>
+                  {reasonFor.get(section.id) ? (
+                    <span className="mt-1 block text-[11.5px] text-ember">{reasonFor.get(section.id)}</span>
+                  ) : null}
                 </span>
 
                 <CmsActionForm action={moveCmsSectionAction} className="flex items-center gap-1">
