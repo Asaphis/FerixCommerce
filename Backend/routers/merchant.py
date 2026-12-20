@@ -57,6 +57,8 @@ class ProductIn(BaseModel):
     description: Optional[str] = None
     price: Optional[float] = None
     compareAt: Optional[float] = None
+    # Declared by the seller. Absent means unknown, never "invented from price".
+    cost: Optional[float] = None
     stock: Optional[int] = None
     status: Optional[str] = None
     store: Optional[bool] = None
@@ -833,7 +835,10 @@ def create_product(session: Optional[str] = Header(None, alias="X-Ferix-Session"
             "collections": payload.collections or [],
             "images": payload.images or [placeholder(f"{slug}-1"), placeholder(f"{slug}-2"), placeholder(f"{slug}-3")],
             "plates": [], "price": price,
-            "compareAt": compare_at, "discount": None, "cost": round(price * 0.62, 2),
+            # Cost of goods is a fact the seller declares, not something this
+            # service can derive from price. It used to be invented as 62% of
+            # price, which then flowed into margin reporting as if real.
+            "compareAt": compare_at, "discount": None, "cost": payload.cost,
             "sku": payload.sku or f"{merchant['slug'][:3].upper()}-{new_id('', 5).upper()}",
             "stock": stock, "lowStockAt": low_stock,
             "rating": 0.0, "ratingBreakdown": {}, "reviewCount": 0,
@@ -1749,7 +1754,9 @@ def create_promotion(session: Optional[str] = Header(None, alias="X-Ferix-Sessio
             raise HTTPException(422, "Promotion status must be draft, scheduled, or live")
         sale = FlashSale(
             id=new_id("sale"), name=payload.name, headline=payload.headline or "",
-            banner_url=payload.bannerUrl or placeholder(f"sale-{merchant['slug']}"),
+            # No banner means no banner. A generated placeholder made an empty
+            # campaign look designed.
+            banner_url=payload.bannerUrl or "",
             starts_at=now(), ends_at=now() + timedelta(days=7),
             status=status, owner_type="merchant", owner_id=merchant["id"],
         )

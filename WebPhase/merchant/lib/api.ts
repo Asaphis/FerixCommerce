@@ -5,7 +5,6 @@
  * hosted commerce REST API and never connects directly to the database.
  */
 
-const KEY = process.env.CODEWORDS_API_KEY ?? "";
 
 // All three frontends use the existing hosted REST API by default. Set both
 // server and public overrides only when this deployment uses another API host.
@@ -361,7 +360,7 @@ async function refreshSession(session: string, endpoint: string): Promise<string
   try {
     const response = await fetch(`${apiBase}/${endpoint}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ session }),
       cache: "no-store",
     });
@@ -394,7 +393,7 @@ async function call<T>(
 
   const response = await fetch(url.toString(), {
     method,
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
+    headers: { "Content-Type": "application/json" },
     body: method === "GET" ? undefined : JSON.stringify(payload),
     cache: "no-store",
   });
@@ -640,7 +639,7 @@ export async function uploadMedia(session: string, file: File, metadata: { kind:
   form.append("kind", metadata.kind);
   form.append("alt", metadata.alt);
   form.append("folder", metadata.folder);
-  const response = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${KEY}` }, body: form, cache: "no-store" });
+  const response = await fetch(url, { method: "POST", headers: {}, body: form, cache: "no-store" });
   if (!response.ok) {
     let detail = `Request failed (${response.status})`;
     try { detail = ((await response.json()) as { detail?: string }).detail ?? detail; } catch {}
@@ -703,5 +702,8 @@ function resolveApiBase(): string {
     process.env.API_URL;
 
   if (explicit?.trim()) return explicit.trim().replace(/\/+$/, "");
-  return "https://shopapi.ferixas.com";
+  // No default: a missing variable must fail visibly, not reach production.
+  throw new Error(
+    "API base URL is not configured. Set FERIX_API_BASE (or NEXT_PUBLIC_FERIX_API_BASE) in the environment.",
+  );
 }

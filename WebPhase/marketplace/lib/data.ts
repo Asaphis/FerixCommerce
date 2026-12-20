@@ -80,7 +80,6 @@ export async function cartState(): Promise<api.Cart> {
       tax: 0,
       total: 0,
       distinctItems: 0,
-      freeShippingOver: 0,
     } as unknown as Awaited<ReturnType<typeof api.getCart>>;
   }
 }

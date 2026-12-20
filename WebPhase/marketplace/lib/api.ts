@@ -6,7 +6,6 @@
  * never connects directly to PostgreSQL/Neon or runs an AI backend.
  */
 
-const KEY = process.env.CODEWORDS_API_KEY ?? "";
 
 // All three frontends use the existing hosted REST API by default. Set both
 // server and public overrides only when this deployment uses another API host.
@@ -388,7 +387,7 @@ async function call<T>(
   try {
     response = await fetch(url.toString(), {
       method,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
+      headers: { "Content-Type": "application/json" },
       body: method === "GET" ? undefined : JSON.stringify(payload),
       cache: "no-store",
     });
@@ -666,5 +665,9 @@ function resolveApiBase(): string {
     process.env.API_URL;
 
   if (explicit?.trim()) return explicit.trim().replace(/\/+$/, "");
-  return "https://shopapi.ferixas.com";
+  // There is deliberately no default. A fallback here meant a missing
+  // environment variable silently pointed the app at production.
+  throw new Error(
+    "API base URL is not configured. Set FERIX_API_BASE (or NEXT_PUBLIC_FERIX_API_BASE) in the environment.",
+  );
 }

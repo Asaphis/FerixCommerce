@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
-const API = (process.env.FERIX_API_BASE ?? process.env.NEXT_PUBLIC_FERIX_API_BASE ?? "https://shopapi.ferixas.com").replace(/\/+$/, "");
+const API = (process.env.FERIX_API_BASE ?? process.env.NEXT_PUBLIC_FERIX_API_BASE ?? "").replace(/\/+$/, "");
+if (!API) {
+  throw new Error("FERIX_API_BASE must be set: the sitemap has no built-in API default.");
+}
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ferixas.com").replace(/\/+$/, "");
 
 async function getJson<T>(path: string): Promise<T | null> {
