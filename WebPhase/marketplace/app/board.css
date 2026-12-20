@@ -164,6 +164,14 @@ body {
   padding: 0 3px;
 }
 
+/* On the narrowest phones the wordmark costs the search field a third of its
+   width. The mark alone still identifies the shop. */
+@media (max-width: 400px) {
+  .fxb-word {
+    display: none;
+  }
+}
+
 /* ── hero ───────────────────────────────────────────────────────────────── */
 .fxb-hero {
   position: relative;

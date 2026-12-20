@@ -33,7 +33,7 @@ export function FerixHeader({
 
         <Link href="/" className="fxb-logo" aria-label="Ferixas home">
           <span className="fxb-mark">F</span>
-          Ferixas
+          <span className="fxb-word">Ferixas</span>
         </Link>
 
         <form action="/search" className="fxb-search" style={{ display: "flex" }}>
