@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart, Search, ShoppingBag, Store, User2 } from "lucide-react";
+import { Heart, Search, ShoppingBag, User2 } from "lucide-react";
 import type { AccountUser, Category } from "@/lib/api";
 import { FerixMark } from "@/components/ferix/marks";
 import { money } from "@/lib/format";
@@ -44,9 +44,6 @@ export function FerixHeader({
           <input type="search" name="q" placeholder="Search products, brands, stores" />
         </form>
 
-        <Link href="/stores" className="fxb-ico fxb-hide-sm" aria-label="Stores" title="Stores">
-          <Store width={16} height={16} />
-        </Link>
         <Link
           href={user ? "/account/wishlist" : "/login?return=/account/wishlist"}
           className="fxb-ico fxb-hide-sm"
@@ -81,7 +78,7 @@ export function FerixHeader({
  */
 export function FerixFooter({ freeShippingOver = 0 }: { freeShippingOver?: number }) {
   return (
-    <footer className="fxb-footer fxb-footer-hold">
+    <footer className="fxb-footer">
       <Link href="/" className="fxb-logo" style={{ marginBottom: 12 }}>
         <span className="fxb-mark">F</span>
         Ferixas

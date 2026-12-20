@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Heart, Home, ShoppingBag, User2 } from "lucide-react";
+import { Compass, Heart, Home, ShoppingBag, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,9 +10,12 @@ import { cn } from "@/lib/utils";
  *
  * Below 1024px this is the only navigation the shopper needs: the header keeps
  * the logo, search and cart, and everything else lives here in the thumb zone.
- * It is deliberately five destinations — Home, Explore, Wishlist, Cart, Account —
+ * It is deliberately five destinations — Home, Explore, Wishlist, Cart, Stores —
  * and it disappears on focused flows (checkout, sign-in) where the shopper
  * should not be pulled away mid-task.
+ *
+ * Account is not one of them: the header already carries it, so repeating it
+ * here spent a thumb-zone slot on a duplicate. Stores took that slot.
  *
  * The spacer above the bar is rendered in normal flow so page content can never
  * end up underneath it, and `env(safe-area-inset-bottom)` keeps the labels clear
@@ -27,7 +30,7 @@ type Item = {
   match: (pathname: string) => boolean;
 };
 
-export function FerixMobileNav({ cartCount, signedIn }: { cartCount: number; signedIn: boolean }) {
+export function FerixMobileNav({ cartCount }: { cartCount: number }) {
   const pathname = usePathname();
 
   const focused = ["/checkout", "/login", "/register", "/forgot-password", "/reset-password", "/verify"];
@@ -35,14 +38,14 @@ export function FerixMobileNav({ cartCount, signedIn }: { cartCount: number; sig
 
   const items: Item[] = [
     { href: "/", label: "Home", Icon: Home, match: (p) => p === "/" },
-    { href: "/browse", label: "Explore", Icon: Compass, match: (p) => p.startsWith("/browse") || p.startsWith("/search") || p.startsWith("/category") || p.startsWith("/collection") || p.startsWith("/stores") || p.startsWith("/store") },
+    { href: "/browse", label: "Explore", Icon: Compass, match: (p) => p.startsWith("/browse") || p.startsWith("/search") || p.startsWith("/category") || p.startsWith("/collection") },
     { href: "/account/wishlist", label: "Wishlist", Icon: Heart, match: (p) => p.startsWith("/account/wishlist") },
     { href: "/cart", label: "Cart", Icon: ShoppingBag, badge: cartCount, match: (p) => p.startsWith("/cart") },
     {
-      href: signedIn ? "/account" : "/login",
-      label: "Account",
-      Icon: User2,
-      match: (p) => p.startsWith("/account") || p.startsWith("/order") || p === "/login" || p === "/register",
+      href: "/stores",
+      label: "Stores",
+      Icon: Store,
+      match: (p) => p === "/stores" || p.startsWith("/store/"),
     },
   ];
 
