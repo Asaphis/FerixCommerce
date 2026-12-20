@@ -426,9 +426,6 @@ export async function CatalogListing({
             </div>
           ) : null}
 
-          <p className="mt-6 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft/70">
-            Free delivery over {money(120, { cents: false })} · 30-day returns
-          </p>
         </div>
       </div>
     </div>

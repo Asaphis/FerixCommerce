@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { AccountUser, Category } from "@/lib/api";
 import { FerixMark } from "@/components/ferix/marks";
+import { money } from "@/lib/format";
 import { FerixMobileMenu } from "@/components/ferix/mobile-menu";
 
 /**
@@ -28,10 +29,13 @@ export function FerixHeader({
   user,
   cartCount,
   categories,
+  freeShippingOver = 0,
 }: {
   user: AccountUser | null;
   cartCount: number;
   categories: Category[];
+  /** Owned by the backend; the strip prints it rather than inventing one. */
+  freeShippingOver?: number;
 }) {
   const departments = categories.filter((category) => category.showInNav !== false).slice(0, 8);
 
@@ -46,9 +50,11 @@ export function FerixHeader({
             Independent sellers · approved listings
           </span>
           <span className="ml-auto flex items-center gap-5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/45">
-            <span className="flex items-center gap-1.5">
-              <Truck width={12} height={12} className="text-ember" /> Free delivery over $120
-            </span>
+            {freeShippingOver > 0 ? (
+              <span className="flex items-center gap-1.5">
+                <Truck width={12} height={12} className="text-ember" /> Free delivery over {money(freeShippingOver, { cents: false })}
+              </span>
+            ) : null}
             <span className="flex items-center gap-1.5">
               <ShieldCheck width={12} height={12} className="text-ember" /> Buyer protection on every order
             </span>
@@ -203,7 +209,7 @@ function HeaderAction({ href, icon, label }: { href: string; icon: React.ReactNo
  * carried a `footer` section the product showed two, so the seeded documents no
  * longer publish one and the listing renderer drops any it is handed.
  */
-export function FerixFooter() {
+export function FerixFooter({ freeShippingOver = 0 }: { freeShippingOver?: number }) {
   return (
     <footer className="mt-20 border-t border-line-warm bg-void">
       <div className="mx-auto max-w-[1360px] px-4 pt-14 pb-8 lg:px-6">
@@ -274,7 +280,9 @@ export function FerixFooter() {
 
             <div className="mt-6 space-y-2.5">
               {[
-                { icon: Truck, title: "Free delivery over $120" },
+                ...(freeShippingOver > 0
+                  ? [{ icon: Truck, title: `Free delivery over ${money(freeShippingOver, { cents: false })}` }]
+                  : []),
                 { icon: ShieldCheck, title: "Protected payments" },
                 { icon: Heart, title: "30-day returns" },
               ].map((item) => (

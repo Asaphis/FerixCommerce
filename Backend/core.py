@@ -42,8 +42,16 @@ if DATABASE_URL.startswith("postgresql://"):
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, future=True)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
-FREE_SHIPPING_OVER = 120.0
-TAX_RATE = 0.075
+def _number_env(name: str, fallback: float) -> float:
+    """Commercial values belong in configuration, not in the middle of a module."""
+    try:
+        return float(os.getenv(name, "") or fallback)
+    except ValueError:
+        return fallback
+
+
+FREE_SHIPPING_OVER = _number_env("FERIXAS_FREE_SHIPPING_OVER", 120.0)
+TAX_RATE = _number_env("FERIXAS_TAX_RATE", 0.075)
 SESSION_DAYS = 7             # the absolute life of a session, never extended
 SESSION_IDLE_MINUTES = 60     # untouched for this long and the session is dead
 ROOT = Path(__file__).resolve().parent

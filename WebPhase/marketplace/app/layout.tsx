@@ -5,7 +5,7 @@ import "./globals.css";
 import { FerixFooter, FerixHeader } from "@/components/ferix/chrome";
 import { FerixMobileNav } from "@/components/ferix/mobile-nav";
 import { headerState } from "@/lib/data";
-import { getCategories } from "@/lib/api";
+import { getCategories, getShipping } from "@/lib/api";
 
 const display = localFont({
   src: [{ path: "./fonts/bricolage-grotesque.woff2", weight: "200 800", style: "normal" }],
@@ -47,18 +47,24 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [{ user, cartCount }, categoryFeed] = await Promise.all([
+  const [{ user, cartCount }, categoryFeed, shipping] = await Promise.all([
     headerState().catch(() => ({ user: null, cartCount: 0 })),
     getCategories().catch(() => ({ categories: [] })),
+    getShipping().catch(() => ({ freeShippingOver: 0 })),
   ]);
 
   return (
     <html lang="en">
       <body className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}>
         <div className="flex min-h-screen flex-col">
-          <FerixHeader user={user} cartCount={cartCount} categories={categoryFeed.categories} />
+          <FerixHeader
+            user={user}
+            cartCount={cartCount}
+            categories={categoryFeed.categories}
+            freeShippingOver={shipping.freeShippingOver}
+          />
           <main className="flex-1">{children}</main>
-          <FerixFooter />
+          <FerixFooter freeShippingOver={shipping.freeShippingOver} />
           <FerixMobileNav cartCount={cartCount} signedIn={Boolean(user)} />
         </div>
         <Toaster position="top-center" />
