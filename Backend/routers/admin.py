@@ -1240,7 +1240,10 @@ def catalog_products(session: Optional[str] = Header(None, alias="X-Ferix-Sessio
                           "status": p.get("status", "active"), "category": p.get("category", ""),
                           "brand": p.get("brand", ""), "brandName": p.get("brandName", ""),
                           "merchantId": p.get("merchantId", ""), "merchantName": p.get("merchantName", ""),
-                          "image": (p.get("images") or [placeholder(p["slug"])])[0],
+                          # No photo means no photo: the screens render an empty frame. This used to
+                # invent a generated thumbnail, so a listing that had never had an
+                # image looked photographed.
+                "image": (p.get("images") or [None])[0],
                           "images": p.get("images", []), "description": p.get("description", ""),
                           "bullets": p.get("bullets", []), "variants": p.get("variants", []),
                           "tags": p.get("tags", []), "seoTitle": p.get("seoTitle", ""),
@@ -1436,7 +1439,10 @@ def pending_review_queue(session: Optional[str] = Header(None, alias="X-Ferix-Se
                 "merchantId": p.get("merchantId", ""), "merchantName": p.get("merchantName", ""),
                 "category": p.get("category", ""), "price": p.get("price", 0),
                 "stock": p.get("stock", 0), "sku": p.get("sku", ""),
-                "image": (p.get("images") or [placeholder(p["slug"])])[0],
+                # No photo means no photo: the screens render an empty frame. This used to
+                # invent a generated thumbnail, so a listing that had never had an
+                # image looked photographed.
+                "image": (p.get("images") or [None])[0],
                 "channels": p.get("channels") or {},
                 "shipping_amount": p.get("shipping_amount"),
                 "estimated_delivery_days": p.get("estimated_delivery_days"),
@@ -1492,7 +1498,10 @@ def review_queue(session: Optional[str] = Header(None, alias="X-Ferix-Session"))
                 "seoTitle": p.get("seoTitle", ""), "seoDescription": p.get("seoDescription", ""),
                 "category": p.get("category", ""),
                 "brandName": p.get("brandName") or "",
-                "image": (p.get("images") or [placeholder(p["slug"])])[0],
+                # No photo means no photo: the screens render an empty frame. This used to
+                # invent a generated thumbnail, so a listing that had never had an
+                # image looked photographed.
+                "image": (p.get("images") or [None])[0],
                 "channels": p.get("channels") or {},
                 "shipping_amount": p.get("shipping_amount"),
                 "estimated_delivery_days": p.get("estimated_delivery_days"),
