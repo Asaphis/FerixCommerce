@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowRight, BadgeCheck, ShoppingBag, Store as StoreIcon,
@@ -225,418 +226,514 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
   function block(section: Section, index: number) {
     const parsedLimit = Number(section.limit);
     const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.floor(parsedLimit) : undefined;
-    switch (section.type) {
-      /* ── The campaign ───────────────────────────────────────────── */
-      case "hero_banner": {
-        const mediaOnly = isSectionOn(section.mediaOnly, false) || !isSectionOn(section.showText, true);
-        const usableBanners = home.banners.filter((banner) => (banner as Banner & { active?: boolean }).active !== false);
-        // The section's own slides come first: a hero holds its own list, and
-        // the banner library is only the fallback for a section that has none.
-        const ownSlides = Array.isArray((section as { slides?: { url?: string; kind?: string }[] }).slides)
-          ? ((section as { slides?: { url?: string; kind?: string }[] }).slides ?? []).filter((slot) =>
-              String(slot?.url ?? "").trim(),
-            )
-          : [];
-        const slides = ownSlides.length
-          ? ownSlides.map((slot, index) => ({
-              id: `${section.id ?? "section"}-slide-${index}`,
-              kind: slot.kind === "video" ? "video" : "image",
-              eyebrow: section.eyebrow ?? "",
-              headline: section.title ?? "",
-              body: section.subtitle ?? "",
-              mediaUrl: String(slot.url ?? ""),
-              accent: section.accent ?? "#e4572e",
-              showText: section.showText !== false && section.showText !== "false",
+  // One entry per section type. Adding a section means adding a key here and
+  // a component beside it; this renderer stops changing.
+  const SECTION_VIEWS: Record<string, (section: Section, home: HomePayload, adverts: Advert[],
+    saved: string[], mode: "page" | "product" | "store", limit: number | undefined) => ReactNode> = {
+    "hero_banner": (section, home, adverts, saved, mode, limit) => {
+      const mediaOnly = isSectionOn(section.mediaOnly, false) || !isSectionOn(section.showText, true);
+      const usableBanners = home.banners.filter((banner) => (banner as Banner & { active?: boolean }).active !== false);
+      // The section's own slides come first: a hero holds its own list, and
+      // the banner library is only the fallback for a section that has none.
+      const ownSlides = Array.isArray((section as { slides?: { url?: string; kind?: string }[] }).slides)
+        ? ((section as { slides?: { url?: string; kind?: string }[] }).slides ?? []).filter((slot) =>
+            String(slot?.url ?? "").trim(),
+          )
+        : [];
+      const slides = ownSlides.length
+        ? ownSlides.map((slot, index) => ({
+            id: `${section.id ?? "section"}-slide-${index}`,
+            kind: slot.kind === "video" ? "video" : "image",
+            eyebrow: section.eyebrow ?? "",
+            headline: section.title ?? "",
+            body: section.subtitle ?? "",
+            mediaUrl: String(slot.url ?? ""),
+            accent: section.accent ?? "#e4572e",
+            showText: section.showText !== false && section.showText !== "false",
+            showButtons: isSectionOn(section.showButtons, true),
+            ctaLabel: section.ctaLabel ?? "",
+            ctaHref: safeSectionHref(section.ctaHref, "/browse"),
+            secondaryLabel: section.secondaryLabel ?? "",
+            secondaryHref: safeSectionHref(section.secondaryHref, "/browse"),
+            // A slide built here has to carry the same overlay shape a saved
+            // banner does: the copy block reads overlay.tone, overlay.align
+            // and overlay.width directly.
+            overlay: {
+              // No text, no scrim: the picture is left alone until an operator
+              // writes something to sit on it.
+              enabled: Boolean(section.title || section.eyebrow || section.ctaLabel),
+              tone: section.tone === "light" ? "light" : "dark",
+              align: section.align === "center" ? "center" : section.align === "right" ? "right" : "left",
+              vertical: section.vertical === "top" ? "top" : section.vertical === "bottom" ? "bottom" : "middle",
+              width: Number(section.textWidth ?? section.width ?? 28),
+              scrim: Number(section.scrim ?? 55),
+              showText: isSectionOn(section.showText, true),
               showButtons: isSectionOn(section.showButtons, true),
-              ctaLabel: section.ctaLabel ?? "",
-              ctaHref: safeSectionHref(section.ctaHref, "/browse"),
-              secondaryLabel: section.secondaryLabel ?? "",
-              secondaryHref: safeSectionHref(section.secondaryHref, "/browse"),
-              // A slide built here has to carry the same overlay shape a saved
-              // banner does: the copy block reads overlay.tone, overlay.align
-              // and overlay.width directly.
-              overlay: {
-                // No text, no scrim: the picture is left alone until an operator
-                // writes something to sit on it.
-                enabled: Boolean(section.title || section.eyebrow || section.ctaLabel),
-                tone: section.tone === "light" ? "light" : "dark",
-                align: section.align === "center" ? "center" : section.align === "right" ? "right" : "left",
-                vertical: section.vertical === "top" ? "top" : section.vertical === "bottom" ? "bottom" : "middle",
-                width: Number(section.textWidth ?? section.width ?? 28),
-                scrim: Number(section.scrim ?? 55),
-                showText: isSectionOn(section.showText, true),
-                showButtons: isSectionOn(section.showButtons, true),
-              },
-            } as unknown as (typeof usableBanners)[number]))
-          : (section.bannerId
-              ? usableBanners.filter((banner) => banner.id === section.bannerId)
-              : usableBanners).map((banner) => ({
-              ...banner,
-              ctaHref: safeSectionHref(banner.ctaHref, "/browse"),
-              secondaryHref: safeSectionHref(banner.secondaryHref, "/browse"),
-            }));
-        return (
-          <section key={section.id ?? index} className="mx-auto max-w-[1440px] sm:px-5 sm:pt-5">
-            {section.mediaUrl ? (
-              <MediaHero
-                mediaUrl={section.mediaUrl}
-                kind={section.kind}
-                mediaOnly={mediaOnly}
-                eyebrow={section.eyebrow}
-                title={section.title}
-                description={section.subtitle}
-                ctaLabel={section.ctaLabel}
-                ctaHref={safeSectionHref(section.ctaHref, "/browse")}
-                secondaryLabel={section.secondaryLabel}
-                secondaryHref={safeSectionHref(section.secondaryHref, "/browse")}
-                align={section.align}
-                vertical={section.vertical}
-                tone={section.tone}
-                scrim={scrimPercent(section.scrim)}
-                showText={isSectionOn(section.showText, true)}
-                showButtons={isSectionOn(section.showButtons, true)}
-                textWidth={Number(section.textWidth ?? section.width ?? 36)}
-                heightClassName="h-[250px] sm:h-[340px] lg:h-[420px]"
-                className="rounded-[3px] rounded-tr-[18px] shadow-[0_10px_28px_rgba(16,45,67,0.10)] max-lg:rounded-none max-lg:shadow-none"
-              />
-            ) : section.mediaUrl ? null : (
-              <PromoBanner
-                banners={slides}
-                mediaOnly={mediaOnly}
-                heightClassName="h-[300px] sm:h-[380px] lg:h-[440px]"
-                className="rounded-[3px] rounded-tr-[18px] shadow-[0_10px_28px_rgba(16,45,67,0.10)] max-lg:rounded-none max-lg:shadow-none"
-              />
-            )}
-            <div className="mt-2.5 grid grid-cols-3 divide-line-warm rounded-[3px] border border-line-warm bg-white py-2.5 sm:divide-x max-lg:mt-0 max-lg:rounded-none max-lg:border-x-0 max-lg:py-0">
-              <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><ShoppingBag width={14} height={14} className="shrink-0 text-ember" />One cart, many stores</div>
-              <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><BadgeCheck width={14} height={14} className="shrink-0 text-ember" />Seller profiles</div>
-              <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><StoreIcon width={14} height={14} className="shrink-0 text-ember" />{home.stats.merchants} stores</div>
-            </div>
-          </section>
-        );
-      }
-
-      /* ── A short band above the list ────────────────────────────── */
-      case "hero_slim": {
-        const mediaOnly = section.mediaOnly === true || String(section.mediaOnly) === "true" || section.showText === false || String(section.showText) === "false";
-        const reusableBanner = section.bannerId ? home.banners.find((banner) => banner.id === section.bannerId) : undefined;
-        // A section's directly selected media is authoritative; a reusable
-        // banner is only the fallback when no direct media has been set.
-        const useSectionMedia = Boolean(section.mediaUrl);
-        return (
-          <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6">
+            },
+          } as unknown as (typeof usableBanners)[number]))
+        : (section.bannerId
+            ? usableBanners.filter((banner) => banner.id === section.bannerId)
+            : usableBanners).map((banner) => ({
+            ...banner,
+            ctaHref: safeSectionHref(banner.ctaHref, "/browse"),
+            secondaryHref: safeSectionHref(banner.secondaryHref, "/browse"),
+          }));
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] sm:px-5 sm:pt-5">
+          {section.mediaUrl ? (
             <MediaHero
-              mediaUrl={useSectionMedia ? section.mediaUrl : reusableBanner?.mediaUrl}
-              kind={useSectionMedia ? section.kind : reusableBanner?.kind}
-              mediaOnly={mediaOnly || reusableBanner?.showText === false}
-              showText={useSectionMedia ? isSectionOn(section.showText, true) : reusableBanner?.showText !== false}
-              showButtons={useSectionMedia ? isSectionOn(section.showButtons, true) : reusableBanner?.showButtons !== false}
-              textWidth={Number(section.textWidth ?? section.width ?? reusableBanner?.overlay?.width ?? 28)}
-              eyebrow={useSectionMedia ? section.eyebrow : reusableBanner?.eyebrow ?? section.eyebrow}
-              title={useSectionMedia ? (section.title ?? section.name ?? "") : (reusableBanner?.headline ?? section.title ?? section.name ?? "This week on Ferixas")}
-              description={useSectionMedia ? section.subtitle : reusableBanner?.body ?? section.subtitle}
-              ctaLabel={useSectionMedia ? section.ctaLabel : reusableBanner?.ctaLabel ?? section.ctaLabel}
-              ctaHref={safeSectionHref(useSectionMedia ? section.ctaHref : reusableBanner?.ctaHref ?? section.ctaHref, "/browse")}
-              secondaryLabel={useSectionMedia ? section.secondaryLabel : reusableBanner?.secondaryLabel ?? section.secondaryLabel}
-              secondaryHref={safeSectionHref(useSectionMedia ? section.secondaryHref : reusableBanner?.secondaryHref ?? section.secondaryHref, "/browse")}
-              align={useSectionMedia ? section.align : reusableBanner?.overlay?.align ?? section.align}
-              vertical={useSectionMedia ? section.vertical : reusableBanner?.overlay?.vertical ?? section.vertical}
-              tone={useSectionMedia ? section.tone : reusableBanner?.overlay?.tone ?? section.tone}
-              scrim={scrimPercent(useSectionMedia ? section.scrim : reusableBanner?.overlay?.scrim ?? section.scrim)}
-              heightClassName="h-[150px] sm:h-[180px] lg:h-[210px]"
-              className="rounded-[3px] rounded-tr-[14px]"
+              mediaUrl={section.mediaUrl}
+              kind={section.kind}
+              mediaOnly={mediaOnly}
+              eyebrow={section.eyebrow}
+              title={section.title}
+              description={section.subtitle}
+              ctaLabel={section.ctaLabel}
+              ctaHref={safeSectionHref(section.ctaHref, "/browse")}
+              secondaryLabel={section.secondaryLabel}
+              secondaryHref={safeSectionHref(section.secondaryHref, "/browse")}
+              align={section.align}
+              vertical={section.vertical}
+              tone={section.tone}
+              scrim={scrimPercent(section.scrim)}
+              showText={isSectionOn(section.showText, true)}
+              showButtons={isSectionOn(section.showButtons, true)}
+              textWidth={Number(section.textWidth ?? section.width ?? 36)}
+              heightClassName="h-[250px] sm:h-[340px] lg:h-[420px]"
+              className="rounded-[3px] rounded-tr-[18px] shadow-[0_10px_28px_rgba(16,45,67,0.10)] max-lg:rounded-none max-lg:shadow-none"
             />
-          </section>
-        );
+          ) : section.mediaUrl ? null : (
+            <PromoBanner
+              banners={slides}
+              mediaOnly={mediaOnly}
+              heightClassName="h-[300px] sm:h-[380px] lg:h-[440px]"
+              className="rounded-[3px] rounded-tr-[18px] shadow-[0_10px_28px_rgba(16,45,67,0.10)] max-lg:rounded-none max-lg:shadow-none"
+            />
+          )}
+          <div className="mt-2.5 grid grid-cols-3 divide-line-warm rounded-[3px] border border-line-warm bg-white py-2.5 sm:divide-x max-lg:mt-0 max-lg:rounded-none max-lg:border-x-0 max-lg:py-0">
+            <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><ShoppingBag width={14} height={14} className="shrink-0 text-ember" />One cart, many stores</div>
+            <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><BadgeCheck width={14} height={14} className="shrink-0 text-ember" />Seller profiles</div>
+            <div className="flex min-h-[46px] items-center justify-center gap-1.5 px-2 text-center text-[11px] leading-tight font-semibold text-ink-soft sm:min-h-0 sm:gap-2 sm:px-1 sm:text-[11px]"><StoreIcon width={14} height={14} className="shrink-0 text-ember" />{home.stats.merchants} stores</div>
+          </div>
+        </section>
+      );
+      
+    },
+    "hero_slim": (section, home, adverts, saved, mode, limit) => {
+      const mediaOnly = section.mediaOnly === true || String(section.mediaOnly) === "true" || section.showText === false || String(section.showText) === "false";
+      const reusableBanner = section.bannerId ? home.banners.find((banner) => banner.id === section.bannerId) : undefined;
+      // A section's directly selected media is authoritative; a reusable
+      // banner is only the fallback when no direct media has been set.
+      const useSectionMedia = Boolean(section.mediaUrl);
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6">
+          <MediaHero
+            mediaUrl={useSectionMedia ? section.mediaUrl : reusableBanner?.mediaUrl}
+            kind={useSectionMedia ? section.kind : reusableBanner?.kind}
+            mediaOnly={mediaOnly || reusableBanner?.showText === false}
+            showText={useSectionMedia ? isSectionOn(section.showText, true) : reusableBanner?.showText !== false}
+            showButtons={useSectionMedia ? isSectionOn(section.showButtons, true) : reusableBanner?.showButtons !== false}
+            textWidth={Number(section.textWidth ?? section.width ?? reusableBanner?.overlay?.width ?? 28)}
+            eyebrow={useSectionMedia ? section.eyebrow : reusableBanner?.eyebrow ?? section.eyebrow}
+            title={useSectionMedia ? (section.title ?? section.name ?? "") : (reusableBanner?.headline ?? section.title ?? section.name ?? "This week on Ferixas")}
+            description={useSectionMedia ? section.subtitle : reusableBanner?.body ?? section.subtitle}
+            ctaLabel={useSectionMedia ? section.ctaLabel : reusableBanner?.ctaLabel ?? section.ctaLabel}
+            ctaHref={safeSectionHref(useSectionMedia ? section.ctaHref : reusableBanner?.ctaHref ?? section.ctaHref, "/browse")}
+            secondaryLabel={useSectionMedia ? section.secondaryLabel : reusableBanner?.secondaryLabel ?? section.secondaryLabel}
+            secondaryHref={safeSectionHref(useSectionMedia ? section.secondaryHref : reusableBanner?.secondaryHref ?? section.secondaryHref, "/browse")}
+            align={useSectionMedia ? section.align : reusableBanner?.overlay?.align ?? section.align}
+            vertical={useSectionMedia ? section.vertical : reusableBanner?.overlay?.vertical ?? section.vertical}
+            tone={useSectionMedia ? section.tone : reusableBanner?.overlay?.tone ?? section.tone}
+            scrim={scrimPercent(useSectionMedia ? section.scrim : reusableBanner?.overlay?.scrim ?? section.scrim)}
+            heightClassName="h-[150px] sm:h-[180px] lg:h-[210px]"
+            className="rounded-[3px] rounded-tr-[14px]"
+          />
+        </section>
+      );
+      
+    },
+    "promo_strip": (section, home, adverts, saved, mode, limit) => {
+      const message = String(section.message ?? "").trim();
+      if (!message) return null;
+      return (
+        <CmsPromoStrip
+          key={section.id ?? index}
+          message={message}
+          accentColor={safeSectionColor(section.accentColor)}
+          backgroundColor={safeSectionBackground(section.backgroundColor)}
+          textColor={safeSectionColor(section.textColor)}
+          icon={String(section.icon ?? "")}
+          ctaLabel={String(section.ctaLabel ?? "")}
+          ctaHref={safeSectionHref(section.ctaHref, "/browse")}
+          dismissible={String(section.dismissible) === "true" || section.dismissible === true}
+        />
+      );
+      
+    },
+    "category_grid": (section, home, adverts, saved, mode, limit) => {
+      // Do not apply the legacy `limit` field here: slicing before TileSwiper
+      // hides the rest of the departments, so there is nothing left to swipe to.
+      const shown = categories.filter((category) => category.showAsTile !== false && String(category.showAsTile) !== "false");
+      const textCategories = categories.filter((category) => category.showAsText === true || String(category.showAsText) === "true");
+      const arrangement = String((section as { layout?: string }).layout ?? "groups");
+      // Departments default to sets of rows when the section does not say otherwise,
+      // because that is the arrangement they are shaped for.
+      const isGrouped = arrangement === "groups";
+      const seeAllDepartments = String((section as { seeAll?: string }).seeAll) !== "false";
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 pb-1 pt-5 sm:px-6 sm:pt-7 lg:pt-8" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
+          <SectionHead
+            title={section.title ?? section.name ?? "Shop by department"}
+            titleColor={safeSectionColor(section.textColor)}
+            action={
+              seeAllDepartments ? (
+                <Link href="/departments" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                  See all <ArrowRight width={14} height={14} />
+                </Link>
+              ) : null
+            }
+            className="mb-3"
+          />
+          {shown.length ? (
+            /* The section decides the arrangement: sets of rows swiped for the next set,
+               everything at once, or one row running off the edge. */
+            isGrouped ? (
+              <TileSwiper
+                categories={shown}
+                /* Two across and two down by default. The next set is a swipe away rather
+                   than another screenful of scrolling. */
+                across={Number((section as { across?: number }).across) || 2}
+                rowsPerSet={Number((section as { rowsPerSet?: number }).rowsPerSet) || 2}
+                size="large"
+              />
+            ) : arrangement === "horizontal" ? (
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-3 sm:px-0">
+                {shown.map((category) => (
+                  <div key={category.slug} className={horizontalTileWidth(Number(section.across) || 2)}>
+                    <CategoryTile category={category} size="large" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className={tileWidth(Number((section as { across?: number }).across) || 2)}>
+                {shown.map((category) => <CategoryTile key={category.slug} category={category} size="large" />)}
+              </div>
+            )
+          ) : null}
+          {textCategories.length ? (
+            <nav aria-label="More departments" className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+              {textCategories.map((category) => (
+                <Link key={category.slug} href={`/category/${category.slug}`} className="text-[12px] font-medium text-ink-soft underline decoration-line-warm underline-offset-4 transition-colors hover:text-ember">
+                  {category.name}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </section>
+      );
+      
+    },
+    "brand_carousel": (section, home, adverts, saved, mode, limit) => {
+      if (!brands.length) return null;
+      const brandAcross = Math.min(3, Math.max(1, Math.round(Number(section.across) || 2)));
+      const brandTileWidth = `min(110px, calc((100% - ${(brandAcross - 1) * 10}px) / ${brandAcross} - 20px))`;
+      const brandLayout = String(section.layout ?? "slider");
+      const brandGrid = brandLayout === "wrap" || brandLayout === "grid";
+      const brandGridColumns = brandAcross === 1
+        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+        : brandAcross === 2
+          ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+          : "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6";
+      const shown = limit ? brands.slice(0, limit) : brands;
+      const brandSeeAll = String(section.seeAll) !== "false";
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
+          <SectionHead
+            title={section.title ?? section.name ?? "Shop by brand"}
+            titleColor={safeSectionColor(section.textColor)}
+            action={
+              brandSeeAll ? (
+                <Link href="/brands" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                  All brands <ArrowRight width={14} height={14} />
+                </Link>
+              ) : null
+            }
+            className="mb-3 sm:mb-4"
+          />
+          <div
+            className={brandGrid
+              ? `grid gap-3 ${brandGridColumns}`
+              : "no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"}
+          >
+            {shown.map((brand) => <BrandTile key={brand.slug} record={brand} width={brandTileWidth} />)}
+          </div>
+        </section>
+      );
+      
+    },
+    "product_carousel": (section, home, adverts, saved, mode, limit) => {
+      // The backend resolves every source - a manual section from its
+      // placements, an automatic feed from the catalogue - into this
+      // section's own list. The named rails below remain a fallback for the
+      // older sources that predate the section contract.
+      const source = String((section as { source?: string }).source || "assigned").toLowerCase();
+      const presentation = String((section as { presentation?: string }).presentation || "standard").toLowerCase();
+      let products: Product[] = (section.id ? home.placements?.[section.id] : undefined) ?? [];
+      if (!products.length && source === "trending") {
+        products = home.trending ?? [];
+      } else if (!products.length && source === "newest_arrivals") {
+        products = home.newArrivals ?? [];
+      } else if (!products.length && source === "featured") {
+        products = home.featured ?? [];
+      } else if (!products.length && (source === "under_100" || source === "under100")) {
+        products = home.under100 ?? [];
+      } else if (!products.length && source === "official") {
+        products = home.official ?? [];
       }
+      if (!products.length) return null;
+      const shown = limit ? products.slice(0, limit) : products;
+      const cardDisplay = {
+        accentColor: safeSectionColor((section.accentColor ?? section.accent) as string | undefined),
+        backgroundColor: safeSectionBackground((section.backgroundColor ?? section.background) as string | undefined),
+        textColor: safeSectionColor(section.textColor),
+        showSectionPrice: isSectionOn(section.showSectionPrice, true),
+        showCompareAt: isSectionOn(section.showCompareAt, true),
+        showLabel: isSectionOn(section.showLabel, true),
+        showCountdown: isSectionOn(section.showCountdown, true),
+        showRemaining: isSectionOn(section.showRemaining, false),
+        showDiscountBadges: isSectionOn(section.showDiscountBadges, true),
+      };
 
-      /* ── One line of reassurance ────────────────────────────────── */
-      case "promo_strip": {
-        const message = String(section.message ?? "").trim();
-        if (!message) return null;
+      // A timed campaign is its own band: its own words, its own countdown and
+      // its own colours, all set in the CMS.
+      if (presentation === "flash_sale") {
+        const sectionHref = String(section.ctaHref ?? "").trim();
         return (
-          <CmsPromoStrip
+          <FlashSaleBand
             key={section.id ?? index}
-            message={message}
-            accentColor={safeSectionColor(section.accentColor)}
-            backgroundColor={safeSectionBackground(section.backgroundColor)}
-            textColor={safeSectionColor(section.textColor)}
-            icon={String(section.icon ?? "")}
-            ctaLabel={String(section.ctaLabel ?? "")}
-            ctaHref={safeSectionHref(section.ctaHref, "/browse")}
-            dismissible={String(section.dismissible) === "true" || section.dismissible === true}
+            title={section.title ?? section.name ?? "Flash sale"}
+            eyebrow={section.eyebrow}
+            subtitle={section.subtitle}
+            endsAt={String(section.endsAt ?? "") || undefined}
+            countdownLabel={section.countdownLabel as string | undefined}
+            // No end time, no countdown: "Ends in No end time set" is not a sentence.
+            showCountdown={isSectionOn(section.showCountdown, true) && Boolean(String(section.endsAt ?? "").trim())}
+            showDiscountBadges={isSectionOn(section.showDiscountBadges, true)}
+            showViewAll={isSectionOn(section.showViewAll, isSectionOn(section.seeAll, true))}
+            href={safeSectionHref(sectionHref, "/browse?sort=discount")}
+            // The editor stores `background` and `accent`; older sections used the
+            // ...Color names. Read both, or a saved gradient is silently dropped
+            // and white text lands on the pale default.
+            backgroundColor={(section.backgroundColor ?? section.background) as string | undefined}
+            accentColor={(section.accentColor ?? section.accent) as string | undefined}
+            textColor={section.textColor as string | undefined}
+            layout={String(section.layout ?? "grid")}
+            ctaLabel={String(section.ctaLabel ?? "See all")}
+            timerBackgroundColor={(section.timerBackgroundColor ?? section.timerBackground) as string | undefined}
+            timerTextColor={(section.timerTextColor ?? section.timerInk) as string | undefined}
+            products={shown}
+            savedIds={saved}
+            display={cardDisplay}
           />
         );
       }
-
-      /* ── Departments ────────────────────────────────────────────── */
-      case "category_grid": {
-        // Do not apply the legacy `limit` field here: slicing before TileSwiper
-        // hides the rest of the departments, so there is nothing left to swipe to.
-        const shown = categories.filter((category) => category.showAsTile !== false && String(category.showAsTile) !== "false");
-        const textCategories = categories.filter((category) => category.showAsText === true || String(category.showAsText) === "true");
-        const arrangement = String((section as { layout?: string }).layout ?? "groups");
-        // Departments default to sets of rows when the section does not say otherwise,
-        // because that is the arrangement they are shaped for.
-        const isGrouped = arrangement === "groups";
-        const seeAllDepartments = String((section as { seeAll?: string }).seeAll) !== "false";
-        return (
-          <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 pb-1 pt-5 sm:px-6 sm:pt-7 lg:pt-8" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
+      const seeAll = String(section.seeAll) !== "false";
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
             <SectionHead
-              title={section.title ?? section.name ?? "Shop by department"}
-              titleColor={safeSectionColor(section.textColor)}
-              action={
-                seeAllDepartments ? (
-                  <Link href="/departments" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
-                    See all <ArrowRight width={14} height={14} />
-                  </Link>
-                ) : null
-              }
-              className="mb-3"
-            />
-            {shown.length ? (
-              /* The section decides the arrangement: sets of rows swiped for the next set,
-                 everything at once, or one row running off the edge. */
-              isGrouped ? (
-                <TileSwiper
-                  categories={shown}
-                  /* Two across and two down by default. The next set is a swipe away rather
-                     than another screenful of scrolling. */
-                  across={Number((section as { across?: number }).across) || 2}
-                  rowsPerSet={Number((section as { rowsPerSet?: number }).rowsPerSet) || 2}
-                  size="large"
-                />
-              ) : arrangement === "horizontal" ? (
-                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-3 sm:px-0">
-                  {shown.map((category) => (
-                    <div key={category.slug} className={horizontalTileWidth(Number(section.across) || 2)}>
-                      <CategoryTile category={category} size="large" />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className={tileWidth(Number((section as { across?: number }).across) || 2)}>
-                  {shown.map((category) => <CategoryTile key={category.slug} category={category} size="large" />)}
-                </div>
-              )
-            ) : null}
-            {textCategories.length ? (
-              <nav aria-label="More departments" className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-                {textCategories.map((category) => (
-                  <Link key={category.slug} href={`/category/${category.slug}`} className="text-[12px] font-medium text-ink-soft underline decoration-line-warm underline-offset-4 transition-colors hover:text-ember">
-                    {category.name}
-                  </Link>
-                ))}
-              </nav>
-            ) : null}
-          </section>
-        );
-      }
-
-      /* ── Brands ─────────────────────────────────────────────────── */
-      case "brand_carousel": {
-        if (!brands.length) return null;
-        const brandAcross = Math.min(3, Math.max(1, Math.round(Number(section.across) || 2)));
-        const brandTileWidth = `min(110px, calc((100% - ${(brandAcross - 1) * 10}px) / ${brandAcross} - 20px))`;
-        const brandLayout = String(section.layout ?? "slider");
-        const brandGrid = brandLayout === "wrap" || brandLayout === "grid";
-        const brandGridColumns = brandAcross === 1
-          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-          : brandAcross === 2
-            ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
-            : "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6";
-        const shown = limit ? brands.slice(0, limit) : brands;
-        const brandSeeAll = String(section.seeAll) !== "false";
-        return (
-          <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
-            <SectionHead
-              title={section.title ?? section.name ?? "Shop by brand"}
-              titleColor={safeSectionColor(section.textColor)}
-              action={
-                brandSeeAll ? (
-                  <Link href="/brands" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
-                    All brands <ArrowRight width={14} height={14} />
-                  </Link>
-                ) : null
-              }
-              className="mb-3 sm:mb-4"
-            />
-            <div
-              className={brandGrid
-                ? `grid gap-3 ${brandGridColumns}`
-                : "no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"}
-            >
-              {shown.map((brand) => <BrandTile key={brand.slug} record={brand} width={brandTileWidth} />)}
-            </div>
-          </section>
-        );
-      }
-
-      /* ── A strip of products ────────────────────────────────────── */
-      case "product_carousel":
-      case "product_grid": {
-        // The backend resolves every source - a manual section from its
-        // placements, an automatic feed from the catalogue - into this
-        // section's own list. The named rails below remain a fallback for the
-        // older sources that predate the section contract.
-        const source = String((section as { source?: string }).source || "assigned").toLowerCase();
-        const presentation = String((section as { presentation?: string }).presentation || "standard").toLowerCase();
-        let products: Product[] = (section.id ? home.placements?.[section.id] : undefined) ?? [];
-        if (!products.length && source === "trending") {
-          products = home.trending ?? [];
-        } else if (!products.length && source === "newest_arrivals") {
-          products = home.newArrivals ?? [];
-        } else if (!products.length && source === "featured") {
-          products = home.featured ?? [];
-        } else if (!products.length && (source === "under_100" || source === "under100")) {
-          products = home.under100 ?? [];
-        } else if (!products.length && source === "official") {
-          products = home.official ?? [];
-        }
-        if (!products.length) return null;
-        const shown = limit ? products.slice(0, limit) : products;
-        const cardDisplay = {
-          accentColor: safeSectionColor((section.accentColor ?? section.accent) as string | undefined),
-          backgroundColor: safeSectionBackground((section.backgroundColor ?? section.background) as string | undefined),
-          textColor: safeSectionColor(section.textColor),
-          showSectionPrice: isSectionOn(section.showSectionPrice, true),
-          showCompareAt: isSectionOn(section.showCompareAt, true),
-          showLabel: isSectionOn(section.showLabel, true),
-          showCountdown: isSectionOn(section.showCountdown, true),
-          showRemaining: isSectionOn(section.showRemaining, false),
-          showDiscountBadges: isSectionOn(section.showDiscountBadges, true),
-        };
-
-        // A timed campaign is its own band: its own words, its own countdown and
-        // its own colours, all set in the CMS.
-        if (presentation === "flash_sale") {
-          const sectionHref = String(section.ctaHref ?? "").trim();
-          return (
-            <FlashSaleBand
-              key={section.id ?? index}
-              title={section.title ?? section.name ?? "Flash sale"}
-              eyebrow={section.eyebrow}
-              subtitle={section.subtitle}
-              endsAt={String(section.endsAt ?? "") || undefined}
-              countdownLabel={section.countdownLabel as string | undefined}
-              // No end time, no countdown: "Ends in No end time set" is not a sentence.
-              showCountdown={isSectionOn(section.showCountdown, true) && Boolean(String(section.endsAt ?? "").trim())}
-              showDiscountBadges={isSectionOn(section.showDiscountBadges, true)}
-              showViewAll={isSectionOn(section.showViewAll, isSectionOn(section.seeAll, true))}
-              href={safeSectionHref(sectionHref, "/browse?sort=discount")}
-              // The editor stores `background` and `accent`; older sections used the
-              // ...Color names. Read both, or a saved gradient is silently dropped
-              // and white text lands on the pale default.
-              backgroundColor={(section.backgroundColor ?? section.background) as string | undefined}
-              accentColor={(section.accentColor ?? section.accent) as string | undefined}
-              textColor={section.textColor as string | undefined}
-              layout={String(section.layout ?? "grid")}
-              ctaLabel={String(section.ctaLabel ?? "See all")}
-              timerBackgroundColor={(section.timerBackgroundColor ?? section.timerBackground) as string | undefined}
-              timerTextColor={(section.timerTextColor ?? section.timerInk) as string | undefined}
-              products={shown}
-              savedIds={saved}
-              display={cardDisplay}
-            />
-          );
-        }
-        const seeAll = String(section.seeAll) !== "false";
-        return (
-          <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
-              <SectionHead
-              title={section.title ?? section.name ?? "Featured products"}
-              titleColor={safeSectionColor(section.textColor)}
-              action={seeAll ? (
-                <Link href={safeSectionHref(section.ctaHref, "/browse?sort=best")} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
-                  {String(section.ctaLabel ?? "").trim() || "See all"} <ArrowRight width={14} height={14} />
-                </Link>
-              ) : null}
-              className="mb-3 sm:mb-4"
-            />
-            {(section as { layout?: string }).layout === "groups" ? (
-              <SetSwiper
-                products={shown}
-                savedIds={saved}
-                across={Number(section.across) || 2}
-                rowsPerSet={Number((section as { rowsPerSet?: number }).rowsPerSet) || 2}
-                display={cardDisplay}
-              />
-            ) : (section as { layout?: string }).layout === "horizontal" ? (
-              <HorizontalRail
-                products={shown}
-                savedIds={saved}
-                across={Number(section.across) || 2}
-                display={cardDisplay}
-              />
-            ) : (
-              <ProductGrid products={shown} savedIds={saved} across={Number(section.across) || 2} display={cardDisplay} />
-            )}
-          </section>
-        );
-      }
-
-      /* ── A promotion between content sections ───────────────────── */
-      case "promo_slots": {
-        const slots = homeAdverts.slice(0, limit ?? 2);
-        if (!slots.length) return null;
-        return (
-          <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {slots.map((advert) => (
-                <HomeAdvert key={advert.id} advert={advert} label={section.title ?? section.subtitle ?? "Advertisement"} />
-              ))}
-            </div>
-          </section>
-        );
-      }
-
-      /* ── Stores worth following ─────────────────────────────────── */
-      case "featured_stores": {
-        if (!home.stores.length) return null;
-        const shown = limit ? home.stores.slice(0, limit) : home.stores;
-        return (
-          <section key={section.id ?? index} className="border-y border-line-warm bg-white" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
-            <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9">
-              <SectionHead
-                title={section.title ?? "Meet the stores"}
-                titleColor={safeSectionColor(section.textColor)}
-                action={
-                  <Link href={safeSectionHref(section.ctaHref, "/stores")} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
-                    {String(section.ctaLabel ?? "").trim() || "All stores"} <ArrowRight width={14} height={14} />
-                  </Link>
-                }
-                className="mb-3 sm:mb-4"
-              />
-              <div className={String(section.layout ?? "cards") === "rows"
-                ? "grid grid-cols-1 gap-3"
-                : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"}>
-                {shown.map((store) => <StoreCard key={store.id ?? index} store={store as never} />)}
-              </div>
-            </div>
-          </section>
-        );
-      }
-
-      /* ── The foot of the page ───────────────────────────────────── */
-      case "footer": {
-        const closing = String(section.message ?? section.title ?? "").trim();
-        if (!closing) return null;
-        return (
-          <div key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 pb-3 pt-6 text-center text-[11px] text-ink-soft sm:px-6" style={{ ...safeBackgroundStyle(safeSectionBackground(section.backgroundColor)), color: safeSectionColor(section.textColor) }}>
-            {closing}
-            {String(section.ctaLabel ?? "").trim() ? (
-              <Link href={safeSectionHref(section.ctaHref, "/browse")} className="ml-2 font-semibold underline underline-offset-2" style={{ color: safeSectionColor(section.accentColor) }}>
-                {String(section.ctaLabel)}
+            title={section.title ?? section.name ?? "Featured products"}
+            titleColor={safeSectionColor(section.textColor)}
+            action={seeAll ? (
+              <Link href={safeSectionHref(section.ctaHref, "/browse?sort=best")} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                {String(section.ctaLabel ?? "").trim() || "See all"} <ArrowRight width={14} height={14} />
               </Link>
             ) : null}
-          </div>
+            className="mb-3 sm:mb-4"
+          />
+          {(section as { layout?: string }).layout === "groups" ? (
+            <SetSwiper
+              products={shown}
+              savedIds={saved}
+              across={Number(section.across) || 2}
+              rowsPerSet={Number((section as { rowsPerSet?: number }).rowsPerSet) || 2}
+              display={cardDisplay}
+            />
+          ) : (section as { layout?: string }).layout === "horizontal" ? (
+            <HorizontalRail
+              products={shown}
+              savedIds={saved}
+              across={Number(section.across) || 2}
+              display={cardDisplay}
+            />
+          ) : (
+            <ProductGrid products={shown} savedIds={saved} across={Number(section.across) || 2} display={cardDisplay} />
+          )}
+        </section>
+      );
+      
+    },
+    "product_grid": (section, home, adverts, saved, mode, limit) => {
+      // The backend resolves every source - a manual section from its
+      // placements, an automatic feed from the catalogue - into this
+      // section's own list. The named rails below remain a fallback for the
+      // older sources that predate the section contract.
+      const source = String((section as { source?: string }).source || "assigned").toLowerCase();
+      const presentation = String((section as { presentation?: string }).presentation || "standard").toLowerCase();
+      let products: Product[] = (section.id ? home.placements?.[section.id] : undefined) ?? [];
+      if (!products.length && source === "trending") {
+        products = home.trending ?? [];
+      } else if (!products.length && source === "newest_arrivals") {
+        products = home.newArrivals ?? [];
+      } else if (!products.length && source === "featured") {
+        products = home.featured ?? [];
+      } else if (!products.length && (source === "under_100" || source === "under100")) {
+        products = home.under100 ?? [];
+      } else if (!products.length && source === "official") {
+        products = home.official ?? [];
+      }
+      if (!products.length) return null;
+      const shown = limit ? products.slice(0, limit) : products;
+      const cardDisplay = {
+        accentColor: safeSectionColor((section.accentColor ?? section.accent) as string | undefined),
+        backgroundColor: safeSectionBackground((section.backgroundColor ?? section.background) as string | undefined),
+        textColor: safeSectionColor(section.textColor),
+        showSectionPrice: isSectionOn(section.showSectionPrice, true),
+        showCompareAt: isSectionOn(section.showCompareAt, true),
+        showLabel: isSectionOn(section.showLabel, true),
+        showCountdown: isSectionOn(section.showCountdown, true),
+        showRemaining: isSectionOn(section.showRemaining, false),
+        showDiscountBadges: isSectionOn(section.showDiscountBadges, true),
+      };
+
+      // A timed campaign is its own band: its own words, its own countdown and
+      // its own colours, all set in the CMS.
+      if (presentation === "flash_sale") {
+        const sectionHref = String(section.ctaHref ?? "").trim();
+        return (
+          <FlashSaleBand
+            key={section.id ?? index}
+            title={section.title ?? section.name ?? "Flash sale"}
+            eyebrow={section.eyebrow}
+            subtitle={section.subtitle}
+            endsAt={String(section.endsAt ?? "") || undefined}
+            countdownLabel={section.countdownLabel as string | undefined}
+            // No end time, no countdown: "Ends in No end time set" is not a sentence.
+            showCountdown={isSectionOn(section.showCountdown, true) && Boolean(String(section.endsAt ?? "").trim())}
+            showDiscountBadges={isSectionOn(section.showDiscountBadges, true)}
+            showViewAll={isSectionOn(section.showViewAll, isSectionOn(section.seeAll, true))}
+            href={safeSectionHref(sectionHref, "/browse?sort=discount")}
+            // The editor stores `background` and `accent`; older sections used the
+            // ...Color names. Read both, or a saved gradient is silently dropped
+            // and white text lands on the pale default.
+            backgroundColor={(section.backgroundColor ?? section.background) as string | undefined}
+            accentColor={(section.accentColor ?? section.accent) as string | undefined}
+            textColor={section.textColor as string | undefined}
+            layout={String(section.layout ?? "grid")}
+            ctaLabel={String(section.ctaLabel ?? "See all")}
+            timerBackgroundColor={(section.timerBackgroundColor ?? section.timerBackground) as string | undefined}
+            timerTextColor={(section.timerTextColor ?? section.timerInk) as string | undefined}
+            products={shown}
+            savedIds={saved}
+            display={cardDisplay}
+          />
         );
       }
+      const seeAll = String(section.seeAll) !== "false";
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
+            <SectionHead
+            title={section.title ?? section.name ?? "Featured products"}
+            titleColor={safeSectionColor(section.textColor)}
+            action={seeAll ? (
+              <Link href={safeSectionHref(section.ctaHref, "/browse?sort=best")} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                {String(section.ctaLabel ?? "").trim() || "See all"} <ArrowRight width={14} height={14} />
+              </Link>
+            ) : null}
+            className="mb-3 sm:mb-4"
+          />
+          {(section as { layout?: string }).layout === "groups" ? (
+            <SetSwiper
+              products={shown}
+              savedIds={saved}
+              across={Number(section.across) || 2}
+              rowsPerSet={Number((section as { rowsPerSet?: number }).rowsPerSet) || 2}
+              display={cardDisplay}
+            />
+          ) : (section as { layout?: string }).layout === "horizontal" ? (
+            <HorizontalRail
+              products={shown}
+              savedIds={saved}
+              across={Number(section.across) || 2}
+              display={cardDisplay}
+            />
+          ) : (
+            <ProductGrid products={shown} savedIds={saved} across={Number(section.across) || 2} display={cardDisplay} />
+          )}
+        </section>
+      );
+      
+    },
+    "promo_slots": (section, home, adverts, saved, mode, limit) => {
+      const slots = homeAdverts.slice(0, limit ?? 2);
+      if (!slots.length) return null;
+      return (
+        <section key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {slots.map((advert) => (
+              <HomeAdvert key={advert.id} advert={advert} label={section.title ?? section.subtitle ?? "Advertisement"} />
+            ))}
+          </div>
+        </section>
+      );
+      
+    },
+    "featured_stores": (section, home, adverts, saved, mode, limit) => {
+      if (!home.stores.length) return null;
+      const shown = limit ? home.stores.slice(0, limit) : home.stores;
+      return (
+        <section key={section.id ?? index} className="border-y border-line-warm bg-white" style={safeBackgroundStyle(safeSectionBackground(section.backgroundColor))}>
+          <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9">
+            <SectionHead
+              title={section.title ?? "Meet the stores"}
+              titleColor={safeSectionColor(section.textColor)}
+              action={
+                <Link href={safeSectionHref(section.ctaHref, "/stores")} className="inline-flex items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                  {String(section.ctaLabel ?? "").trim() || "All stores"} <ArrowRight width={14} height={14} />
+                </Link>
+              }
+              className="mb-3 sm:mb-4"
+            />
+            <div className={String(section.layout ?? "cards") === "rows"
+              ? "grid grid-cols-1 gap-3"
+              : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"}>
+              {shown.map((store) => <StoreCard key={store.id ?? index} store={store as never} />)}
+            </div>
+          </div>
+        </section>
+      );
+      
+    },
+    "footer": (section, home, adverts, saved, mode, limit) => {
+      const closing = String(section.message ?? section.title ?? "").trim();
+      if (!closing) return null;
+      return (
+        <div key={section.id ?? index} className="mx-auto max-w-[1440px] px-4 pb-3 pt-6 text-center text-[11px] text-ink-soft sm:px-6" style={{ ...safeBackgroundStyle(safeSectionBackground(section.backgroundColor)), color: safeSectionColor(section.textColor) }}>
+          {closing}
+          {String(section.ctaLabel ?? "").trim() ? (
+            <Link href={safeSectionHref(section.ctaHref, "/browse")} className="ml-2 font-semibold underline underline-offset-2" style={{ color: safeSectionColor(section.accentColor) }}>
+              {String(section.ctaLabel)}
+            </Link>
+          ) : null}
+        </div>
+      );
+      
+    },
+  };
 
-      /* ── Anything the CMS adds later ────────────────────────────── */
-      default:
-        return null;
-    }
+
+    const view = SECTION_VIEWS[String(section.type ?? "")];
+    if (!view) return null;
+    return view(section, home, adverts, saved, mode, limit);
   }
 
   return (
