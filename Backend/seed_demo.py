@@ -73,7 +73,7 @@ def seed_demo_catalogue(db: Session) -> dict:
         if _exists(db, f"department:{slug}"):
             continue
         put_row(db, "department", slug, {
-            "name": name, "title": name, "slug": slug, "status": "active",
+            "id": slug, "name": name, "title": name, "slug": slug, "status": "active",
             "image": PHOTO.format(seed=photo_seed), "description": f"Shop {name.lower()}",
         })
         created["departments"] += 1
@@ -81,7 +81,7 @@ def seed_demo_catalogue(db: Session) -> dict:
     for slug, name in BRANDS:
         if _exists(db, f"brand:{slug}"):
             continue
-        put_row(db, "brand", slug, {"name": name, "title": name, "slug": slug,
+        put_row(db, "brand", slug, {"id": slug, "name": name, "title": name, "slug": slug,
                                     "status": "active", "logo": PHOTO.format(seed=f"brand-{slug}")})
         created["brands"] += 1
 
@@ -90,6 +90,7 @@ def seed_demo_catalogue(db: Session) -> dict:
         if _exists(db, f"product:{slug}"):
             continue
         put_row(db, "product", slug, {
+                "id": f"prd_demo_{index:02d}",
                 "title": title, "slug": slug, "status": "approved", "reviewStatus": "approved",
                 "origin": "platform", "owner_type": "platform", "merchantId": STORE_ID,
                 "merchantName": "Ferixas", "merchantSlug": STORE_ID,
