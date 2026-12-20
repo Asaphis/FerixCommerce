@@ -3566,3 +3566,24 @@ def seed_platform_content(session: Optional[str] = Header(None, alias="X-Ferix-S
               f"created={result['created']} existing={result['existing']}")
         db.commit()
         return result
+
+
+@router.post("/seed/demo")
+def seed_demo_content(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
+    """Fill an empty installation with the demonstration catalogue.
+
+    Separate from the page seed because it writes products, departments, brands
+    and a platform store: an operator should be able to add the starter pages to
+    a live shop without also adding sample goods to it. Idempotent, and safe to
+    run on a database that already holds content.
+    """
+    from seed_demo import seed_demo_catalogue
+
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        result = seed_demo_catalogue(db)
+        audit(db, "staff", str(getattr(staff, "id", "")), "platform.seed.demo", "platform",
+              f"created={result}")
+        db.commit()
+        return result

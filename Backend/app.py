@@ -205,7 +205,34 @@ async def lifespan(_: FastAPI):
 
     migrate()
     print("[ferixas] startup: tables ready, migrations applied")
+    _bootstrap_if_asked()
     yield
+
+
+def _bootstrap_if_asked() -> None:
+    """Repopulate an empty database when the environment asks for it.
+
+    A preview host that discards its disk comes back with a working schema and
+    nothing in it. Without this the site is a shell until somebody remembers the
+    shell command, so the same content has to be re-entered by hand.
+
+    Off by default: production content is not seeded by starting a service. The
+    preview environment sets FERIXAS_AUTO_SEED=1, and even then it only ever
+    acts on a database that contains no catalog rows at all.
+    """
+    if os.getenv("FERIXAS_AUTO_SEED", "").strip() not in {"1", "true", "yes"}:
+        return
+    with SessionLocal() as db:
+        if db.query(Catalog).first() is not None:
+            return
+        from seed import seed_platform_pages
+        from seed_demo import seed_demo_catalogue
+
+        pages = seed_platform_pages(db)
+        db.commit()
+        demo = seed_demo_catalogue(db)
+        db.commit()
+        print(f"[ferixas] bootstrap: pages={pages['created']} demo={demo}")
 
 
 app = FastAPI(title="Ferixas Commerce API", version="3.0.0", lifespan=lifespan)
