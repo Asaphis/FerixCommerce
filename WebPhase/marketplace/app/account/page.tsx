@@ -448,7 +448,10 @@ export default async function AccountPage() {
             <div className="min-w-0 flex-1">
               <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Returns</p>
               <p className="mt-1 truncate text-[12.5px] text-ink">
-                30 days · free over {money(shipping?.freeShippingOver ?? 120, { cents: false })}
+                30 days
+                {shipping && shipping.freeShippingOver > 0
+                  ? ` · free over ${money(shipping.freeShippingOver, { cents: false })}`
+                  : ""}
               </p>
             </div>
             <Link href="/returns" className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-ember">
