@@ -152,6 +152,28 @@ class ProductLifecycleTest(unittest.TestCase):
         })
         self.assertEqual(self_edit.status_code, 400, self_edit.text)
 
+    def test_a_listing_without_a_photo_is_rejected(self):
+        # A product with no image cannot be reviewed or published. The service
+        # used to substitute placeholder images, which made an empty submission
+        # look complete in the review queue.
+        options = self.client.get("/merchant/product/options",
+                                  headers={"X-Ferix-Session": self.merchant}).json()
+        base = {
+            "title": f"No photo {uuid.uuid4().hex[:8]}",
+            "category": options["categories"][0]["slug"],
+            "price": 20, "stock": 1, "marketplace": True,
+        }
+        rejected = self.client.post("/merchant/product",
+                                    headers={"X-Ferix-Session": self.merchant}, json=base)
+        self.assertEqual(rejected.status_code, 422, rejected.text)
+        self.assertIn("image", rejected.json()["detail"].lower())
+
+        accepted = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
+            **base, "images": ["https://cdn.test/photo.jpg"],
+        })
+        self.assertEqual(accepted.status_code, 200, accepted.text)
+        self.assertEqual(accepted.json()["product"]["images"], ["https://cdn.test/photo.jpg"])
+
     def test_uploaded_seller_product_reaches_library_review_and_assigned_section(self):
         options = self.client.get("/merchant/product/options", headers={"X-Ferix-Session": self.merchant})
         self.assertEqual(options.status_code, 200, options.text)
@@ -233,6 +255,7 @@ class ProductLifecycleTest(unittest.TestCase):
 
         created = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "title": f"Section removal {uuid.uuid4().hex[:8]}",
+            "images": ["https://cdn.test/listing.jpg"],
             "category": options["categories"][0]["slug"],
             "price": 15,
             "stock": 2,
@@ -286,6 +309,7 @@ class ProductLifecycleTest(unittest.TestCase):
 
         created = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "title": "Lifecycle Contract Product",
+            "images": ["https://cdn.test/listing.jpg"],
             "category": category,
             "price": 12.5,
             "stock": 4,
@@ -366,6 +390,7 @@ class ProductLifecycleTest(unittest.TestCase):
 
         resubmitted = self.client.patch("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "id": product["id"], "title": "Lifecycle Contract Product Revised", "category": category,
+            "images": ["https://cdn.test/listing.jpg"],
             "price": 12.5, "stock": 4, "marketplace": True, "store": False,
         })
         self.assertEqual(resubmitted.status_code, 200, resubmitted.text)
@@ -408,6 +433,7 @@ class ProductLifecycleTest(unittest.TestCase):
     def test_seller_product_history_includes_review_and_inventory_events(self):
         created = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "title": "Lifecycle Timeline Product", "category": "electronics", "price": 18.5,
+            "images": ["https://cdn.test/listing.jpg"],
             "stock": 7, "marketplace": True,
         })
         self.assertEqual(created.status_code, 200, created.text)
@@ -415,6 +441,7 @@ class ProductLifecycleTest(unittest.TestCase):
 
         edited = self.client.patch("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "id": product["id"], "title": "Lifecycle Timeline Product Updated", "category": "electronics",
+            "images": ["https://cdn.test/listing.jpg"],
             "price": 19.5, "marketplace": True,
         })
         self.assertEqual(edited.status_code, 200, edited.text)
@@ -448,15 +475,18 @@ class ProductLifecycleTest(unittest.TestCase):
     def test_seller_cannot_create_listing_with_unmanaged_category(self):
         response = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "title": "Invalid Taxonomy Product", "category": "seller-invented", "price": 10,
+            "images": ["https://cdn.test/listing.jpg"],
             "stock": 1, "marketplace": True,
         })
         self.assertEqual(response.status_code, 400, response.text)
         missing = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "title": "Missing Department Product", "price": 10, "stock": 1, "marketplace": True,
+            "images": ["https://cdn.test/listing.jpg"],
         })
         self.assertEqual(missing.status_code, 400, missing.text)
         created = self.client.post("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "title": "Stable Seller Slug", "slug": "crafted-slug", "category": "electronics",
+            "images": ["https://cdn.test/listing.jpg"],
             "price": 10, "stock": 1, "marketplace": True,
         })
         self.assertEqual(created.status_code, 200, created.text)
@@ -464,6 +494,7 @@ class ProductLifecycleTest(unittest.TestCase):
         self.assertEqual(product["slug"], "stable-seller-slug")
         updated = self.client.patch("/merchant/product", headers={"X-Ferix-Session": self.merchant}, json={
             "id": product["id"], "slug": "attempted-renamed-slug", "title": "Renamed stable listing",
+            "images": ["https://cdn.test/listing.jpg"],
             "category": "electronics", "price": 10, "stock": 1, "marketplace": True,
         })
         self.assertEqual(updated.status_code, 200, updated.text)
@@ -829,14 +860,17 @@ class ProductLifecycleTest(unittest.TestCase):
             product_id, slug = product_specs[0][0], product_specs[0][1]
             scope_violation = self.client.patch("/admin/merchant/product", headers={"X-Ferix-Session": self.admin}, json={
                 "merchantId": seller_id, "productId": product_specs[3][0], "title": "Cross-seller edit",
+                "images": ["https://cdn.test/listing.jpg"],
             })
             self.assertEqual(scope_violation.status_code, 404, scope_violation.text)
             pending_edit = self.client.patch("/admin/merchant/product", headers={"X-Ferix-Session": self.admin}, json={
                 "merchantId": seller_id, "productId": product_specs[2][0], "title": "Skip review",
+                "images": ["https://cdn.test/listing.jpg"],
             })
             self.assertEqual(pending_edit.status_code, 409, pending_edit.text)
             updated = self.client.patch("/admin/merchant/product", headers={"X-Ferix-Session": self.admin}, json={
                 "merchantId": seller_id, "productId": product_id, "title": "Admin corrected listing",
+                "images": ["https://cdn.test/listing.jpg"],
                 "description": "Corrected by Admin", "price": 31.5, "stock": 8,
                 "category": category, "marketplace": False, "featured": True,
             })

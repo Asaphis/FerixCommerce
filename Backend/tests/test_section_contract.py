@@ -187,6 +187,7 @@ class SectionContractTest(unittest.TestCase):
         section_value = "doc_marketplace_home__sec_custom_offer"
         product = self.client.post("/merchant/product", headers={"X-Ferix-Session": merchant}, json={
             "title": "Custom section terms test item",
+            "images": ["https://cdn.test/listing.jpg"],
             "category": options.json()["categories"][0]["slug"],
             "price": 120, "compareAt": 130, "stock": 9, "marketplace": True,
             "section_tags": [section_value],
@@ -215,6 +216,7 @@ class SectionContractTest(unittest.TestCase):
 
         rejected_color = self.client.post("/merchant/product", headers={"X-Ferix-Session": merchant}, json={
             "title": "Invalid badge color test product", "category": options.json()["categories"][0]["slug"],
+            "images": ["https://cdn.test/listing.jpg"],
             "price": 25, "stock": 3, "marketplace": True, "section_tags": [section_value],
             "section_terms": {section_value: {"price": 20, "label": "Bad color", "badgeColor": "red;display:none"}},
         })

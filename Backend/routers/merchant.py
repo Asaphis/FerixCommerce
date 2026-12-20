@@ -22,7 +22,7 @@ from core import (
     InventoryLog, MediaAsset, MerchantProfileRequest, Order, Payout, Review, SessionLocal, StaffSession,
     audit, aware, collections as all_collections, categories as all_categories, find_category, find_merchant, find_product,
     hash_password, iso, issue_staff_session, merchant_follower_count,
-    merchants as all_merchants, new_id, now, permissions_for, placeholder, products as all_products,
+    merchants as all_merchants, new_id, now, permissions_for, products as all_products,
     is_seller_marketplace_product, is_seller_product, put_row, remove_media_blob,
     seller_catalog_products, seller_products,
     require_permission, require_staff, rows_of, storage_info, sync_pending_media,
@@ -823,6 +823,15 @@ def create_product(session: Optional[str] = Header(None, alias="X-Ferix-Session"
         slug = _slugify(payload.title)
         if find_product(db, slug):
             slug = f"{slug}-{new_id('x', 4)}"
+        # A listing without a photograph cannot be reviewed or published. This
+        # service used to invent three placeholder images instead, so an empty
+        # submission was indistinguishable from a complete one in the queue.
+        images = [str(image).strip() for image in (payload.images or []) if str(image or "").strip()]
+        if not images:
+            raise HTTPException(
+                422,
+                "Add at least one product image: a listing with no photo cannot be reviewed or published.",
+            )
         product = {
             "id": new_id("prd"), "slug": slug, "title": payload.title,
             "merchantId": merchant["id"], "merchantName": merchant["name"], "merchantSlug": merchant["slug"],
@@ -833,7 +842,7 @@ def create_product(session: Optional[str] = Header(None, alias="X-Ferix-Session"
             "description": payload.description or "",
             "bullets": payload.bullets or [], "tags": payload.tags or [],
             "collections": payload.collections or [],
-            "images": payload.images or [placeholder(f"{slug}-1"), placeholder(f"{slug}-2"), placeholder(f"{slug}-3")],
+            "images": images,
             "plates": [], "price": price,
             # Cost of goods is a fact the seller declares, not something this
             # service can derive from price. It used to be invented as 62% of
@@ -913,6 +922,15 @@ def update_product(session: Optional[str] = Header(None, alias="X-Ferix-Session"
             value = getattr(payload, field, None)
             if field in payload.model_fields_set:
                 updated[field] = value
+        if "images" in payload.model_fields_set:
+            # An edit must not be able to strip the last photo from a listing.
+            kept = [str(image).strip() for image in (payload.images or []) if str(image or "").strip()]
+            if not kept:
+                raise HTTPException(
+                    422,
+                    "Keep at least one product image: a listing with no photo cannot be reviewed or published.",
+                )
+            updated["images"] = kept
         if payload.section_tags is not None:
             updated["placementRequests"] = list(dict.fromkeys(payload.section_tags))
             updated["placementStatus"] = "pending_review" if payload.section_tags else "none"
