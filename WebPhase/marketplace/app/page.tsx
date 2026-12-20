@@ -9,7 +9,8 @@ import { CategoryTile, ProductGrid, StoreCard } from "@/components/ferix/cards";
 import { HorizontalRail, SetSwiper } from "@/components/ferix/set-swiper";
 import { TileSwiper } from "@/components/ferix/tile-swiper";
 import { SectionHead } from "@/components/ferix/marks";
-import { RenderSections, isSectionOn, type HomePayload, type Section as CmsSection } from "@/components/ferix/render-sections";
+import { isSectionOn, type HomePayload, type Section as CmsSection } from "@/components/ferix/render-sections";
+import { BoardSections } from "@/components/ferix/board";
 
 export const metadata = {
   title: "Ferixas — one cart, many stores",
@@ -211,7 +212,16 @@ export default async function HomePage() {
     );
   }
 
-  return <div className="pb-10">{RenderSections({ sections: sections as CmsSection[], home: home as unknown as HomePayload, adverts: homeAdverts, saved, mode: "page" as const })}</div>;
+  return (
+    <div className="fxb-root">
+      <BoardSections
+        sections={sections as CmsSection[]}
+        home={home as unknown as HomePayload & { brands: typeof home.brands; stores: typeof home.stores }}
+        adverts={homeAdverts as never}
+        saved={saved}
+      />
+    </div>
+  );
 }
 
 /**

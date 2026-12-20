@@ -55,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en">
-      <body className={`${display.variable} ${body.variable} ${mono.variable} antialiased`}>
+      <body className={`fxb-root ${display.variable} ${body.variable} ${mono.variable} antialiased`}>
         <div className="flex min-h-screen flex-col">
           <FerixHeader
             user={user}
