@@ -34,26 +34,6 @@ type EditorField = {
   options?: Choice[];
 };
 
-const TEXT_FIELDS: Record<string, EditorField[]> = {
-  hero_banner: [
-    { key: "eyebrow", title: "Eyebrow" },
-    { key: "title", title: "Title" },
-    { key: "subtitle", title: "Description", long: true },
-    { key: "ctaLabel", title: "Button label" },
-    { key: "ctaHref", title: "Button link" },
-    { key: "secondaryLabel", title: "Second button" },
-    { key: "secondaryHref", title: "Second button link" },
-  ],
-  hero_slim: [
-    { key: "eyebrow", title: "Eyebrow" },
-    { key: "title", title: "Title" },
-    { key: "subtitle", title: "Description", long: true },
-    { key: "ctaLabel", title: "Button label" },
-    { key: "ctaHref", title: "Button link" },
-  ],
-  promo_strip: [{ key: "message", title: "Message" }],
-  footer: [],
-};
 const TITLED = ["category_grid", "brand_carousel", "product_carousel", "featured_stores", "product_grid"];
 const FALLBACK: EditorField[] = [
   { key: "title", title: "Title" },
@@ -79,87 +59,8 @@ const ARRANGEMENT: EditorField[] = [
   ] },
 ];
 
-const CHOICES: Record<string, EditorField[]> = {
-  product_carousel: [
-    // The source is not here: it is a product section's most important decision
-    // and is rendered by `productContractFields` from the backend contract, so
-    // the list can never disagree with what the storefront can resolve.
-    ...ARRANGEMENT,
-    { key: "rowsPerSet", title: "Rows per swipe", options: [
-      { value: "1", label: "One" }, { value: "2", label: "Two" },
-      { value: "3", label: "Three" }, { value: "4", label: "Four" },
-      { value: "5", label: "Five" }, { value: "6", label: "Six" },
-    ] },
-  ],
-  product_grid: [
-    ...ARRANGEMENT,
-    { key: "rowsPerSet", title: "Rows per swipe", options: [
-      { value: "1", label: "One" }, { value: "2", label: "Two" },
-      { value: "3", label: "Three" }, { value: "4", label: "Four" },
-      { value: "5", label: "Five" }, { value: "6", label: "Six" },
-    ] },
-  ],
-  category_grid: [
-    { key: "across", title: "Across on a phone", options: [
-      { value: "1", label: "One" },
-      { value: "2", label: "Two" },
-      { value: "3", label: "Three" },
-      { value: "4", label: "Four" },
-    ] },
-    { key: "rowsPerSet", title: "Rows per page", options: [
-      { value: "1", label: "One" },
-      { value: "2", label: "Two" },
-      { value: "3", label: "Three" },
-    ] },
-    { key: "layout", title: "Arrangement", options: [
-      { value: "groups", label: "Groups, swiped" },
-      { value: "grid", label: "One grid" },
-      { value: "horizontal", label: "One row" },
-    ] },
-    { key: "seeAll", title: "See all link", options: [
-      { value: "true", label: "Show it" },
-      { value: "false", label: "Hide it" },
-    ] },
-  ],
-  hero_banner: [{ key: "mediaOnly", title: "Hero display", options: [
-    { value: "false", label: "Text and button over the media" },
-    { value: "true", label: "Media only — no copy, buttons or shading" },
-  ] }],
-  hero_slim: [{ key: "mediaOnly", title: "Banner display", options: [
-    { value: "false", label: "Text and button over the media" },
-    { value: "true", label: "Media only — no copy, buttons or shading" },
-  ] }],
-  brand_carousel: [
-    { key: "across", title: "Across on a phone", options: [
-      { value: "1", label: "One" },
-      { value: "2", label: "Two" },
-      { value: "3", label: "Three" },
-    ] },
-    { key: "layout", title: "How they sit", options: [
-      { value: "slider", label: "A sliding row" },
-      { value: "wrap", label: "Wrapped rows" },
-    ] },
-    { key: "seeAll", title: "See all link", options: [
-      { value: "true", label: "Show it — to the brand page" },
-      { value: "false", label: "Hide it" },
-    ] },
-  ],
-  featured_stores: [
-    { key: "layout", title: "How they sit", options: [
-      { value: "rows", label: "One per row" },
-      { value: "cards", label: "Cards in a grid" },
-    ] },
-  ],
-};
 
 /** The numbers each kind of section carries. */
-const COUNTS: Record<string, EditorField[]> = {
-  product_carousel: [{ key: "limit", title: "How many products", numeric: true }],
-  product_grid: [{ key: "limit", title: "How many products", numeric: true }],
-  brand_carousel: [{ key: "limit", title: "How many brands", numeric: true }],
-  featured_stores: [{ key: "limit", title: "How many stores", numeric: true }],
-  promo_slots: [{ key: "limit", title: "At most how many adverts", numeric: true }],
-};
 
 /** Where each kind of band gets its records, so the editor can point there. */
 const DRAW_FROM: Record<string, { href: string; label: string }> = {
@@ -179,37 +80,6 @@ const DRAW_FROM: Record<string, { href: string; label: string }> = {
  * price, the discount label, each product's own window — belong to the
  * placement and are filled in from the product form, not here.
  */
-const FLASH_SALE_FIELDS: EditorField[] = [
-  { key: "eyebrow", title: "Eyebrow" },
-  { key: "subtitle", title: "Description", long: true },
-  { key: "ctaLabel", title: "Button label" },
-  { key: "ctaHref", title: "Button link" },
-  { key: "startsAt", title: "Campaign starts (YYYY-MM-DDTHH:MM)" },
-  { key: "endsAt", title: "Campaign ends (YYYY-MM-DDTHH:MM)" },
-  { key: "countdownLabel", title: "Countdown label" },
-  { key: "showCountdown", title: "Countdown", options: [
-    { value: "true", label: "Show it" },
-    { value: "false", label: "Hide it" },
-  ] },
-  { key: "showDiscountBadges", title: "Discount badges", options: [
-    { value: "true", label: "Show them" },
-    { value: "false", label: "Hide them" },
-  ] },
-  { key: "showViewAll", title: "View-all button", options: [
-    { value: "true", label: "Show it" },
-    { value: "false", label: "Hide it" },
-  ] },
-  { key: "layout", title: "Arrangement", options: [
-    { value: "carousel", label: "One row, running off the edge" },
-    { value: "grid", label: "A grid" },
-  ] },
-  ACROSS_FIELD,
-  { key: "backgroundColor", title: "Background colour" },
-  { key: "accentColor", title: "Accent colour" },
-  { key: "textColor", title: "Text colour" },
-  { key: "timerBackgroundColor", title: "Timer background" },
-  { key: "timerTextColor", title: "Timer text colour" },
-];
 
 /**
  * How a product section's products are chosen.
@@ -270,41 +140,12 @@ function fieldsFor(section: CmsSection, documentType = "", sectionTypes: CmsSect
       options: Array.isArray(item.options) ? (item.options as Choice[]) : undefined,
     }));
   }
-  const isExploreCatalogFeed = documentType === "marketplace_explore"
-    && key === "product_grid"
-    && section.perPage !== undefined;
-  if (isExploreCatalogFeed) return [ACROSS_FIELD];
-  const isProductSection = key === "product_carousel" || key === "product_grid";
-  const isFlashSale = isProductSection && String(section.presentation ?? "") === "flash_sale";
-  const mediaOnly = section.mediaOnly === true || String(section.mediaOnly) === "true";
-  const hasDirectMedia = Boolean(String(section.mediaUrl ?? "").trim());
-  const text = key === "hero_banner"
-    ? hasDirectMedia && !mediaOnly ? TEXT_FIELDS[key] : []
-    : key === "category_grid"
-      ? [{ key: "title", title: "Title" }]
-    : key === "hero_slim"
-      ? mediaOnly ? [] : TEXT_FIELDS[key]
-      : TEXT_FIELDS[key] ?? (TITLED.includes(key) ? [...FALLBACK] : []);
-  // Everything the section can carry: its words, then its choices, then its
-  // counts. Each kind only ever sees fields it can act on.
-  const exploreAdvertSettings = key === "promo_slots" && documentType === "marketplace_explore"
-    ? [
-        { key: "placement", title: "Advert placement", options: [
-          { value: "explore", label: "Explore" }, { value: "home", label: "Home" },
-        ] },
-        { key: "adEvery", title: "Insert after every", options: [
-          { value: "4", label: "Four products" }, { value: "6", label: "Six products" },
-          { value: "8", label: "Eight products" }, { value: "12", label: "Twelve products" },
-        ] },
-      ] satisfies EditorField[]
-    : [];
-  return [
-    ...text,
-    ...(isProductSection ? productContractFields(section, sectionTypes) : []),
-    ...(isFlashSale ? FLASH_SALE_FIELDS : (CHOICES[key] ?? [])),
-    ...exploreAdvertSettings,
-    ...(COUNTS[key] ?? []),
-  ];
+  // Every section type is served by the backend contract, so there is no
+  // local copy to fall back to. A stale local copy offered fields the backend
+  // would discard on save - which is exactly how a saved section appeared to
+  // revert. If the contract does not answer, the editor shows nothing rather
+  // than something untrue.
+  return [];
 }
 
 /** A stored value as the option that represents it. */
