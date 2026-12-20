@@ -854,3 +854,90 @@ body {
     margin-inline: auto;
   }
 }
+
+/* ── bottom navigation ──────────────────────────────────────────────────────
+   A pill that floats over the page, inset from both edges, rather than a bar
+   welded to the bottom. The active destination is the filled capsule. */
+.fxb-navspace {
+  height: 92px;
+}
+@media (min-width: 1024px) {
+  .fxb-navspace {
+    display: none;
+  }
+}
+.fxb-navwrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .fxb-navwrap {
+    display: none;
+  }
+}
+.fxb-pill-nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px;
+  border-radius: 999px;
+  background: rgba(30, 24, 21, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.fxb-pill-nav a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 58px;
+  height: 46px;
+  border-radius: 999px;
+  color: var(--fxb-muted);
+  text-decoration: none;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.fxb-pill-nav a span {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.fxb-pill-nav a.on {
+  background: var(--fxb-amber);
+  color: #14100d;
+}
+.fxb-pill-nav a.on span {
+  font-weight: 900;
+}
+.fxb-pill-badge {
+  position: absolute;
+  top: 3px;
+  right: 9px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--fxb-red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  padding: 0 3px;
+}
+.fxb-pill-nav a.on .fxb-pill-badge {
+  background: #14100d;
+  color: var(--fxb-amber);
+}
