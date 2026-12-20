@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 export function FerixMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("h-6 w-6", className)} aria-hidden="true">
-      <rect width="32" height="32" rx="6" fill="#14110e" />
-      <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#e4572e" />
+      <rect width="32" height="32" rx="6" fill="#14100d" />
+      <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#f5a623" />
     </svg>
   );
 }
@@ -27,7 +27,7 @@ function hash(value: string): number {
  */
 export function Plate({
   seed,
-  accent = "#e4572e",
+  accent = "#f5a623",
   src,
   alt,
   className,
@@ -73,32 +73,32 @@ export function Plate({
         style={{ transform: `rotate(${spin}deg) scale(1.12)` }}
       >
         <g opacity="0.55">
-          <rect x="8" y="8" width="84" height="84" rx="4" fill="none" stroke="#14110e" strokeOpacity="0.08" />
+          <rect x="8" y="8" width="84" height="84" rx="4" fill="none" stroke="#14100d" strokeOpacity="0.08" />
           {variant === 0 ? (
             <>
               <circle cx="50" cy="50" r={26 + (h % 8)} fill={accent} fillOpacity="0.13" />
               <circle cx="50" cy="50" r={40 + (h % 6)} fill="none" stroke={accent} strokeOpacity="0.35" />
-              <path d="M18 74 Q50 40 82 74" fill="none" stroke="#14110e" strokeOpacity="0.16" strokeWidth="1.2" />
+              <path d="M18 74 Q50 40 82 74" fill="none" stroke="#14100d" strokeOpacity="0.16" strokeWidth="1.2" />
             </>
           ) : variant === 1 ? (
             <>
               <rect x="22" y="26" width="56" height="48" rx="8" fill={accent} fillOpacity="0.14" />
-              <rect x="30" y="34" width="40" height="32" rx="6" fill="none" stroke="#14110e" strokeOpacity="0.18" />
-              <line x1="16" y1="50" x2="22" y2="50" stroke="#14110e" strokeOpacity="0.2" />
-              <line x1="78" y1="50" x2="84" y2="50" stroke="#14110e" strokeOpacity="0.2" />
+              <rect x="30" y="34" width="40" height="32" rx="6" fill="none" stroke="#14100d" strokeOpacity="0.18" />
+              <line x1="16" y1="50" x2="22" y2="50" stroke="#14100d" strokeOpacity="0.2" />
+              <line x1="78" y1="50" x2="84" y2="50" stroke="#14100d" strokeOpacity="0.2" />
             </>
           ) : variant === 2 ? (
             <>
               <path d="M20 78 L50 22 L80 78 Z" fill={accent} fillOpacity="0.12" />
-              <path d="M32 78 L50 44 L68 78" fill="none" stroke="#14110e" strokeOpacity="0.18" />
+              <path d="M32 78 L50 44 L68 78" fill="none" stroke="#14100d" strokeOpacity="0.18" />
               <circle cx="50" cy="22" r="4" fill={accent} fillOpacity="0.6" />
             </>
           ) : (
             <>
               <rect x="24" y="20" width="52" height="60" rx="10" fill="#ffffff" fillOpacity="0.55" />
-              <rect x="24" y="20" width="52" height="60" rx="10" fill="none" stroke="#14110e" strokeOpacity="0.14" />
+              <rect x="24" y="20" width="52" height="60" rx="10" fill="none" stroke="#14100d" strokeOpacity="0.14" />
               <circle cx="50" cy="46" r="13" fill={accent} fillOpacity="0.2" />
-              <rect x="35" y="64" width="30" height="6" rx="3" fill="#14110e" fillOpacity="0.12" />
+              <rect x="35" y="64" width="30" height="6" rx="3" fill="#14100d" fillOpacity="0.12" />
             </>
           )}
         </g>
@@ -122,8 +122,8 @@ export function Stars({ value, size = 12, className }: { value: number | null | 
         <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"
-            fill={i <= full ? "#e4572e" : "none"}
-            stroke={i <= full ? "#e4572e" : "#14110e"}
+            fill={i <= full ? "#f5a623" : "none"}
+            stroke={i <= full ? "#f5a623" : "#14100d"}
             strokeOpacity={i <= full ? 1 : 0.25}
             strokeWidth="1.4"
           />

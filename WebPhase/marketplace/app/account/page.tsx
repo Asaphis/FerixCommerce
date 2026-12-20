@@ -137,7 +137,7 @@ export default async function AccountPage() {
               </div>
             </div>
 
-            <div className="border-t border-line-warm bg-[#f8fafc] p-4 sm:p-5 lg:border-l lg:border-t-0 lg:p-6">
+            <div className="border-t border-line-warm bg-[#1e1815] p-4 sm:p-5 lg:border-l lg:border-t-0 lg:p-6">
               <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">In this order</p>
               <ul className="mt-3 space-y-3">
                 {focus.items.slice(0, 3).map((item) => (

@@ -75,7 +75,7 @@ export function MediaHero({
     <section
       className={cn(
         "relative isolate w-full overflow-hidden",
-        only ? "bg-transparent" : "bg-[#f05a28]",
+        only ? "bg-transparent" : "bg-[#f5a623]",
         heightClassName,
         className,
       )}
@@ -89,7 +89,7 @@ export function MediaHero({
           <img src={media} alt="" className="absolute inset-0 h-full w-full object-cover" />
         )
       ) : (
-        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(108deg, #e85022 0%, #f17446 54%, #ffd6bd 100%)" }} />
+        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(108deg, #d98f16 0%, #f7bd5e 54%, #3a2c1e 100%)" }} />
       )}
 
       {!only && showText ? (

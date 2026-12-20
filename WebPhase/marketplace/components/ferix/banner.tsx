@@ -70,7 +70,7 @@ export function PromoBanner({
 
   if (!slides.length) {
     return (
-      <div className={cn("flex items-center justify-center bg-[#fff0e9] px-4", heightClassName, className)}>
+      <div className={cn("flex items-center justify-center bg-[#241d18] px-4", heightClassName, className)}>
         <p className="font-display text-[15px] font-semibold text-ink">
           Discover something new on Ferixas
         </p>
@@ -82,7 +82,7 @@ export function PromoBanner({
     <section
       aria-roledescription="carousel"
       aria-label="Promotions"
-      className={cn("relative isolate w-full overflow-hidden", activeMediaOnly ? "bg-transparent" : "bg-[#f05a28]", heightClassName, className)}
+      className={cn("relative isolate w-full overflow-hidden", activeMediaOnly ? "bg-transparent" : "bg-[#f5a623]", heightClassName, className)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -143,7 +143,7 @@ function SlideMedia({ slide, mediaOnly = false }: { slide: Banner; mediaOnly?: b
   return (
     <div
       className="absolute inset-0"
-      style={{ background: "linear-gradient(108deg, #e85022 0%, #f17446 54%, #ffd6bd 100%)" }}
+      style={{ background: "linear-gradient(108deg, #d98f16 0%, #f7bd5e 54%, #3a2c1e 100%)" }}
     >
       <span
         className="absolute -right-24 -top-24 h-[380px] w-[380px] rounded-full opacity-45"
@@ -202,7 +202,7 @@ function SlideCopy({ slide, active }: { slide: Banner; active: boolean }) {
                 style={{
                   borderColor: safeColorWithAlpha(accentOf(slide), "77", 47),
                   background: safeColorWithAlpha(accentOf(slide), "26", 15),
-                  color: light ? "#f2f4f7" : "#14110e",
+                  color: light ? "#f2f4f7" : "#14100d",
                 }}
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: accentOf(slide) }} />

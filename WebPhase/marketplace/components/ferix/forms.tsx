@@ -178,7 +178,7 @@ export function AddressForm({ address }: { address?: Address }) {
         </Field>
       </div>
       <label className="flex items-center gap-2.5 text-[13px] text-ink">
-        <input type="checkbox" name="isDefault" defaultChecked={address?.isDefault ?? false} className="h-4 w-4 accent-[#e4572e]" />
+        <input type="checkbox" name="isDefault" defaultChecked={address?.isDefault ?? false} className="h-4 w-4 accent-[#f5a623]" />
         Use this as my default delivery address
       </label>
       <Notice state={state} />
@@ -258,7 +258,7 @@ export function SettingsForm({ user, settings }: { user: AccountUser; settings: 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {toggles.map((item) => (
             <label key={item.name} className="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line-warm p-3.5 transition-colors hover:border-ember/60 has-[:checked]:border-ember has-[:checked]:bg-ember/5 has-[:checked]:ring-1 has-[:checked]:ring-ember">
-              <input type="checkbox" name={item.name} defaultChecked={item.on} className="mt-[3px] h-4 w-4 accent-[#e4572e]" />
+              <input type="checkbox" name={item.name} defaultChecked={item.on} className="mt-[3px] h-4 w-4 accent-[#f5a623]" />
               <span>
                 <span className="block text-[13px] font-medium text-ink">{item.title}</span>
                 <span className="block text-[12px] text-ink-soft">{item.body}</span>
@@ -306,7 +306,7 @@ export function ShippingPicker({
             name="shipping"
             value={option.id}
             defaultChecked={option.id === selected}
-            className="h-4 w-4 accent-[#e4572e]"
+            className="h-4 w-4 accent-[#f5a623]"
           />
           <span className="flex-1">
             <span className="block text-[13.5px] font-medium text-ink">{option.label}</span>
@@ -481,7 +481,7 @@ export function PreferencesForm({ settings }: { settings: Record<string, unknown
                 type="checkbox"
                 name={item.name}
                 defaultChecked={item.on}
-                className="mt-[3px] h-4 w-4 accent-[#e4572e]"
+                className="mt-[3px] h-4 w-4 accent-[#f5a623]"
               />
               <span>
                 <span className="block text-[13px] font-medium text-ink">{item.title}</span>

@@ -41,7 +41,7 @@ export function FerixHeader({
           </Link>
           <form action="/search" className="relative ml-3 flex min-w-0 flex-1 items-center">
             <Search width={17} height={17} className="pointer-events-none absolute left-3.5 text-ink-soft" />
-            <input type="search" name="q" placeholder="Search products, brands and more" aria-label="Search products, brands and more" className="h-11 w-full rounded-[2px] rounded-tr-[12px] border border-line-warm bg-[#f7f9fb] pl-10 pr-3 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-soft/75 focus:border-ember focus:bg-white" />
+            <input type="search" name="q" placeholder="Search products, brands and more" aria-label="Search products, brands and more" className="h-11 w-full rounded-[2px] rounded-tr-[12px] border border-line-warm bg-[#1a1512] pl-10 pr-3 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-soft/75 focus:border-ember focus:bg-white" />
             <button type="submit" aria-label="Submit search" className="absolute right-0 grid h-11 w-12 place-items-center rounded-[2px] rounded-tr-[12px] bg-ember text-white transition-colors hover:bg-[#dc481c]"><Search width={17} height={17} /></button>
           </form>
           <div className="flex shrink-0 items-center gap-1">
@@ -70,12 +70,12 @@ export function FerixHeader({
         <form action="/search" className="mx-auto max-w-[1320px] px-3 pb-2.5 sm:px-5">
           <label className="relative block">
             <Search width={15} height={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" />
-            <input type="search" name="q" placeholder="Search products, brands and more" aria-label="Search products, brands and more" className="h-10 w-full rounded-[2px] rounded-tr-[10px] border border-line-warm bg-[#f7f9fb] pl-9 pr-3 text-[12px] text-ink outline-none transition-colors placeholder:text-ink-soft/75 focus:border-ember focus:bg-white" />
+            <input type="search" name="q" placeholder="Search products, brands and more" aria-label="Search products, brands and more" className="h-10 w-full rounded-[2px] rounded-tr-[10px] border border-line-warm bg-[#1a1512] pl-9 pr-3 text-[12px] text-ink outline-none transition-colors placeholder:text-ink-soft/75 focus:border-ember focus:bg-white" />
           </label>
         </form>
       </div>
 
-      <nav aria-label="Departments" className="hidden border-t border-line-warm bg-[#f8fafc] lg:block">
+      <nav aria-label="Departments" className="hidden border-t border-line-warm bg-[#1e1815] lg:block">
         <div className="mx-auto flex max-w-[1320px] items-center gap-1 overflow-x-auto px-6 py-2">
           <Link href="/departments" className="shrink-0 rounded-[2px] rounded-tr-[8px] bg-ember px-3 py-2 text-[11px] font-bold text-white">All departments</Link>
           {categories.filter((category) => category.showInNav !== false).slice(0, 8).map((category) => (

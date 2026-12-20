@@ -107,7 +107,7 @@ export function FerixMobileMenu({ categories, user }: { categories: Category[]; 
               <span className="flex items-center gap-2">
                 <span className="grid h-8 w-8 place-items-center rounded-[6px] bg-ink">
                   <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-                    <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#e4572e" />
+                    <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#f5a623" />
                   </svg>
                 </span>
                 <span className="font-display text-[14px] font-extrabold tracking-[0.16em] text-ink">FERIXAS</span>

@@ -248,7 +248,7 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
             headline: section.title ?? "",
             body: section.subtitle ?? "",
             mediaUrl: String(slot.url ?? ""),
-            accent: section.accent ?? "#e4572e",
+            accent: section.accent ?? "#f5a623",
             showText: section.showText !== false && section.showText !== "false",
             showButtons: isSectionOn(section.showButtons, true),
             ctaLabel: section.ctaLabel ?? "",

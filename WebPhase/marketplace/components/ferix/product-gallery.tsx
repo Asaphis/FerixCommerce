@@ -13,7 +13,7 @@ export function ProductGallery({ slug, title, images }: { slug: string; title: s
     <div>
       <Plate
         seed={slug}
-        accent="#e4572e"
+        accent="#f5a623"
         src={assetUrl(active)}
         alt={title}
         className="aspect-[4/3] w-full"
@@ -30,7 +30,7 @@ export function ProductGallery({ slug, title, images }: { slug: string; title: s
           >
             <Plate
               seed={`${slug}-${index + 1}`}
-              accent="#e4572e"
+              accent="#f5a623"
               src={assetUrl(image)}
               alt={image ? `${title} view ${index + 1}` : ""}
               className="aspect-square w-full"

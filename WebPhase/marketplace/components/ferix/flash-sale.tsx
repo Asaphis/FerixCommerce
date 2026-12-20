@@ -96,7 +96,7 @@ export function FlashSaleBand({
   if (!products.length) return null;
 
   const background = safeBackground(backgroundColor, "#1b1b1b");
-  const accent = safeColor(accentColor, "#e4572e");
+  const accent = safeColor(accentColor, "#f5a623");
   const ink = safeColor(textColor, "#ffffff");
   const timerBackground = safeBackground(timerBackgroundColor, "#000000");
   const timerInk = safeColor(timerTextColor, "#ffffff");

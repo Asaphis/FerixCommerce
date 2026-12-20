@@ -40,7 +40,7 @@ export function ProductCard({
   // only, so the same product reads differently in two places - or not at all.
   const sectionLabel = (product as { sectionLabel?: string }).sectionLabel;
   const sectionBadgeColor = (product as { sectionBadgeColor?: string }).sectionBadgeColor;
-  const safeBadgeColor = safeColor(sectionBadgeColor, safeColor(display?.accentColor, "#e4572e"));
+  const safeBadgeColor = safeColor(sectionBadgeColor, safeColor(display?.accentColor, "#f5a623"));
   const sectionRemaining = Number((product as { sectionRemaining?: number }).sectionRemaining) || 0;
   const showSectionPrice = display?.showSectionPrice !== false;
   const showCompareAt = display?.showCompareAt !== false;
@@ -66,7 +66,7 @@ export function ProductCard({
       <Link href={href} className="relative block">
         <Plate
           seed={product.slug}
-          accent={safeColor(display?.accentColor, "#e4572e")}
+          accent={safeColor(display?.accentColor, "#f5a623")}
           src={assetUrl(product.images?.[0])}
           alt={product.title}
             className="aspect-[1/1] w-full rounded-none sm:aspect-[4/3]"
@@ -216,7 +216,7 @@ export function CategoryTile({
         <span className="block aspect-[4/3] w-full overflow-hidden">
           <Plate
             seed={category.slug}
-            accent="#e4572e"
+            accent="#f5a623"
             src={assetUrl(category.image)}
             alt={category.name}
             className="h-full w-full"
@@ -241,7 +241,7 @@ export function CategoryTile({
     >
       <Plate
         seed={category.slug}
-        accent="#e4572e"
+        accent="#f5a623"
         src={assetUrl(category.image)}
         alt={category.name}
         className="h-10 w-10 shrink-0 rounded-[2px] sm:h-16 sm:w-16"
@@ -273,7 +273,7 @@ export function CollectionCard({ collection }: { collection: Collection }) {
       </span>
       <span
         className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-30"
-        style={{ background: "radial-gradient(circle, #e4572e, transparent 70%)" }}
+        style={{ background: "radial-gradient(circle, #f5a623, transparent 70%)" }}
       />
     </Link>
   );

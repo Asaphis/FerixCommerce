@@ -57,7 +57,7 @@ export function AuthBenefitsPanel({
               href={href}
               className="flex min-h-9 items-center gap-2 rounded-[2px] border border-white/70 bg-white/85 px-2.5 text-[11px] font-semibold text-ink transition-colors hover:bg-white"
             >
-              <span className="grid h-6 w-6 place-items-center rounded-[2px] bg-[#fff0e9] text-ember">
+              <span className="grid h-6 w-6 place-items-center rounded-[2px] bg-[#241d18] text-ember">
                 <Icon width={13} height={13} />
               </span>
               {title}
