@@ -19,12 +19,12 @@ html {
      this keeps the gutter reserved so nothing moves between pages. */
   scrollbar-gutter: stable;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .fxb-root,
