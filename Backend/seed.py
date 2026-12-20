@@ -94,9 +94,6 @@ def _home_sections() -> list[dict]:
             "ctaLabel": "Start selling", "ctaHref": "/login",
             "bannerUrl": photo.format("hero-slim", "1600/300"),
         },
-        {
-            "id": "sec_home_footer", "type": "footer", "position": 9, "visible": True,
-        },
     ]
 
 
