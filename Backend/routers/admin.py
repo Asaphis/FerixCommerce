@@ -1984,10 +1984,17 @@ def _ensure_platform_pages(db):
 
 @router.get("/cms/documents")
 def cms_documents(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
+    """List the platform's content documents.
+
+    Read-only, and permissioned like every other CMS route: this used to seed
+    the twelve platform pages as a side effect, so a GET inserted rows and any
+    crawler or prefetcher could mutate content. Seeding now happens once at
+    startup; a read never writes.
+    """
     with SessionLocal() as db:
-        require_staff(db, session, "admin")
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
         docs = db.scalars(select(ContentDocument).where(ContentDocument.owner_type == "platform")).all()
-        _ensure_platform_pages(db)
         return {"documents": [_document_json(d) for d in docs]}
 
 
@@ -1995,13 +2002,20 @@ def cms_documents(session: Optional[str] = Header(None, alias="X-Ferix-Session")
                                                                                                                                                                       
 @router.get("/cms/document")
 def cms_document(session: Optional[str] = Header(None, alias="X-Ferix-Session"), id: str = Query(...)):
+    """One document with its recent version history.
+
+    Read-only: an unknown id returns 404 instead of being created on the spot,
+    and the handler no longer commits, so a GET cannot write.
+    """
     with SessionLocal() as db:
-        require_staff(db, session, "admin")
-        doc = _ensure_document(db, id)
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        doc = db.get(ContentDocument, id)
+        if doc is None:
+            raise HTTPException(404, "Document not found")
         versions = db.scalars(select(ContentVersion).where(ContentVersion.document_id == doc.id)
                               .order_by(ContentVersion.version.desc()).limit(20)).all()
         document_data = _document_json(doc)
-        db.commit()
         return {"document": document_data,
                 "versions": [{"id": v.id, "version": v.version, "status": v.status, "note": v.note,
                               "createdBy": v.created_by, "createdAt": iso(v.created_at)} for v in versions]}
