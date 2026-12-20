@@ -28,6 +28,7 @@ from core import (
     require_permission, require_staff, rows_of, storage_info, sync_pending_media,
     upload_media_blob, validate_media_upload, verify_password, media_json, seller_promotion_product_available,
 )
+from product_rules import ListingInvalid, require_images
 
 router = APIRouter(prefix="/merchant", tags=["merchant"])
 
@@ -826,12 +827,10 @@ def create_product(session: Optional[str] = Header(None, alias="X-Ferix-Session"
         # A listing without a photograph cannot be reviewed or published. This
         # service used to invent three placeholder images instead, so an empty
         # submission was indistinguishable from a complete one in the queue.
-        images = [str(image).strip() for image in (payload.images or []) if str(image or "").strip()]
-        if not images:
-            raise HTTPException(
-                422,
-                "Add at least one product image: a listing with no photo cannot be reviewed or published.",
-            )
+        try:
+            images = require_images(payload.images)
+        except ListingInvalid as invalid:
+            raise HTTPException(422, str(invalid))
         product = {
             "id": new_id("prd"), "slug": slug, "title": payload.title,
             "merchantId": merchant["id"], "merchantName": merchant["name"], "merchantSlug": merchant["slug"],
@@ -924,13 +923,10 @@ def update_product(session: Optional[str] = Header(None, alias="X-Ferix-Session"
                 updated[field] = value
         if "images" in payload.model_fields_set:
             # An edit must not be able to strip the last photo from a listing.
-            kept = [str(image).strip() for image in (payload.images or []) if str(image or "").strip()]
-            if not kept:
-                raise HTTPException(
-                    422,
-                    "Keep at least one product image: a listing with no photo cannot be reviewed or published.",
-                )
-            updated["images"] = kept
+            try:
+                updated["images"] = require_images(payload.images, keeping=True)
+            except ListingInvalid as invalid:
+                raise HTTPException(422, str(invalid))
         if payload.section_tags is not None:
             updated["placementRequests"] = list(dict.fromkeys(payload.section_tags))
             updated["placementStatus"] = "pending_review" if payload.section_tags else "none"
