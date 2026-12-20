@@ -60,6 +60,14 @@ class CmsToStorefrontTest(unittest.TestCase):
         self.assertEqual([s.get("id") for s in live], [s.get("id") for s in sections],
                          "the shop served a different set of sections than the document holds")
 
+    def test_the_shop_receives_the_taxonomy_its_tiles_render(self):
+        # category_grid and brand_carousel draw from this. Empty lists render the
+        # composed page with blank tiles, which looks like a broken design rather
+        # than missing data.
+        payload = self.client.get("/catalog/home").json()
+        self.assertTrue(payload.get("categories"), "no categories reached the shop")
+        self.assertTrue(payload.get("brands"), "no brands reached the shop")
+
     def test_section_types_sent_to_the_shop_are_ones_the_renderer_knows(self):
         payload = self.client.get("/catalog/home").json()
         sections = (payload.get("content") or {}).get("sections") or []
