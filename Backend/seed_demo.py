@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from sqlalchemy import select
+
 from core import Catalog, now, put_row
 
 PHOTO = "https://picsum.photos/seed/{seed}/900/900"
@@ -141,6 +143,19 @@ def seed_demo_catalogue(db: Session) -> dict:
                 "submittedAt": now().isoformat(),
         })
         created["products"] += 1
+
+    # A shop seeded before collections existed has products but no membership.
+    # Converge those rows instead of leaving every edit empty, and leave rows
+    # that already carry the right tags untouched.
+    for row in db.scalars(select(Catalog).where(Catalog.kind == "product")).all():
+        data = row.data or {}
+        slug = str(data.get("slug") or row.id.split(":", 1)[-1])
+        wanted = next((tags for key, tags in PRODUCT_COLLECTIONS.items() if key in slug), None)
+        if not wanted:
+            continue
+        if sorted(data.get("collections") or []) != sorted(wanted):
+            put_row(db, "product", slug, {**data, "collections": list(wanted)})
+            created["backfilled"] = created.get("backfilled", 0) + 1
 
     db.commit()
     return created
