@@ -304,6 +304,55 @@ export function BoardProductGrid({
   );
 }
 
+/** The one big product on Explore: photo, price pill, heart, name bottom-right. */
+export function BoardFeatureCard({ product }: { product: Product }) {
+  const image = assetUrl(product.images?.[0]);
+  return (
+    <Link href={`/product/${product.slug}`} className="fxb-feature">
+      {image ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={image} alt={product.title} />
+      ) : null}
+      <span className="fxb-feature-scrim" />
+      <span className="fxb-feature-price">{money(product.price)}</span>
+      <span className="fxb-feature-heart" aria-hidden="true">
+        ♡
+      </span>
+      <span className="fxb-feature-cap">
+        <b>{product.title}</b>
+        <small>{product.soldBy || product.merchantName}</small>
+      </span>
+    </Link>
+  );
+}
+
+/** The list row used inside the Recommendation box. */
+export function BoardListRow({ product }: { product: Product }) {
+  const image = assetUrl(product.images?.[0]);
+  return (
+    <Link href={`/product/${product.slug}`} className="fxb-rowcard">
+      <span className="fxb-rowcard-thumb">
+        {image ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={image} alt="" loading="lazy" />
+        ) : null}
+      </span>
+      <span className="fxb-rowcard-body">
+        <b className="fxb-rowcard-name">{product.title}</b>
+        <span className="fxb-rowcard-meta">
+          {product.soldBy || product.merchantName}
+          {product.category ? ` · ${product.category}` : ""}
+        </span>
+        <span className="fxb-rowcard-price">
+          <b>{money(product.price)}</b>
+          {product.compareAt ? <s>{money(product.compareAt)}</s> : null}
+        </span>
+      </span>
+      <span className="fxb-rowcard-go">View</span>
+    </Link>
+  );
+}
+
 // ── brands, stores, banner ────────────────────────────────────────────────
 
 export function BoardBrands({ section, brands }: { section: AnySection; brands: HomeFeed["brands"] }) {

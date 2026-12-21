@@ -17,16 +17,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const query = await searchParams;
   return (
     <CatalogListing
+      variant="explore"
       query={query}
       basePath="/browse"
       heading="All departments"
-      crumbs={[{ label: "Home", href: "/" }, { label: "Explore" }]}
-      hero={{
-        eyebrow: "Explore the marketplace",
-        title: "Everything, from every store",
-        body:
-          "One catalogue across every independent seller on Ferixas. Filter by department, price, store or rating, and everything you add still lands in a single cart.",
-      }}
     />
   );
 }
