@@ -117,6 +117,8 @@ export type Category = {
 };
 export type CatalogueBrand = {
   id: string; slug: string; name: string; description?: string; imageUrl?: string | null;
+  /** The API returns this field; the badge draws it inside the circle. */
+  logo?: string | null;
   featured?: boolean; visible?: boolean; position?: number;
 };
 export type Collection = { slug: string; name: string; blurb: string; count: number; image?: string | null; products?: Product[] };

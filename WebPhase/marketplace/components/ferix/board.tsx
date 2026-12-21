@@ -316,14 +316,29 @@ export function BoardBrands({ section, brands }: { section: AnySection; brands: 
         href="/brands"
         linkLabel="All"
       />
-      <div className="fxb-brands">
+      <div className="fxb-badges">
         {brands.slice(0, Number(section.limit) || 8).map((brand) => (
-          <Link key={brand.slug} href={`/brands/${brand.slug}`} className="fxb-brand">
-            {brand.name}
-          </Link>
+          <BoardBrandBadge key={brand.slug} brand={brand} />
         ))}
       </div>
     </section>
+  );
+}
+
+/** One brand: a small circle carrying its mark and its own name inside the disc. */
+export function BoardBrandBadge({ brand }: { brand: HomeFeed["brands"][number] }) {
+  const logo = assetUrl(brand.logo);
+  return (
+    <Link href={`/brands/${brand.slug}`} className="fxb-badge" title={brand.name}>
+      {logo ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={logo} alt="" loading="lazy" />
+      ) : null}
+      <span className="fxb-badge-plate">
+        <b>{brand.name}</b>
+        <small>Brand</small>
+      </span>
+    </Link>
   );
 }
 
