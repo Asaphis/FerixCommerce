@@ -68,7 +68,7 @@ TEST_STAFF_PASSWORD = os.getenv("FERIXAS_TEST_STAFF_PASSWORD", "").strip()
 BOOTSTRAP_SECRET = os.getenv("FERIXAS_BOOTSTRAP_SECRET", "").strip()
 ENVIRONMENT = os.getenv("FERIXAS_ENV", os.getenv("ENVIRONMENT", "development")).strip().lower()
 PRODUCTION_ENVIRONMENTS = {"production", "prod"}
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 PLACEHOLDER = "https://picsum.photos/seed/{seed}/900/900"
 UPLOAD_ROOT = ROOT / "uploads" if "ROOT" in globals() else Path(__file__).resolve().parent / "uploads"
 UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
@@ -316,6 +316,15 @@ class User(Base):
     phone: Mapped[str] = mapped_column(String(40), default="")
     settings: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    # When this account last authenticated. Needed for support: "has this person
+    # been in since they reported it" is the first question an operator asks.
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    # A blocked account is refused at sign-in and every live session is dead.
+    # Blocking must take effect immediately, so the check is on the session too.
+    is_blocked: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    blocked_reason: Mapped[str] = mapped_column(String(300), default="")
+    # Which plan this account is on. Free until an operator says otherwise.
+    plan: Mapped[str] = mapped_column(String(40), default="free")
 
 
 class SessionToken(Base):
@@ -622,6 +631,78 @@ class SchemaVersion(Base):
     applied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
+class ErrorLog(Base):
+    """An unhandled server error, with whoever was signed in when it happened."""
+    __tablename__ = "error_logs"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    route: Mapped[str] = mapped_column(String(200), default="", index=True)
+    method: Mapped[str] = mapped_column(String(10), default="")
+    status: Mapped[int] = mapped_column(default=500)
+    message: Mapped[str] = mapped_column(Text, default="")
+    trace: Mapped[str] = mapped_column(Text, default="")
+    # Who triggered it. An operator needs the account, not just an IP.
+    actor_type: Mapped[str] = mapped_column(String(20), default="anonymous", index=True)  # user | staff | anonymous
+    actor_id: Mapped[str] = mapped_column(String(320), default="", index=True)
+    actor_email: Mapped[str] = mapped_column(String(320), default="")
+    request_path: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class FeatureToggle(Base):
+    """A switch an operator can turn off without a deploy."""
+    __tablename__ = "feature_toggles"
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    label: Mapped[str] = mapped_column(String(120), default="")
+    description: Mapped[str] = mapped_column(String(400), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str] = mapped_column(String(320), default="")
+
+
+class PasswordReset(Base):
+    """A one-time reset link. Only the hash is stored, and it is single use."""
+    __tablename__ = "password_resets"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(128), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    # Who asked for it, so an operator sending resets leaves a trail.
+    requested_by: Mapped[str] = mapped_column(String(320), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class Impersonation(Base):
+    """A read-only session an operator holds to see what a customer sees.
+
+    Every write is refused while one is active, and every use is recorded, so
+    support can look without being able to act as the customer.
+    """
+    __tablename__ = "impersonations"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    staff_id: Mapped[str] = mapped_column(ForeignKey("staff_users.id"), index=True)
+    staff_email: Mapped[str] = mapped_column(String(320), default="")
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    token: Mapped[str] = mapped_column(String(96), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class Refund(Base):
+    """A refund an operator issued against a paid order."""
+    __tablename__ = "refunds"
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(40), index=True)
+    user_id: Mapped[str] = mapped_column(String(40), index=True, default="")
+    amount: Mapped[float] = mapped_column(default=0.0)
+    reason: Mapped[str] = mapped_column(String(400), default="")
+    status: Mapped[str] = mapped_column(String(30), default="recorded")   # recorded | provider-refunded
+    provider_reference: Mapped[str] = mapped_column(String(120), default="")
+    issued_by: Mapped[str] = mapped_column(String(320), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
@@ -645,12 +726,13 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
     # the administrator's list was otherwise the owner's.
     "admin": [
         "cms.manage", "catalog.manage", "media.manage", "merchant.approve",
-        "merchant.view", "customer.view", "orders.view", "orders.manage",
-        "payments.view", "payouts.view", "analytics.view",
-        "promotions.manage", "audit.view",
+        "merchant.view", "customer.view", "customer.manage", "orders.view", "orders.manage",
+        "payments.view", "payments.manage", "payouts.view", "analytics.view",
+        "promotions.manage", "audit.view", "errors.view", "toggles.manage",
     ],
     "content": ["cms.manage", "catalog.manage", "media.manage", "promotions.manage", "analytics.view"],
-    "ops": ["merchant.view", "customer.view", "orders.view", "orders.manage", "payouts.view", "analytics.view"],
+    "ops": ["merchant.view", "customer.view", "customer.manage", "orders.view", "orders.manage",
+            "payments.view", "payouts.view", "analytics.view", "errors.view"],
     "merchant": [
         "merchant.products.manage", "merchant.orders.manage", "merchant.inventory.manage",
         "merchant.customers.view", "merchant.analytics.view", "merchant.payouts.view",
@@ -731,15 +813,37 @@ def audit(db: Session, actor_type: str, actor_id: str, action: str, target: str 
 
 # ── Shopper session ────────────────────────────────────────────────────────
 
+def impersonation_for(db: Session, token: Optional[str]) -> Optional[Impersonation]:
+    """An operator's live read-only session, if this token is one."""
+    if not token:
+        return None
+    # The token is a column, not the primary key, so this has to be a query.
+    # db.get() on the primary key always missed and every view-as session looked
+    # expired the moment it was issued.
+    row = db.scalar(select(Impersonation).where(Impersonation.token == token))
+    if not row or row.ended_at is not None or aware(row.expires_at) < now():
+        return None
+    return row
+
+
 def get_user(db: Session, token: Optional[str]) -> Optional[User]:
     if not token:
         return None
     row = db.get(SessionToken, token)
     if not row:
-        return None
+        # An impersonation token resolves to the customer being viewed, so the
+        # storefront can render exactly what they see. Writes are refused
+        # separately, in the middleware, for every route at once.
+        view = impersonation_for(db, token)
+        return db.get(User, view.user_id) if view else None
     if aware(row.expires_at) < now():
         return None
-    return db.get(User, row.user_id)
+    user = db.get(User, row.user_id)
+    # Blocking has to bite at once. Refusing only at sign-in would leave every
+    # open tab of a blocked account working until its session expired.
+    if user is not None and getattr(user, "is_blocked", False):
+        return None
+    return user
 
 
 def require_user(db: Session, token: Optional[str]) -> User:
@@ -754,6 +858,8 @@ def public_user(user: User) -> dict:
         "id": user.id, "name": user.name, "email": user.email, "phone": user.phone,
         "createdAt": iso(user.created_at), "segment": "returning",
         "avatarInitials": initials(user.name), "settings": user.settings or {},
+        "plan": getattr(user, "plan", "free") or "free",
+        "lastLoginAt": iso(user.last_login_at) if getattr(user, "last_login_at", None) else None,
     }
 
 
@@ -841,6 +947,43 @@ def issue_staff_session(db: Session, staff: StaffUser) -> str:
 
 def rows_of(db: Session, kind: str) -> list[dict]:
     return [r.data for r in db.scalars(select(Catalog).where(Catalog.kind == kind)).all()]
+
+
+FEATURE_TOGGLES: list[dict] = [
+    {"key": "checkout", "label": "Checkout", "enabled": True,
+     "description": "Let customers place orders. Turning this off refuses checkout with a clear message instead of failing silently."},
+    {"key": "promotions", "label": "Promotions and flash sales", "enabled": True,
+     "description": "Show flash sales and campaign prices across the storefront."},
+    {"key": "payments.card", "label": "Card payments", "enabled": True,
+     "description": "Offer card as a payment method at checkout."},
+    {"key": "payments.transfer", "label": "Bank transfer", "enabled": True,
+     "description": "Offer bank transfer as a payment method at checkout."},
+    {"key": "reviews", "label": "Product reviews", "enabled": True,
+     "description": "Let customers read and write product reviews."},
+    {"key": "new_signups", "label": "New account sign-ups", "enabled": True,
+     "description": "Allow new customers to register. Existing accounts are unaffected."},
+]
+
+
+def feature_state(db: Session, key: str) -> bool:
+    """Whether a feature is on. Unknown keys are on: a typo must not switch the
+    shop off, and a toggle only exists once an operator has been shown it."""
+    row = db.get(FeatureToggle, key)
+    return True if row is None else bool(row.enabled)
+
+
+def all_toggles(db: Session) -> list[dict]:
+    stored = {row.key: row for row in db.scalars(select(FeatureToggle)).all()}
+    out = []
+    for spec in FEATURE_TOGGLES:
+        row = stored.get(spec["key"])
+        out.append({
+            "key": spec["key"], "label": spec["label"], "description": spec["description"],
+            "enabled": spec["enabled"] if row is None else bool(row.enabled),
+            "updatedAt": iso(row.updated_at) if row else None,
+            "updatedBy": row.updated_by if row else "",
+        })
+    return out
 
 
 def commerce_policy(db: Session) -> dict:
@@ -1698,6 +1841,9 @@ def migrate() -> None:
         "staff_sessions": {"last_seen_at": f"{stamp}"}, "sessions": {"last_seen_at": f"{stamp}"},
         # A protected account cannot be deleted from the application.
         "staff_users": {"is_protected": "BOOLEAN NOT NULL DEFAULT FALSE"},
+        # Support needs: when they last signed in, whether they are blocked, their plan.
+        "users": {"last_login_at": f"{stamp}", "is_blocked": "BOOLEAN NOT NULL DEFAULT FALSE",
+                  "blocked_reason": "VARCHAR(300)", "plan": "VARCHAR(40) NOT NULL DEFAULT 'free'"},
         "catalog_records": {"status": "VARCHAR(30)", "owner_type": "VARCHAR(20)",
           "rejection_reason": "TEXT", "shipping_amount": "FLOAT", "estimated_delivery_days": "INTEGER",
           "package_weight": "FLOAT", "package_dimensions": "VARCHAR(100)", "shipping_origin": "VARCHAR(200)",

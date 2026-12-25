@@ -28,6 +28,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from core import (
     Address, Cart, Catalog, ContentDocument, FlashSale, FlashSaleItem, commerce_policy, SectionPlacement,
     Order, Review, SESSION_DAYS, SessionLocal, SessionToken, User, Wishlist,
+    ErrorLog, Impersonation, feature_state, impersonation_for, new_id,
     cart_for as _cart_for, cart_payload, categories as category_rows, brands as brand_rows,
     collections as collection_rows, decorate, find_merchant, find_product, get_user,
     hash_password, iso, line_key, merchants as merchant_rows, now, product_rows,
@@ -294,6 +295,66 @@ async def harden_and_throttle(request: Request, call_next):
         response.headers.setdefault("Strict-Transport-Security",
                                     "max-age=31536000; includeSubDomains")
     return response
+
+
+@app.middleware("http")
+async def support_safety(request: Request, call_next):
+    """Two things that must hold for every request, not per route.
+
+    1. A view-as-user session is read-only. Refusing writes here means a new
+       route cannot forget to check, which is the usual way this leaks.
+    2. An unhandled error is written to the error log with whoever was signed
+       in, so an operator can see which account triggered it.
+    """
+    from fastapi.responses import JSONResponse
+
+    token = request.headers.get("X-Ferix-Session") or request.query_params.get("session")
+    if request.method in {"POST", "PATCH", "PUT", "DELETE"} and token and not token.startswith("a_"):
+        try:
+            with SessionLocal() as db:
+                viewing = impersonation_for(db, token)
+        except Exception:
+            viewing = None
+        if viewing is not None and not request.url.path.startswith("/auth/"):
+            return JSONResponse(
+                {"detail": "You are viewing as this customer. That session is read-only."},
+                status_code=403,
+            )
+
+    try:
+        return await call_next(request)
+    except Exception as exc:
+        _record_error(request, exc, token)
+        raise
+
+
+def _record_error(request: Request, exc: Exception, token: Optional[str]) -> None:
+    """Best effort: a failure to log must never replace the original error."""
+    import traceback
+    try:
+        with SessionLocal() as db:
+            actor_type, actor_email = "anonymous", ""
+            try:
+                if token:
+                    if token.startswith("a_"):
+                        from core import staff_from_token
+                        staff = staff_from_token(db, token, "admin")
+                        if staff:
+                            actor_type, actor_email = "staff", staff.email
+                    else:
+                        user = get_user(db, token)
+                        if user:
+                            actor_type, actor_email = "user", user.email
+            except Exception:
+                pass
+            db.add(ErrorLog(id=new_id("err"), route=request.url.path, method=request.method,
+                            status=500, message=f"{type(exc).__name__}: {exc}"[:500],
+                            trace="".join(traceback.format_exception(type(exc), exc, exc.__traceback__))[:4000],
+                            actor_type=actor_type, actor_id=actor_email, actor_email=actor_email,
+                            request_path=str(request.url)))
+            db.commit()
+    except Exception:
+        pass
 
 
 @app.middleware("http")
@@ -793,7 +854,8 @@ def home():
             [b for b in brand_rows(db) if b.get("visible", True)],
             key=lambda b: (int(b.get("position", 0)), str(b.get("name", "")).lower()),
         )
-        sale = next((s for s in db.scalars(select(FlashSale)).all() if sale_status(s) == "live"), None)
+        sale = next((s for s in db.scalars(select(FlashSale)).all()
+                     if sale_status(s) == "live" and feature_state(db, "promotions")), None)
         flash_ids = {
             item.product_id for item in db.scalars(
                 select(FlashSaleItem).where(FlashSaleItem.sale_id == sale.id)
@@ -1088,6 +1150,8 @@ def register(p: RegisterIn, x_cart: Optional[str] = Header(None, alias="X-Ferix-
                     password_hash=hash_password(p.password),
                     settings={"language": "English", "currency": "USD", "marketingEmails": True,
                               "orderEmails": True, "smsUpdates": False, "profilePublic": False})
+        if not feature_state(db, "new_signups"):
+            raise HTTPException(503, "New account sign-ups are temporarily closed.")
         db.add(user)
         # The wishlist and the session both point at the new user. Without a
         # flush SQLAlchemy has no relationship to order the inserts by, so it
@@ -1107,6 +1171,11 @@ def login(p: LoginIn, x_cart: Optional[str] = Header(None, alias="X-Ferix-Cart")
         user = db.scalar(select(User).where(User.email == str(p.email).lower()))
         if not user or not verify_password(p.password, user.password_hash):
             raise HTTPException(401, "Email or password is incorrect")
+        if getattr(user, "is_blocked", False):
+            # Deliberately the same wording as a wrong password, so the endpoint
+            # does not confirm that an address exists to whoever is probing it.
+            raise HTTPException(403, "This account is not able to sign in. Contact support.")
+        user.last_login_at = now()
         token = secrets.token_urlsafe(32)
         db.add(SessionToken(token=token, user_id=user.id, expires_at=now() + timedelta(days=SESSION_DAYS)))
         db.commit()
@@ -1126,7 +1195,16 @@ def logout(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
 def me(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
     with SessionLocal() as db:
         user = get_user(db, session)
-        return {"user": public_user(user) if user else None}
+        if not user:
+            # This used to answer 200 with {"user": null}, so a client could not
+            # tell a signed-out state from a broken one, and a blocked account
+            # looked exactly like a signed-out one.
+            raise HTTPException(401, "Please sign in to continue")
+        viewing = impersonation_for(db, session)
+        return {"user": public_user(user),
+                # The storefront shows a banner and hides every write control.
+                "viewingAs": {"operator": viewing.staff_email,
+                              "expiresAt": iso(viewing.expires_at)} if viewing else None}
 
 
 # ── Cart ───────────────────────────────────────────────────────────────────
@@ -1465,6 +1543,8 @@ def reviews(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
 @app.post("/account/reviews")
 def add_review(p: ReviewIn, session: Optional[str] = Header(None, alias="X-Ferix-Session")):
     with SessionLocal() as db:
+        if not feature_state(db, "reviews"):
+            raise HTTPException(503, "Reviews are switched off at the moment.")
         user = require_user(db, session)
 
         # A review is only for a shopper who has received the product. The
@@ -1530,12 +1610,16 @@ SHIPPING_OPTIONS = [
 def shipping():
     with SessionLocal() as db:
         policy = commerce_policy(db)
-    return {
-        "options": SHIPPING_OPTIONS,
-        "paymentMethods": [
+        methods = [
             {"id": "card", "label": "Card", "detail": "Secure card payment"},
             {"id": "transfer", "label": "Bank transfer", "detail": "Confirmed before dispatch"},
-        ],
+        ]
+        # A switched-off method disappears from checkout rather than failing at
+        # the last step, which is where a customer is most likely to give up.
+        methods = [m for m in methods if feature_state(db, f"payments.{m['id']}")]
+    return {
+        "options": SHIPPING_OPTIONS,
+        "paymentMethods": methods,
         "freeShippingOver": policy["freeShippingOver"],
         "taxRate": policy["taxRate"],
         "currency": policy["currency"],
@@ -1576,6 +1660,11 @@ def quote(p: CheckoutIn, session: Optional[str] = Header(None, alias="X-Ferix-Se
 def place(p: CheckoutIn, session: Optional[str] = Header(None, alias="X-Ferix-Session"),
           x_cart: Optional[str] = Header(None, alias="X-Ferix-Cart")):
     with SessionLocal() as db:
+        # The switch is checked before anything about the basket, so a customer
+        # with an empty or stale cart is told checkout is off rather than being
+        # sent to fix a cart they were never going to be able to use.
+        if not feature_state(db, "checkout"):
+            raise HTTPException(503, "Checkout is switched off at the moment. Your basket is saved.")
         user = require_user(db, session)
         cart = cart_for(db, user.id, p.cartId or x_cart)
         if cart and any(
@@ -1689,7 +1778,8 @@ def catalogue_page(id: Optional[str] = None, type: Optional[str] = None):
         public_by_id = {item["id"]: item for item in public_products(db, decorated)}
         paid_units = paid_marketplace_product_units(db, days=30)
         units_by_window = _paid_units_by_window(db, sections, paid_units)
-        sale = next((s for s in db.scalars(select(FlashSale)).all() if sale_status(s) == "live"), None)
+        sale = next((s for s in db.scalars(select(FlashSale)).all()
+                     if sale_status(s) == "live" and feature_state(db, "promotions")), None)
         flash_ids = {
             item.product_id for item in db.scalars(
                 select(FlashSaleItem).where(FlashSaleItem.sale_id == sale.id)

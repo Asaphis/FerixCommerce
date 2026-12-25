@@ -6,6 +6,8 @@ needs next: catalogue, CMS, media, promotions, payments, payouts, roles, audit.
 from __future__ import annotations
 
 from datetime import timedelta
+import hashlib
+import os
 import re
 import math
 import secrets
@@ -16,7 +18,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from core import (
-    AuditLog, ContentDocument, ContentVersion, FlashSale, FlashSaleItem, LedgerEntry,
+    AuditLog, ContentDocument, ContentVersion, ErrorLog, FeatureToggle, FlashSale, FlashSaleItem,
+    Impersonation, LedgerEntry, PasswordReset, Refund,
     MediaAsset, MerchantProfileRequest, Order, Payout, ROLE_PERMISSIONS, SessionLocal, StaffSession, StaffUser, User,
     audit, brands as all_brands, collections as all_collections, categories as all_categories, find_merchant,
     find_product, iso, issue_staff_session, media_json, merchants as all_merchants,
@@ -28,7 +31,12 @@ from core import (
     remove_media_blob, require_permission, require_staff, rows_of, storage_info,
     sync_pending_media, upload_media_blob, validate_media_upload, verify_password, hash_password, BOOTSTRAP_SECRET,
     marketplace_brand, commerce_policy, DEFAULT_COMMERCE_POLICY,
+    all_toggles, feature_state, FEATURE_TOGGLES, public_user, aware, SessionToken,
 )
+
+# The plans an operator may put an account on. Anything else is rejected rather
+# than stored, so the column cannot fill up with typos.
+PLANS = {"free", "plus", "premium", "business"}
 from seed import seed_platform_pages
 
 # The section contract. The CMS writes sections through it, so a section saved
@@ -511,7 +519,12 @@ def _user_row(db, user: User) -> dict:
     return {
         "id": user.id, "name": user.name, "email": user.email, "phone": user.phone,
         "initials": "".join(p[0].upper() for p in user.name.split()[:2]) or "F",
+        # Signup date and last login are the two things support asks for first.
         "createdAt": iso(user.created_at),
+        "lastLoginAt": iso(user.last_login_at) if getattr(user, "last_login_at", None) else None,
+        "plan": getattr(user, "plan", "free") or "free",
+        "blocked": bool(getattr(user, "is_blocked", False)),
+        "blockedReason": getattr(user, "blocked_reason", "") or "",
         "location": (user.settings or {}).get("location", "—"),
         "orders": len(orders), "spent": spent,
         "averageOrder": round(spent / len(orders), 2) if orders else 0.0,
@@ -1006,11 +1019,17 @@ def users(session: Optional[str] = Header(None, alias="X-Ferix-Session"), search
             counts[row["segment"]] = counts.get(row["segment"], 0) + 1
         filtered = rows
         if search:
-            q = search.lower()
-            filtered = [r for r in filtered if q in r["name"].lower() or q in r["email"].lower()]
+            q = search.strip().lower()
+            # Name or email, and the phone too: support often has the number.
+            filtered = [r for r in filtered
+                        if q in r["name"].lower() or q in r["email"].lower() or q in (r.get("phone") or "").lower()]
         if segment and segment != "all":
-            filtered = [r for r in filtered if r["segment"] == segment]
+            if segment == "blocked":
+                filtered = [r for r in filtered if r["blocked"]]
+            else:
+                filtered = [r for r in filtered if r["segment"] == segment]
         return {"users": filtered, "total": len(filtered), "counts": counts,
+                "blocked": sum(1 for r in rows if r["blocked"]),
                 "lifetime": round(sum(r["spent"] for r in rows), 2),
                 "orders": sum(r["orders"] for r in rows)}
 
@@ -3613,3 +3632,278 @@ def seed_demo_content(session: Optional[str] = Header(None, alias="X-Ferix-Sessi
               f"created={result}")
         db.commit()
         return result
+
+
+# ── Support: block, password reset, view-as-user ───────────────────────────
+#
+# Everything here changes another person's access, so each one is permission
+# checked, refused for the wrong role, and written to the audit log with the
+# operator's email. None of it may be reached by a customer token.
+
+
+class BlockIn(BaseModel):
+    id: str
+    blocked: bool
+    reason: Optional[str] = None
+
+
+@router.post("/users/block")
+def user_block(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: BlockIn = Body(...)):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "customer.manage")
+        found = db.get(User, payload.id)
+        if not found:
+            raise HTTPException(404, "Customer not found")
+        found.is_blocked = bool(payload.blocked)
+        found.blocked_reason = (payload.reason or "").strip()[:300] if payload.blocked else ""
+        if payload.blocked:
+            # Drop every live session, so a blocked account is out at once even
+            # on a device that is already signed in.
+            for row in db.scalars(select(SessionToken).where(SessionToken.user_id == found.id)).all():
+                db.delete(row)
+        audit(db, "admin", staff.email, "user.block" if payload.blocked else "user.unblock",
+              found.email, found.blocked_reason or "")
+        db.commit()
+        return {"user": _user_row(db, found)}
+
+
+class PlanIn(BaseModel):
+    id: str
+    plan: str
+
+
+@router.post("/users/plan")
+def user_plan(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: PlanIn = Body(...)):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "customer.manage")
+        plan = (payload.plan or "").strip().lower()
+        if plan not in PLANS:
+            raise HTTPException(400, f"Choose a plan from: {', '.join(sorted(PLANS))}")
+        found = db.get(User, payload.id)
+        if not found:
+            raise HTTPException(404, "Customer not found")
+        found.plan = plan
+        audit(db, "admin", staff.email, "user.plan", found.email, plan)
+        db.commit()
+        return {"user": _user_row(db, found)}
+
+
+@router.post("/users/password-reset")
+def user_password_reset(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: dict = Body(...)):
+    """Send a one-time reset link. The link is never returned to the console."""
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "customer.manage")
+        found = db.get(User, str(payload.get("id")))
+        if not found:
+            raise HTTPException(404, "Customer not found")
+        raw = secrets.token_urlsafe(32)
+        db.add(PasswordReset(id=new_id("rst"), user_id=found.id,
+                             token_hash=hashlib.sha256(raw.encode()).hexdigest(),
+                             expires_at=now() + timedelta(hours=2),
+                             requested_by=staff.email))
+        audit(db, "admin", staff.email, "user.password_reset", found.email, "reset link sent")
+        db.commit()
+
+    base = (os.getenv("PUBLIC_APP_URL") or "").rstrip("/")
+    link = f"{base}/reset-password?token={raw}" if base else f"/reset-password?token={raw}"
+    from notifications import send_email
+    delivered = send_email(
+        to=found.email, subject="Reset your Ferixas password",
+        html=(f"<h1>Reset your password</h1><p>An operator at Ferixas sent you a password reset link. "
+              f"It works once and expires in two hours.</p><p><a href=\"{link}\">Choose a new password</a></p>"
+              f"<p>If you did not expect this, you can ignore it and your password stays as it is.</p>"),
+    )
+    return {"sent": True, "delivered": bool(delivered), "email": found.email,
+            # Without an email provider the link cannot reach the customer, so it
+            # is reported back for the operator to pass on. It is never stored.
+            "link": None if delivered else link}
+
+
+@router.post("/impersonate")
+def impersonate_start(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: dict = Body(...)):
+    """Open a read-only session as a customer, for support and debugging."""
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "customer.manage")
+        found = db.get(User, str(payload.get("id")))
+        if not found:
+            raise HTTPException(404, "Customer not found")
+        if getattr(found, "is_blocked", False):
+            raise HTTPException(409, "This account is blocked. Unblock it before viewing it.")
+        token = secrets.token_urlsafe(32)
+        db.add(Impersonation(id=new_id("imp"), staff_id=staff.id, staff_email=staff.email,
+                             user_id=found.id, token=token,
+                             expires_at=now() + timedelta(minutes=30)))
+        audit(db, "admin", staff.email, "user.impersonate", found.email, "read-only session opened")
+        db.commit()
+        return {"token": token, "user": public_user(found), "readOnly": True, "expiresInMinutes": 30}
+
+
+@router.post("/impersonate/end")
+def impersonate_end(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: dict = Body(...)):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        row = db.scalar(select(Impersonation).where(Impersonation.token == str(payload.get("token") or "")))
+        if not row:
+            return {"ended": False}
+        if row.staff_id != staff.id:
+            raise HTTPException(403, "That session belongs to another operator")
+        row.ended_at = now()
+        audit(db, "admin", staff.email, "user.impersonate.end", row.user_id, "read-only session closed")
+        db.commit()
+        return {"ended": True}
+
+
+@router.get("/impersonations")
+def impersonation_list(session: Optional[str] = Header(None, alias="X-Ferix-Session"), limit: int = 50):
+    """Who looked at whom, and when. This is the record that makes view-as safe."""
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "customer.manage")
+        rows = db.scalars(select(Impersonation).order_by(Impersonation.created_at.desc())
+                          .limit(max(1, min(200, limit)))).all()
+        out = []
+        for row in rows:
+            user = db.get(User, row.user_id)
+            out.append({"id": row.id, "operator": row.staff_email,
+                        "userEmail": user.email if user else row.user_id,
+                        "startedAt": iso(row.created_at), "endedAt": iso(row.ended_at) if row.ended_at else None,
+                        "active": row.ended_at is None and aware(row.expires_at) > now()})
+        return {"sessions": out}
+
+
+# ── Error log ──────────────────────────────────────────────────────────────
+
+@router.get("/errors")
+def error_log(session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+              search: Optional[str] = None, limit: int = 100):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "errors.view")
+        rows = db.scalars(select(ErrorLog).order_by(ErrorLog.created_at.desc())
+                          .limit(max(1, min(500, limit)))).all()
+        events = [{"id": r.id, "route": r.route, "method": r.method, "status": r.status,
+                   "message": r.message, "actorType": r.actor_type, "actorEmail": r.actor_email,
+                   "path": r.request_path, "at": iso(r.created_at)} for r in rows]
+        if search:
+            q = search.strip().lower()
+            events = [e for e in events
+                      if q in (e["message"] or "").lower() or q in (e["actorEmail"] or "").lower()
+                      or q in (e["route"] or "").lower()]
+        return {"errors": events, "total": len(events)}
+
+
+@router.get("/error")
+def error_detail(session: Optional[str] = Header(None, alias="X-Ferix-Session"), id: str = Query(...)):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "errors.view")
+        row = db.get(ErrorLog, id)
+        if not row:
+            raise HTTPException(404, "Error not found")
+        return {"error": {"id": row.id, "route": row.route, "method": row.method, "status": row.status,
+                          "message": row.message, "trace": row.trace, "actorType": row.actor_type,
+                          "actorEmail": row.actor_email, "path": row.request_path,
+                          "at": iso(row.created_at)}}
+
+
+# ── Feature toggles ────────────────────────────────────────────────────────
+
+@router.get("/toggles")
+def toggles_list(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "toggles.manage")
+        return {"toggles": all_toggles(db)}
+
+
+@router.post("/toggles")
+def toggle_set(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: dict = Body(...)):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "toggles.manage")
+        key = str(payload.get("key") or "").strip()
+        known = {spec["key"] for spec in FEATURE_TOGGLES}
+        if key not in known:
+            raise HTTPException(400, "That switch does not exist")
+        enabled = bool(payload.get("enabled"))
+        row = db.get(FeatureToggle, key)
+        spec = next(s for s in FEATURE_TOGGLES if s["key"] == key)
+        if row is None:
+            row = FeatureToggle(key=key, label=spec["label"], description=spec["description"])
+            db.add(row)
+        row.enabled = enabled
+        row.updated_at = now()
+        row.updated_by = staff.email
+        audit(db, "admin", staff.email, "toggle.set", key, "on" if enabled else "off")
+        db.commit()
+        return {"toggles": all_toggles(db)}
+
+
+# ── Refunds ────────────────────────────────────────────────────────────────
+
+@router.get("/refunds")
+def refund_list(session: Optional[str] = Header(None, alias="X-Ferix-Session"), limit: int = 100):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "payments.view")
+        rows = db.scalars(select(Refund).order_by(Refund.created_at.desc())
+                          .limit(max(1, min(500, limit)))).all()
+        return {"refunds": [{"id": r.id, "orderId": r.order_id, "userId": r.user_id, "amount": r.amount,
+                             "reason": r.reason, "status": r.status, "issuedBy": r.issued_by,
+                             "at": iso(r.created_at)} for r in rows],
+                "total": round(sum(r.amount for r in rows), 2)}
+
+
+@router.post("/refunds")
+def refund_create(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: dict = Body(...)):
+    """Refund a paid order.
+
+    This records the refund and marks the order refunded. It does NOT move money:
+    no payment provider is connected, so the provider reference stays empty and
+    the status says so rather than claiming a transfer happened.
+    """
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "payments.manage")
+        order_id = str(payload.get("orderId") or "").strip()
+        row = db.get(Order, order_id)
+        if not row:
+            # Orders are also addressable by their display number.
+            row = next((o for o in db.scalars(select(Order)).all()
+                        if str((o.data or {}).get("number") or "") == order_id), None)
+        if not row:
+            raise HTTPException(404, "Order not found")
+        data = dict(row.data or {})
+        if str(data.get("payment") or "").lower() not in PAID_PAYMENT_STATES:
+            raise HTTPException(409, "Only a paid order can be refunded")
+        already = round(sum(r.amount for r in db.scalars(select(Refund)
+                          .where(Refund.order_id == row.id)).all()), 2)
+        total = float(data.get("total") or 0)
+        try:
+            amount = float(payload.get("amount") if payload.get("amount") is not None else total)
+        except (TypeError, ValueError):
+            raise HTTPException(400, "Enter a refund amount")
+        if amount <= 0:
+            raise HTTPException(400, "Enter a refund amount greater than zero")
+        if round(already + amount, 2) > round(total, 2) + 0.01:
+            raise HTTPException(409, f"That is more than the order total. {total - already:,.2f} is left to refund.")
+        reason = str(payload.get("reason") or "").strip()[:400]
+        db.add(Refund(id=new_id("rfd"), order_id=row.id, user_id=row.user_id, amount=round(amount, 2),
+                       reason=reason, status="recorded", issued_by=staff.email))
+        if round(already + amount, 2) >= round(total, 2) - 0.01:
+            data["payment"] = "refunded"
+            data["fulfillment"] = "cancelled"
+        data["refunded"] = round(already + amount, 2)
+        row.data = data
+        audit(db, "admin", staff.email, "order.refund", str(data.get("number") or row.id),
+              f"{amount:,.2f} {reason}".strip())
+        db.commit()
+        return {"refund": {"orderId": row.id, "amount": round(amount, 2), "reason": reason,
+                           "status": "recorded", "refundedTotal": data["refunded"]},
+                "order": _order_row(db, row),
+                # Stated plainly so nobody reads a recorded refund as money moved.
+                "note": "Recorded. No payment provider is connected, so no money has moved yet."}

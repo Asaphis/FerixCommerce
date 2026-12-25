@@ -1,1 +1,5 @@
 *.tsbuildinfo
+
+# local test virtualenv
+Backend/.venv-local/
+Backend/.testrun/
