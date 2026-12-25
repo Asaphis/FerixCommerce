@@ -26,8 +26,8 @@ from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from core import (
-    Address, Cart, Catalog, ContentDocument, FlashSale, FlashSaleItem, FREE_SHIPPING_OVER, SectionPlacement,
-    Order, Review, SESSION_DAYS, SessionLocal, SessionToken, TAX_RATE, User, Wishlist,
+    Address, Cart, Catalog, ContentDocument, FlashSale, FlashSaleItem, commerce_policy, SectionPlacement,
+    Order, Review, SESSION_DAYS, SessionLocal, SessionToken, User, Wishlist,
     cart_for as _cart_for, cart_payload, categories as category_rows, brands as brand_rows,
     collections as collection_rows, decorate, find_merchant, find_product, get_user,
     hash_password, iso, line_key, merchants as merchant_rows, now, product_rows,
@@ -1528,13 +1528,17 @@ SHIPPING_OPTIONS = [
 
 @app.get("/shipping/options")
 def shipping():
+    with SessionLocal() as db:
+        policy = commerce_policy(db)
     return {
         "options": SHIPPING_OPTIONS,
         "paymentMethods": [
             {"id": "card", "label": "Card", "detail": "Secure card payment"},
             {"id": "transfer", "label": "Bank transfer", "detail": "Confirmed before dispatch"},
         ],
-        "freeShippingOver": FREE_SHIPPING_OVER, "taxRate": TAX_RATE,
+        "freeShippingOver": policy["freeShippingOver"],
+        "taxRate": policy["taxRate"],
+        "currency": policy["currency"],
     }
 
 
@@ -1553,7 +1557,9 @@ def quote(p: CheckoutIn, session: Optional[str] = Header(None, alias="X-Ferix-Se
         if any(line.get("sectionUnavailable") for line in payload["lines"]):
             raise HTTPException(409, "A section offer in your cart has ended or changed. Review the basket before continuing.")
         option = next((o for o in SHIPPING_OPTIONS if o["id"] == p.shippingMethod), SHIPPING_OPTIONS[0])
-        cost = 0.0 if payload["subtotal"] >= FREE_SHIPPING_OVER else option["price"]
+        # The cart payload already resolved the policy, so the quote agrees with
+        # what the shopper was shown rather than recomputing from constants.
+        cost = 0.0 if payload["subtotal"] >= payload["freeShippingOver"] else option["price"]
         payload["shipping"] = cost
         payload["total"] = round(payload["subtotal"] + cost + payload["tax"], 2)
         return {
@@ -1561,7 +1567,8 @@ def quote(p: CheckoutIn, session: Optional[str] = Header(None, alias="X-Ferix-Se
             "shippingOption": option,
             "totals": {"subtotal": payload["subtotal"], "shipping": cost, "tax": payload["tax"],
                        "total": payload["total"], "commission": 0, "itemCount": payload["count"]},
-            "freeShippingOver": FREE_SHIPPING_OVER,
+            "freeShippingOver": payload["freeShippingOver"],
+            "currency": payload["currency"],
         }
 
 

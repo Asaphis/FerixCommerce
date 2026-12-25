@@ -27,7 +27,7 @@ from core import (
     find_category, put_row, drop_row, seller_catalog_products, seller_products,
     remove_media_blob, require_permission, require_staff, rows_of, storage_info,
     sync_pending_media, upload_media_blob, validate_media_upload, verify_password, hash_password, BOOTSTRAP_SECRET,
-    marketplace_brand, TAX_RATE, FREE_SHIPPING_OVER,
+    marketplace_brand, commerce_policy, DEFAULT_COMMERCE_POLICY,
 )
 from seed import seed_platform_pages
 
@@ -68,8 +68,10 @@ DEFAULT_SETTINGS = {
     "marketplaceEnabled": True,
     "newMerchantsNeedReview": True,
     "payoutCadence": "Monthly",
-    "taxRatePct": round(TAX_RATE * 100, 2),
-    "freeShippingOver": FREE_SHIPPING_OVER,
+    # Seeded from the stored policy so the form shows what is actually in force,
+    # not a constant that the panel can no longer influence.
+    "taxRatePct": DEFAULT_COMMERCE_POLICY["taxRatePct"],
+    "freeShippingOver": DEFAULT_COMMERCE_POLICY["freeShippingOver"],
 }
 
 
@@ -1186,6 +1188,10 @@ def settings(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
         require_permission(staff, "settings.manage")
         return {
             "settings": _settings(db),
+            # What the shop is really charging right now, resolved the same way a
+            # cart resolves it, so the panel can never show a number the shop
+            # does not use.
+            "effective": commerce_policy(db),
             "admin": {"email": staff.email, "role": staff.role, "permissions": staff.permissions},
             "admins": [s.email for s in db.scalars(select(StaffUser).where(StaffUser.subject_type == "admin")).all()],
             "counts": {"merchants": len(all_merchants(db)), "categories": len(all_categories(db)),

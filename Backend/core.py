@@ -50,8 +50,15 @@ def _number_env(name: str, fallback: float) -> float:
         return fallback
 
 
-FREE_SHIPPING_OVER = _number_env("FERIXAS_FREE_SHIPPING_OVER", 120.0)
-TAX_RATE = _number_env("FERIXAS_TAX_RATE", 0.075)
+# Env values are only the *seed* for a database that has never been configured.
+# Once an operator saves settings, the stored value wins: a panel that cannot
+# change the number is a lie. Nothing here reads these constants at request time
+# any more - commerce_policy() is the single source.
+FREE_SHIPPING_OVER_SEED = _number_env("FERIXAS_FREE_SHIPPING_OVER", 120.0)
+TAX_RATE_SEED = _number_env("FERIXAS_TAX_RATE", 0.075)
+# Kept for import compatibility with anything that still names them.
+FREE_SHIPPING_OVER = FREE_SHIPPING_OVER_SEED
+TAX_RATE = TAX_RATE_SEED
 SESSION_DAYS = 7             # the absolute life of a session, never extended
 SESSION_IDLE_MINUTES = 60     # untouched for this long and the session is dead
 ROOT = Path(__file__).resolve().parent
@@ -836,6 +843,44 @@ def rows_of(db: Session, kind: str) -> list[dict]:
     return [r.data for r in db.scalars(select(Catalog).where(Catalog.kind == kind)).all()]
 
 
+def commerce_policy(db: Session) -> dict:
+    """The commercial rules in force, read from the stored platform settings.
+
+    Every price, tax line and delivery threshold in the application resolves
+    through here at request time, so changing a value in the admin panel changes
+    the next cart rather than needing a redeploy. Malformed stored values fall
+    back to the seed rather than raising in the middle of a checkout.
+    """
+    stored = rows_of(db, "setting")
+    settings = {**DEFAULT_COMMERCE_POLICY, **(stored[0] if stored else {})}
+
+    def number(key: str, fallback: float, low: float = 0.0) -> float:
+        try:
+            value = float(settings.get(key, fallback))
+        except (TypeError, ValueError):
+            return fallback
+        return value if value >= low else fallback
+
+    def code(key: str, fallback: str) -> str:
+        value = str(settings.get(key) or "").strip().upper()
+        return value if len(value) == 3 and value.isalpha() else fallback
+
+    tax_pct = number("taxRatePct", TAX_RATE_SEED * 100, low=0.0)
+    return {
+        "currency": code("currency", "USD"),
+        "taxRatePct": tax_pct,
+        "taxRate": round(tax_pct / 100, 6),
+        "freeShippingOver": number("freeShippingOver", FREE_SHIPPING_OVER_SEED, low=0.0),
+    }
+
+
+DEFAULT_COMMERCE_POLICY = {
+    "currency": "USD",
+    "taxRatePct": round(TAX_RATE_SEED * 100, 2),
+    "freeShippingOver": FREE_SHIPPING_OVER_SEED,
+}
+
+
 def put_row(db: Session, kind: str, slug: str, data: dict) -> None:
     key = f"{kind}:{slug}"
     row = db.get(Catalog, key)
@@ -1418,8 +1463,9 @@ def cart_payload(db: Session, cart: Optional[Cart]) -> dict:
             lines.append(item)
             grouped.setdefault(product["merchantId"], []).append(item)
 
+    policy = commerce_policy(db)
     subtotal = round(sum(line["lineTotal"] for line in lines), 2)
-    free_shipping = subtotal >= FREE_SHIPPING_OVER
+    free_shipping = subtotal >= policy["freeShippingOver"]
     groups = []
     for merchant_id, items in grouped.items():
         merchant = find_merchant(db, merchant_id)
@@ -1433,13 +1479,15 @@ def cart_payload(db: Session, cart: Optional[Cart]) -> dict:
             "shipping": 0.0 if free_shipping else 6.5,
             "freeShipping": free_shipping,
         })
-    shipping = 0.0 if subtotal >= FREE_SHIPPING_OVER else sum(g["shipping"] for g in groups)
-    tax = round(subtotal * TAX_RATE, 2)
+    shipping = 0.0 if free_shipping else sum(g["shipping"] for g in groups)
+    tax = round(subtotal * policy["taxRate"], 2)
     return {
         "cartId": cart.id if cart else None, "lines": lines, "merchants": groups,
         "count": sum(line["qty"] for line in lines), "distinctItems": len(lines),
         "subtotal": subtotal, "shipping": shipping, "tax": tax,
-        "total": round(subtotal + shipping + tax, 2), "freeShippingOver": FREE_SHIPPING_OVER,
+        "total": round(subtotal + shipping + tax, 2),
+        "freeShippingOver": policy["freeShippingOver"],
+        "taxRate": policy["taxRate"], "currency": policy["currency"],
     }
 
 
