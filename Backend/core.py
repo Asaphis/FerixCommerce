@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import DateTime, ForeignKey, JSON, String, Text, create_engine, inspect, select
+from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, Text, create_engine, inspect, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 # The section contract. Everything that decides what a CMS section is, how its
@@ -61,7 +61,7 @@ TEST_STAFF_PASSWORD = os.getenv("FERIXAS_TEST_STAFF_PASSWORD", "").strip()
 BOOTSTRAP_SECRET = os.getenv("FERIXAS_BOOTSTRAP_SECRET", "").strip()
 ENVIRONMENT = os.getenv("FERIXAS_ENV", os.getenv("ENVIRONMENT", "development")).strip().lower()
 PRODUCTION_ENVIRONMENTS = {"production", "prod"}
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 PLACEHOLDER = "https://picsum.photos/seed/{seed}/900/900"
 UPLOAD_ROOT = ROOT / "uploads" if "ROOT" in globals() else Path(__file__).resolve().parent / "uploads"
 UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
@@ -332,6 +332,12 @@ class StaffUser(Base):
     # so any staff row created without naming a role was a full-access account.
     role: Mapped[str] = mapped_column(String(40), default="")
     permissions: Mapped[list] = mapped_column(JSON, default=list)
+    # A protected account is the platform's founding owner. It cannot be removed
+    # from the application at all - not by another owner, not by itself, not by a
+    # request that reaches the API directly. Only SQL against the database can
+    # delete it. This is a property of the row, not of the caller, so no amount of
+    # access makes it deletable from the UI.
+    is_protected: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
@@ -1642,6 +1648,8 @@ def migrate() -> None:
     stamp = "TIMESTAMP WITH TIME ZONE" if engine.dialect.name.startswith("postgres") else "TIMESTAMP"
     required = {
         "staff_sessions": {"last_seen_at": f"{stamp}"}, "sessions": {"last_seen_at": f"{stamp}"},
+        # A protected account cannot be deleted from the application.
+        "staff_users": {"is_protected": "BOOLEAN NOT NULL DEFAULT FALSE"},
         "catalog_records": {"status": "VARCHAR(30)", "owner_type": "VARCHAR(20)",
           "rejection_reason": "TEXT", "shipping_amount": "FLOAT", "estimated_delivery_days": "INTEGER",
           "package_weight": "FLOAT", "package_dimensions": "VARCHAR(100)", "shipping_origin": "VARCHAR(200)",

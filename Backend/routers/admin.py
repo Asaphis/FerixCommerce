@@ -2294,7 +2294,8 @@ def staff_list(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
         require_permission(staff, "settings.manage")
         rows = db.scalars(select(StaffUser).where(StaffUser.subject_type == "admin")).all()
         return {"staff": [{"id": s.id, "name": s.name, "email": s.email, "role": s.role,
-                           "permissions": s.permissions, "createdAt": iso(s.created_at)} for s in rows],
+                           "permissions": s.permissions, "protected": bool(getattr(s, "is_protected", False)),
+                           "createdAt": iso(s.created_at)} for s in rows],
                 "roles": [{"role": role, "permissions": perms} for role, perms in ROLE_PERMISSIONS.items()]}
 
 
@@ -2315,6 +2316,17 @@ def staff_save(session: Optional[str] = Header(None, alias="X-Ferix-Session"), p
                 raise HTTPException(404, "Team member not found")
             if row.subject_type != "admin" or row.subject_id != "platform":
                 raise HTTPException(404, "Team member not found")
+            if getattr(row, "is_protected", False):
+                # The founding account keeps the owner role and full access for as
+                # long as it exists. Nobody can downgrade it, strip its permissions
+                # or take it over; only its own holder may change its name or
+                # password. Removal is refused outright in the delete route.
+                if payload.role is not None and role != "owner":
+                    raise HTTPException(403, "The founding owner account must keep the owner role.")
+                if payload.permissions is not None and "*" not in payload.permissions:
+                    raise HTTPException(403, "The founding owner account must keep full platform access.")
+                if payload.id != staff.id and (payload.password or payload.name):
+                    raise HTTPException(403, "Only this account can change its own name or password.")
             role = role or row.role
             if role not in ROLE_PERMISSIONS:
                 raise HTTPException(400, "This team member has an unsupported role")
@@ -2372,6 +2384,14 @@ def staff_delete(session: Optional[str] = Header(None, alias="X-Ferix-Session"),
             raise HTTPException(404, "Team member not found")
         if row.email == staff.email:
             raise HTTPException(400, "You cannot remove your own account")
+        if getattr(row, "is_protected", False):
+            # Deliberately checked before the owner rule: this account is not
+            # deletable from here by anyone, including another owner. The attempt
+            # is recorded and committed before the refusal, so it leaves a trace.
+            audit(db, "admin", staff.email, "staff.delete.blocked", row.email,
+                  "protected founding account")
+            db.commit()
+            raise HTTPException(403, "This is the founding owner account. It cannot be removed from the platform.")
         if row.role == "owner" and staff.role != "owner":
             raise HTTPException(403, "Only an owner can remove an owner account")
         db.delete(row)

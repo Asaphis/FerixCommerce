@@ -37,6 +37,8 @@ def main() -> int:
                         help="omit this and you will be prompted, which keeps it out of the shell history")
     parser.add_argument("--force", action="store_true",
                         help="required to change the role of an account that is already an owner")
+    parser.add_argument("--protect", action="store_true",
+                        help="mark this account as the founding owner: undeletable and undowngradable through the app")
     args = parser.parse_args()
 
     email = args.email.strip().lower()
@@ -71,6 +73,7 @@ def main() -> int:
                 password_hash=hash_password(password),
                 role=args.role,
                 permissions=permissions_for(args.role),
+                is_protected=bool(args.protect),
             )
             db.add(row)
             action = "created"
@@ -81,6 +84,8 @@ def main() -> int:
             row.role = args.role
             row.permissions = permissions_for(args.role)
             row.password_hash = hash_password(password)
+            if args.protect:
+                row.is_protected = True
             if args.name:
                 row.name = args.name
             action = "updated"
@@ -90,6 +95,7 @@ def main() -> int:
         print(f"  name        {row.name}")
         print(f"  role        {row.role}")
         print(f"  permissions {row.permissions}")
+        print(f"  protected   {bool(getattr(row, 'is_protected', False))}")
         print(f"  operators   {owner_count + (1 if action == 'created' and row.role == 'owner' else 0)} owner(s) on this platform")
     return 0
 
