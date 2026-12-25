@@ -248,9 +248,15 @@ DEFAULT_CORS_ORIGINS = ",".join((
 ))
 CORS_ORIGINS = [origin.strip() for origin in
                 os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",") if origin.strip()]
+# A preview host gets a new hostname every time it restarts, so a fixed origin
+# list goes stale and the console silently loses the API. A pattern is the only
+# thing that survives that; it is opt-in, and production deployments should keep
+# naming their origins explicitly.
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
