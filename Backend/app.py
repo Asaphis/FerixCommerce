@@ -1083,6 +1083,10 @@ def register(p: RegisterIn, x_cart: Optional[str] = Header(None, alias="X-Ferix-
                     settings={"language": "English", "currency": "USD", "marketingEmails": True,
                               "orderEmails": True, "smsUpdates": False, "profilePublic": False})
         db.add(user)
+        # The wishlist and the session both point at the new user. Without a
+        # flush SQLAlchemy has no relationship to order the inserts by, so it
+        # wrote the session first and the foreign key rejected the whole signup.
+        db.flush()
         db.add(Wishlist(id="wish_" + uuid.uuid4().hex[:10], user_id=user.id, product_ids=[]))
         token = secrets.token_urlsafe(32)
         db.add(SessionToken(token=token, user_id=user.id, expires_at=now() + timedelta(days=SESSION_DAYS)))
