@@ -289,7 +289,7 @@ export async function CatalogListing({
             <h2>Categories</h2>
           </div>
           <Link href="/departments" className="fxb-more">
-            All
+            Departments
           </Link>
         </div>
         <div className="fxb-chips">
@@ -331,7 +331,7 @@ export async function CatalogListing({
 
         <div className="fxb-sec-head">
           <div>
-            <span className="fxb-lbl">{feed.total} results</span>
+            <span className="fxb-lbl">{feed.total} {feed.total === 1 ? "result" : "results"}</span>
             <h2>All products</h2>
           </div>
           <AutoForm action={basePath} method="get" className="flex items-center gap-2">
