@@ -50,7 +50,7 @@ function PrimaryButton({
       disabled={pending}
       aria-busy={pending ? true : undefined}
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-ember disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-[#26190a] transition-colors duration-200 hover:bg-ember disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
     >
@@ -220,7 +220,7 @@ export function ResetPasswordFlow() {
         </div>
         <Link
           href="/login"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-ember"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-[#26190a] transition-colors duration-200 hover:bg-ember"
         >
           Continue to sign in
           <ArrowRight width={14} height={14} />

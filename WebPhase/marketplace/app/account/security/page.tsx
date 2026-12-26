@@ -34,7 +34,7 @@ export default async function SecurityPage() {
                 </p>
                 <Link
                   href="/forgot-password"
-                  className="mt-3 inline-flex items-center gap-2 rounded-[2px] bg-ink px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-ember"
+                  className="mt-3 inline-flex items-center gap-2 rounded-[2px] bg-ink px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#26190a] transition-colors hover:bg-ember"
                 >
                   <Lock width={13} height={13} /> Send a reset link
                 </Link>

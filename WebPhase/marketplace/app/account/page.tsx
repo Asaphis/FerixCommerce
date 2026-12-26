@@ -170,7 +170,7 @@ export default async function AccountPage() {
           </p>
           <Link
             href="/browse"
-            className="mt-5 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-ember"
+            className="mt-5 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-[#26190a] transition-colors hover:bg-ember"
           >
             Start shopping <ArrowRight width={14} height={14} />
           </Link>
@@ -255,7 +255,7 @@ export default async function AccountPage() {
             </p>
             <Link
               href="/stores"
-              className="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2 text-[12.5px] font-medium text-white transition-colors hover:bg-ember"
+              className="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-ink px-4 py-2 text-[12.5px] font-medium text-[#26190a] transition-colors hover:bg-ember"
             >
               Find stores to follow <ArrowRight width={13} height={13} />
             </Link>
@@ -321,7 +321,7 @@ export default async function AccountPage() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Link
                         href={`/account/orders/${order.id}`}
-                        className="rounded-[2px] bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-ember"
+                        className="rounded-[2px] bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#26190a] transition-colors hover:bg-ember"
                       >
                         Order details
                       </Link>
@@ -392,7 +392,7 @@ export default async function AccountPage() {
                     <button
                       type="submit"
                       aria-label={`Buy ${item.title} again`}
-                      className="grid h-8 w-8 cursor-pointer place-items-center rounded-[2px] bg-ink text-white transition-colors hover:bg-ember"
+                      className="grid h-8 w-8 cursor-pointer place-items-center rounded-[2px] bg-ink text-[#26190a] transition-colors hover:bg-ember"
                     >
                       <RotateCcw width={14} height={14} />
                     </button>

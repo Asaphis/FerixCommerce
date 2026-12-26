@@ -95,7 +95,7 @@ export function FerixMobileMenu({
         onClick={() => setOpen(true)}
         aria-label="Open menu"
         aria-expanded={open}
-        className="grid h-[38px] w-[38px] shrink-0 cursor-pointer place-items-center rounded-[12px] border border-[rgba(245,237,228,0.14)] bg-[rgba(245,237,228,0.12)] text-[#F5EDE4] transition-colors hover:border-[rgba(245,237,228,0.34)] hover:text-white lg:hidden"
+        className="grid h-[38px] w-[38px] shrink-0 cursor-pointer place-items-center rounded-[12px] border border-line-warm bg-panel text-ink-soft transition-colors hover:border-ember/45 hover:text-ink lg:hidden"
       >
         <Menu width={20} height={20} />
       </button>

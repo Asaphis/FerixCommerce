@@ -344,7 +344,7 @@ export function StoreCard({ store }: { store: Merchant }) {
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
             {store.productCount} products
           </span>
-          <span className="rounded-[9px] bg-ink px-3 py-1.5 text-[11px] font-semibold text-white transition-colors group-hover:bg-ember">
+          <span className="rounded-[9px] bg-ink px-3 py-1.5 text-[11px] font-semibold text-[#26190a] transition-colors group-hover:bg-ember">
             Visit store
           </span>
         </span>
