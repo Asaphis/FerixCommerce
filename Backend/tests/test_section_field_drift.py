@@ -24,8 +24,7 @@ os.environ["FERIXAS_ENV"] = "test"
 
 from cms_sections import SECTION_FIELDS  # noqa: E402
 
-EDITOR = (Path(__file__).resolve().parents[2] / "WebPhase" / "admin" / "app" / "cms"
-          / "pages" / "[id]" / "[sectionId]" / "page.tsx")
+EDITOR = (Path(__file__).resolve().parents[2] / "WebPhase" / "admin" / "app" / "editor.tsx")
 
 # Names the editor used to define locally. Their return would restore the
 # "saved, then reverted" class of bug, so their absence is the assertion.

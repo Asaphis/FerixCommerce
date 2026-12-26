@@ -1,10 +1,14 @@
 import "./globals.css";
 
-export const metadata = { title: "Ferixas Console", robots: { index: false, follow: false } };
+export const metadata = {
+  title: "Ferixas Console",
+  robots: { index: false, follow: false },
+  icons: { icon: "/favicon.svg" },
+};
 
 /**
- * The old console was deleted and is being rebuilt from docs/ADMIN-REBUILD-SPEC.md.
- * This shell keeps the app building and deployable while the replacement lands.
+ * The console the owner approved, wired to the live API: pages, sections,
+ * pictures, departments, brands, products, orders and switches.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

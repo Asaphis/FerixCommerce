@@ -139,10 +139,18 @@ def _position(row: object) -> int:
 
 
 def _align_home_sections(current: list) -> tuple[list, bool]:
-    """Put a stored homepage onto the seeded order without losing anything.
+    """Bring a stored homepage onto the seeded order without editing it.
 
-    Only fields the seed declares are written; anything else an operator put on
-    a section survives. Returns whether the document actually changed.
+    Two rules, both learned the hard way:
+
+    * the stored value wins. The seed only supplies keys a section does not
+      have yet, so re-running it can never put an operator's headline, picture
+      or link back to the default.
+    * a seeded section that is missing is NOT added back. An operator who
+      removed a band removed it on purpose; resurrecting it on the next deploy
+      is the "it keeps coming back" bug.
+
+    Returns whether the document actually changed.
     """
     wanted = {section["id"]: section for section in _home_sections()}
     touched = False
@@ -155,16 +163,11 @@ def _align_home_sections(current: list) -> tuple[list, bool]:
         if not target:
             merged.append(section)
             continue
-        updated = {**section, **{key: value for key, value in target.items() if key != "id"}}
+        # stored values first, seed fills the gaps
+        updated = {**{key: value for key, value in target.items() if key != "id"}, **section}
         if updated != section:
             touched = True
         merged.append(updated)
-
-    present = {str(section.get("id") or "") for section in merged if isinstance(section, dict)}
-    for section_id, section in wanted.items():
-        if section_id not in present:
-            merged.append(section)
-            touched = True
 
     merged.sort(key=lambda row: _position(row))
     return merged, touched

@@ -246,6 +246,8 @@ app.mount("/uploads", StaticFiles(directory=str(UPLOAD_ROOT)), name="uploads")
 DEFAULT_CORS_ORIGINS = ",".join((
     "https://shop.ferixas.com", "https://ferixas.com", "https://www.ferixas.com",
     "http://localhost:3000", "http://127.0.0.1:3000",
+    # the console is its own app and runs beside the storefront in development
+    "http://localhost:3001", "http://127.0.0.1:3001",
 ))
 CORS_ORIGINS = [origin.strip() for origin in
                 os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",") if origin.strip()]

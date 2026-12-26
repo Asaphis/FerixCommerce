@@ -42,7 +42,7 @@ from seed import seed_platform_pages
 # The section contract. The CMS writes sections through it, so a section saved
 # here means the same thing to the storefront and to the product forms.
 from cms_sections import (ALL_SOURCES, is_safe_media_url, AUTOMATIC_SOURCES, FAMILY_PAGE_KINDS, FLASH_SALE_DEFAULTS,
-                          LEGACY_SOURCES, PALETTE, PRESENTATIONS, PRODUCT_CONFIG_PRESETS,
+                          LEGACY_SOURCES, PALETTE, PRESENTATIONS, PRODUCT_CONFIG_PRESETS, SECTION_FIELDS,
                           SELECTION_MODES, family_of, normalize_section, canonicalize_sections, palette_for,
                           is_safe_css_color, presentation_of, product_config_schema, validate_section)
 
@@ -2949,7 +2949,8 @@ def cms_page_save(session: Optional[str] = Header(None, alias="X-Ferix-Session")
             cleaned = []
             seen_ids = set()
             page_kind = "information" if str((document.data or {}).get("kind") or "").lower() == "information" else document.document_type
-            known_types = {entry.get("type") for group in PALETTE for entry in group.get("entries", [])}
+            known_types = set(SECTION_FIELDS) | {
+                entry.get("type") for group in PALETTE for entry in group.get("entries", [])}
             for index, section in enumerate(payload.sections):
                 if not isinstance(section, dict):
                     raise HTTPException(422, f"Section {index + 1} must be an object.")
