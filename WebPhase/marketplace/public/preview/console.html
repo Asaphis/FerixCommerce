@@ -380,6 +380,23 @@ const IMG=["headphones-1-900x900.jpg","tablet-1-900x900.jpg","airfryer-1-900x900
   "television-1-900x900.jpg","serum-1-900x900.jpg","drill-1-900x900.jpg",
   "tshirt-1-900x900.jpg","smartwatch-1-900x900.jpg","coffee-1-900x900.jpg"];
 
+const TOGGLEDEFS=[
+  ["checkout","Checkout","Let customers place orders. Off refuses checkout with a clear message."],
+  ["promotions","Promotions","Show flash sales and campaign prices on the storefront."],
+  ["payments.card","Card payments","Offer card at checkout."],
+  ["payments.transfer","Bank transfer","Offer bank transfer at checkout."],
+  ["reviews","Product reviews","Let customers read and write reviews."],
+  ["new_signups","New sign-ups","Allow new customers to register."]
+];
+
+const SECTION_TYPES=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
+  "product_carousel","brand_carousel","featured_stores","promo_slots","editorial","faq","richtext"];
+
+const SECTION_NAMES={hero_banner:"Hero banner",promo_strip:"Promo strip",category_grid:"Departments",
+  product_grid:"Product grid",hero_slim:"Slim banner",product_carousel:"Carousel",
+  brand_carousel:"Brands",featured_stores:"Featured stores",promo_slots:"Promo slots",
+  editorial:"Editorial",faq:"FAQ",richtext:"Rich text"};
+
 const DB={
   products:[
     ["WH-1000XM5 Wireless Headphones","Electronics",379,429,42],["Galaxy Tab S9 11-inch","Electronics",649,699,18],
@@ -464,23 +481,6 @@ const DB={
   toggles:{checkout:true,promotions:true,"payments.card":true,"payments.transfer":false,
     reviews:true,new_signups:true}
 };
-
-const TOGGLEDEFS=[
-  ["checkout","Checkout","Let customers place orders. Off refuses checkout with a clear message."],
-  ["promotions","Promotions","Show flash sales and campaign prices on the storefront."],
-  ["payments.card","Card payments","Offer card at checkout."],
-  ["payments.transfer","Bank transfer","Offer bank transfer at checkout."],
-  ["reviews","Product reviews","Let customers read and write reviews."],
-  ["new_signups","New sign-ups","Allow new customers to register."]
-];
-
-const SECTION_TYPES=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
-  "product_carousel","brand_carousel","featured_stores","promo_slots","editorial","faq","richtext"];
-
-const SECTION_NAMES={hero_banner:"Hero banner",promo_strip:"Promo strip",category_grid:"Departments",
-  product_grid:"Product grid",hero_slim:"Slim banner",product_carousel:"Carousel",
-  brand_carousel:"Brands",featured_stores:"Featured stores",promo_slots:"Promo slots",
-  editorial:"Editorial",faq:"FAQ",richtext:"Rich text"};
 
 function makeSections(count){
   const types=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
@@ -573,8 +573,13 @@ const tag=(t,x)=>`<span class="tag ${t}">${e(x)}</span>`;
 const kv=(k,v,tot)=>`<div class="kv${tot?" tot":""}"><span class="k">${e(k)}</span>
   <span class="v">${e(v)}</span></div>`;
 const none=(b,p,act)=>`<div class="blank"><div class="b">${e(b)}</div><p>${e(p)}</p>${act||""}</div>`;
-const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th class="${x[1]||""}">${e(x[0])}</th>`).join("")}
-  </tr></thead><tbody>${rows.join("")}</tbody></table>`;
+const tbl=(h,rows)=>{
+  // Callers sometimes hand over a joined string and sometimes an array; take both
+  // so a table can never take a whole screen down.
+  const body=Array.isArray(rows)?rows.join(""):(rows||"");
+  return `<table><thead><tr>${h.map(x=>`<th class="${x[1]||""}">${e(x[0])}</th>`).join("")}
+  </tr></thead><tbody>${body}</tbody></table>`;
+};
 
 /* ══ Overview ══ */
 function vOverview(){
@@ -648,6 +653,7 @@ function newCustomer(){
 
 function openCustomer(id){
   const u=DB.users.find(x=>x.id===id);
+  if(!u){toast("That customer no longer exists");return;}
   $("#dTitle").textContent=u.name;$("#dSub").textContent=u.email;
   $("#dBody").innerHTML=`<div class="row" style="margin-bottom:15px">
       ${u.blocked?tag("bad","Blocked"):tag("ok","Active")}${tag(u.plan==="free"?"mut":"ok",u.plan)}
@@ -738,7 +744,9 @@ function newProduct(){
     DB.products.unshift(p);log("catalog.create",p.title,p.sku);toast("Product created");});
 }
 function openProduct(id){
-  S.prod=DB.products.find(p=>p.id===id);S.tab=0;renderProduct();
+  const found=DB.products.find(p=>p.id===id);
+  if(!found){toast("That product no longer exists");return;}
+  S.prod=found;S.tab=0;renderProduct();
   $("#dTitle").textContent=S.prod.title;$("#dSub").textContent=S.prod.sku;openDrawer();
 }
 function renderProduct(){
@@ -887,6 +895,7 @@ function vInventory(){
 }
 function adjustStock(id){
   const p=DB.products.find(x=>x.id===id);
+  if(!p){toast("That product no longer exists");return;}
   form("Adjust stock",p.title+" · now "+p.stock,[
     {k:"d",label:"Change (+10 or -3)",value:""},{k:"why",label:"Reason",value:"",type:"area"}
   ],"Apply",v=>{
@@ -1083,6 +1092,7 @@ function uploadMedia(){
 }
 function delMedia(id){
   const f=DB.media.find(x=>x.id===id);
+  if(!f)return;
   confirmDo("Delete "+f.name,"Anything using this file will show nothing until it is replaced.",
     "Delete",()=>{DB.media=DB.media.filter(x=>x.id!==id);log("media.delete",f.name,"");
     toast("File deleted");});
@@ -1140,6 +1150,7 @@ function vOrders(){
 }
 function openOrder(id){
   const o=DB.orders.find(x=>x.id===id);
+  if(!o){toast("That order no longer exists");return;}
   $("#dTitle").textContent=o.id;$("#dSub").textContent=o.cust+" · "+o.date;
   $("#dBody").innerHTML=`<div class="row" style="margin-bottom:13px">
       ${tag(o.pay==="paid"?"ok":"warn",o.pay)}${tag("mut",o.ful)}</div>
@@ -1172,12 +1183,14 @@ function advance(id,to){
 }
 function cancelOrder(id){
   const o=DB.orders.find(x=>x.id===id);
+  if(!o)return;
   confirmDo("Cancel "+o.id,"The order is cancelled and the customer is told.","Cancel order",()=>{
     o.ful="cancelled"; o.log.push(["Cancelled","just now"]);
     log("order.cancel",o.id,""); toast("Order cancelled");});
 }
 function refundFor(id){
   const o=DB.orders.find(x=>x.id===id);
+  if(!o){toast("That order no longer exists");return;}
   if(o.pay!=="paid"){toast("Never paid — nothing to refund");return;}
   const already=DB.refunds.filter(r=>r.order===o.id).reduce((s,r)=>s+r.amt,0);
   const left=Math.round((o.total-already)*100)/100;
@@ -1306,6 +1319,7 @@ function vErrors(){
 }
 function openError(id){
   const x=DB.errors.find(v=>v.id===id);
+  if(!x){toast("That error was already resolved");return;}
   $("#dTitle").textContent=x.msg;$("#dSub").textContent=x.route+" · "+x.at;
   $("#dBody").innerHTML=`${kv("Status",x.code)}${kv("Route",x.route)}${kv("Triggered by",x.who)}
     <div class="up" style="margin:16px 0 8px">Stack</div>
