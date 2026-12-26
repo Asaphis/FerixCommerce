@@ -383,8 +383,8 @@ function Departments() {
               <div className="b"><b>{c.name}</b><span>{c.count ?? 0} products</span></div>
               <div className="ctl">
                 <span className={"badge " + (c.status === "active" ? "ok" : "mut")}>{c.status}</span>
-                <button className="mini" style={{ marginLeft: "auto" }}
-                  onClick={() => remove(c.id, c.name)}>✕</button>
+                <button className="mini wide" style={{ marginLeft: "auto" }}
+                  onClick={() => remove(c.id, c.name)}>Remove</button>
               </div>
             </div>
           ))}
@@ -619,11 +619,16 @@ function Switches() {
 
 /* ── the shell ────────────────────────────────────────────────── */
 
-const NAV: Array<[string, Array<[string, string, string]>]> = [
-  ["The shop", [["home", "Home", "⌂"], ["pages", "Pages", "▢"], ["media", "Photos", "▧"]]],
-  ["Selling", [["products", "Products", "◫"], ["departments", "Departments", "▦"], ["brands", "Brands", "◍"], ["orders", "Orders", "▤"]]],
-  ["Settings", [["switches", "On / off switches", "⚙"]]],
+const NAV: Array<[string, Array<[string, string]>]> = [
+  ["The shop", [["home", "Home"], ["pages", "Pages"], ["media", "Photos"]]],
+  ["Selling", [["products", "Products"], ["departments", "Departments"],
+               ["brands", "Brands"], ["orders", "Orders"]]],
+  ["Settings", [["switches", "On / off switches"]]],
 ];
+
+/** A running number for every place, so the menu reads as a list and not a wall. */
+const ORDER = NAV.flatMap(([, items]) => items.map(([key]) => key));
+const numberOf = (key: string) => ORDER.indexOf(key) + 1;
 
 function readHash(): string {
   if (typeof window === "undefined") return "home";
@@ -636,6 +641,7 @@ export default function Console() {
   const [route, setRoute] = useState("home");
   const [toast, setToast] = useState<{ text: string; bad: boolean } | null>(null);
   const [menu, setMenu] = useState(false);
+  const [counts, setCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     setSignedIn(!!A.getToken());
@@ -645,6 +651,17 @@ export default function Console() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    A.api("/admin/cms/pages")
+      .then((d: any) => setCounts((c) => ({ ...c, pages: (d?.pages || []).length })))
+      .catch(() => {});
+    A.api("/admin/orders")
+      .then((d: any) =>
+        setCounts((c) => ({ ...c, orders: typeof d?.total === "number" ? d.total : (d?.orders || []).length })))
+      .catch(() => {});
+  }, [signedIn]);
 
   const go = useCallback((next: string) => {
     window.location.hash = "#/" + next;
@@ -692,11 +709,12 @@ export default function Console() {
           {NAV.map(([group, items]) => (
             <div className="grp" key={group}>
               <b>{group}</b>
-              {items.map(([key, label, icon]) => (
+              {items.map(([key, label]) => (
                 <button key={key} className={"nav " + (active === key ? "on" : "")}
                   onClick={() => go(key)}>
-                  <span style={{ width: 14, textAlign: "center" }}>{icon}</span>
+                  <em>{String(numberOf(key)).padStart(2, "0")}</em>
                   <span>{label}</span>
+                  {counts[key] ? <span className="n">{counts[key]}</span> : null}
                 </button>
               ))}
             </div>
@@ -706,36 +724,45 @@ export default function Console() {
       </div>
 
       <nav className="tabbar">
-        {[["home", "Home", "⌂"], ["pages", "Pages", "▢"], ["media", "Photos", "▧"],
-          ["products", "Products", "◫"], ["menu", "Menu", "☰"]].map(([key, label, icon]) => (
+        {[["home", "Home"], ["pages", "Pages"], ["media", "Photos"],
+          ["products", "Products"], ["menu", "Menu"]].map(([key, label]) => (
           <button key={key} className={active === key ? "on" : ""}
             onClick={() => (key === "menu" ? setMenu(true) : go(key))}>
-            <i>{icon}</i>{label}
+            {label}
           </button>
         ))}
       </nav>
 
       {menu ? (
-        <Sheet title="Everything in the console" onClose={() => setMenu(false)}>
-          {NAV.map(([group, items]) => (
-            <div key={group} style={{ marginBottom: 12 }}>
-              <div className="label">{group}</div>
-              <div className="menugrid">
-                {items.map(([key, label, icon]) => (
-                  <button key={key} className={"nav " + (active === key ? "on" : "")}
-                    onClick={() => { setMenu(false); go(key); }}>
-                    <span style={{ width: 16, textAlign: "center" }}>{icon}</span>
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
+        <div className="curtain">
+          <div className="glow g1" /><div className="glow g2" />
+          <div className="inner">
+            <button className="close" onClick={() => setMenu(false)}>Close</button>
+            <div className="kick">The console</div>
+            <div className="big">Where to?</div>
+            <div className="lst">
+              {NAV.map(([group, items]) => (
+                <div key={group}>
+                  <div className="grp">{group}</div>
+                  {items.map(([key, label]) => (
+                    <div key={key} className={"it " + (active === key ? "on" : "")}
+                      onClick={() => { setMenu(false); go(key); }}>
+                      <em>{String(numberOf(key)).padStart(2, "0")}</em>
+                      {label}
+                      {counts[key] ? <span className="c">{counts[key]}</span> : null}
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
-          ))}
-          <button className="btn ghost full" style={{ marginTop: 4 }}
-            onClick={() => { setMenu(false); A.clearToken(); setSignedIn(false); }}>
-            Sign out
-          </button>
-        </Sheet>
+            <div className="foot">
+              <span>Signed in as the owner</span>
+              <button onClick={() => { setMenu(false); A.clearToken(); setSignedIn(false); }}>
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
 
       {toast ? <div className={"toast " + (toast.bad ? "bad" : "")}>{toast.text}</div> : null}

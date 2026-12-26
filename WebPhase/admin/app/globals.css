@@ -296,13 +296,59 @@ img{display:block}
   z-index:45;display:none;background:rgba(255,255,255,.97);border:1px solid var(--line);
   border-radius:99px;padding:5px;box-shadow:0 12px 30px rgba(17,19,16,.16);
   backdrop-filter:blur(14px)}
-.tabbar button{flex:1;height:46px;border-radius:99px;display:grid;place-items:center;gap:1px;
-  font-size:8.8px;font-weight:800;color:#7b8275;text-transform:uppercase;letter-spacing:.04em}
+.tabbar button{position:relative;flex:1;height:46px;border-radius:99px;display:grid;place-items:center;
+  font-size:10.5px;font-weight:700;color:#7b8275;letter-spacing:.01em}
+.tabbar button.on::after{content:"";position:absolute;top:6px;width:4px;height:4px;border-radius:50%;
+  background:var(--mint2)}
 .tabbar button.on{background:#111;color:#fff}
-.tabbar i{font-style:normal;font-size:14px;line-height:1}
 .menugrid{display:grid;grid-template-columns:1fr;gap:4px}
 .menugrid .nav{height:44px}
 @media(max-width:1079px){
   .tabbar{display:flex}
   .main{padding-bottom:104px}
 }
+
+/* ── the curtain: the menu chosen from the three ── */
+.curtain{position:fixed;inset:0;z-index:80;background:#0b0d0a;color:#fff;overflow:hidden;
+  animation:curtainIn .26s cubic-bezier(.32,.72,0,1)}
+@keyframes curtainIn{from{opacity:0;transform:scale(.99)}to{opacity:1;transform:none}}
+.curtain .glow{position:absolute;border-radius:50%;filter:blur(20px);pointer-events:none}
+.curtain .g1{width:420px;height:420px;left:-90px;top:-120px;
+  background:radial-gradient(circle,rgba(34,201,138,.30),transparent 65%)}
+.curtain .g2{width:340px;height:340px;right:-110px;bottom:-90px;
+  background:radial-gradient(circle,rgba(198,242,78,.16),transparent 62%)}
+.curtain .inner{position:relative;height:100%;max-width:760px;margin:0 auto;padding:22px 20px;
+  display:flex;flex-direction:column}
+.curtain .close{position:absolute;right:18px;top:18px;height:32px;padding:0 14px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.curtain .kick{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#7ee0b0;font-weight:800}
+.curtain .big{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:31px;
+  line-height:1.05;margin:8px 0 18px}
+.curtain .lst{flex:1;overflow:auto;padding-right:4px}
+.curtain .grp{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#6d7568;
+  font-weight:800;margin:16px 0 6px}
+.curtain .it{display:flex;align-items:baseline;gap:12px;padding:10px 0;cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,.07);font-size:15.5px;font-weight:600;color:#d9e0d4}
+.curtain .it em{font-family:Georgia,serif;font-style:italic;font-size:11px;color:#5d6659;min-width:16px}
+.curtain .it .c{margin-left:auto;font-size:10px;font-weight:800;color:#7ee0b0}
+.curtain .it:hover{color:#fff}
+.curtain .it.on{color:#fff}
+.curtain .it.on .c{color:#c6f24e}
+@media(min-width:901px){
+  .curtain .big{font-size:40px}
+  .curtain .it{font-size:17px;padding:12px 0}
+  .curtain .inner{padding:34px 26px}
+}
+/* desktop sidebar, quietly numbered, no icons */
+.side .nav em{font-family:Georgia,serif;font-style:italic;font-size:10px;color:var(--dim);
+  min-width:15px;font-weight:400}
+.side .nav.on em{color:#7ee0b0}
+.side .nav .n{margin-left:auto;font-size:10px;font-weight:800;color:var(--dim)}
+.side .nav.on .n{color:#7ee0b0}
+.curtain .foot{display:flex;align-items:center;gap:10px;padding-top:16px;margin-top:8px;
+  border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#6d7568}
+.curtain .foot button{margin-left:auto;height:30px;padding:0 13px;border-radius:99px;
+  border:1px solid rgba(255,255,255,.18);background:none;color:#d9e0d4;font-size:11px;
+  font-weight:700;cursor:pointer}
+.mini.wide{width:auto;padding:0 11px;font-size:11px;font-weight:700}
