@@ -64,6 +64,7 @@ img{display:block}
 .sec-item:hover{background:#f7f9f5}
 .sec-item.on{background:var(--soft2);border-color:#cdeedd;box-shadow:inset 3px 0 0 var(--mint)}
 .sec-item .th{width:42px;height:42px;border-radius:11px;object-fit:cover;flex:none;background:#eceee8}
+.sec-item .txt{flex:1;min-width:0}
 .sec-item .nm{font-size:12.8px;font-weight:670;line-height:1.25}
 .sec-item .mt{font-size:10.8px;color:var(--muted);margin-top:2px;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
@@ -202,8 +203,9 @@ img{display:block}
 .tile{border:1px solid var(--line);border-radius:14px;padding:11px;text-align:left;background:#fff;
   transition:.15s}
 .tile:hover{border-color:var(--mint);background:var(--soft2);transform:translateY(-1px)}
-.tile .wf{height:46px;border-radius:9px;background:#f6f8f3;border:1px solid #eef1e9;
-  display:grid;place-items:center;margin-bottom:8px;padding:6px}
+.tile .wf{height:44px;border-radius:9px;background:#f6f8f3;border:1px solid #eef1e9;
+  display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:8px;
+  padding:0 6px;overflow:hidden}
 .tile b{font-size:12.6px;font-weight:700;display:block}
 .tile span{font-size:11px;color:var(--muted);line-height:1.42;display:block;margin-top:2px}
 .photogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -213,12 +215,24 @@ img{display:block}
 .photogrid img{width:100%;height:100%;object-fit:cover}
 
 /* tiny wireframes for the add-content tiles */
-.wf-row{display:flex;gap:3px;width:100%;height:100%;align-items:center;justify-content:center}
-.wf-b{background:#b9c4b2;border-radius:2px}
-.wf-img{background:linear-gradient(135deg,#c9d4c1,#a8b6a0);border-radius:3px}
-.wf-pill{background:#8e9b86;border-radius:99px;height:7px}
-.wf-bar{background:#b9c4b2;border-radius:2px}
-.wf-circle{background:#b9c4b2;border-radius:50%}
+
+
+.wf-img{background:linear-gradient(135deg,#c9d4c1,#a8b6a0);flex:none}
+.wf-pill{background:#8e9b86;border-radius:99px;flex:none}
+.wf-bar{background:#b9c4b2;border-radius:2px;flex:none}
+.wf-circle{background:#b9c4b2;border-radius:50%;flex:none}
+.wf-col{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.wf-outline{border:1px dashed #c8d2c0;border-radius:4px;flex:none}
+
+/* how-to strip */
+.howto{display:flex;align-items:center;gap:16px;padding:9px 18px;background:var(--soft2);
+  border-bottom:1px solid #d7efe3;font-size:12.3px;color:#2b5c45;flex-wrap:wrap}
+.howto b{color:#0b7a52;font-weight:800;font-size:11px;text-transform:uppercase;
+  letter-spacing:.1em}
+.howto span{display:flex;align-items:center;gap:6px}
+.howto span::before{content:"";width:4px;height:4px;border-radius:50%;background:#9ed3b8}
+.howto button{margin-left:auto;font-size:11.5px;font-weight:750;color:#0b7a52;
+  background:#fff;border:1px solid #cdeedd;border-radius:99px;padding:4px 11px}
 
 /* toast */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#111;color:#fff;
@@ -229,30 +243,95 @@ img{display:block}
 
 /* responsive */
 @media(max-width:1320px){.app{grid-template-columns:264px minmax(0,1fr) 350px}}
+
+/* ══ phones and small tablets: a real app shell, not a shrunken desktop ══
+   The grid rows on desktop size to content, which is why position:sticky on
+   the preview could never travel here. So the shell is fixed to the viewport
+   and the preview is given its own height: it stays on screen because nothing
+   below it can push it away, and the editor scrolls in its own panel. */
 @media(max-width:1080px){
-  .app{grid-template-columns:1fr;padding:12px;gap:12px}
-  .mobonly{display:block}
-  .stage{position:sticky;top:60px;z-index:25;background:linear-gradient(180deg,#f4f6f1,#f4f6f1 92%,rgba(244,246,241,0))}
-  .stage-head{margin-bottom:8px}
+  html,body{height:100%;overflow:hidden}
+  body{overscroll-behavior:none}
+  .topbar{height:56px;padding:0 12px;gap:8px}
+  .brand .sep,.brand .crumb{display:none}
+  #viewSite{display:none}
+  .howto{display:none}
+  .app{display:flex;flex-direction:column;height:calc(100dvh - 56px);
+    padding:10px;gap:8px;max-width:none;align-items:stretch}
+
+  .stage{order:1;flex:0 0 auto;position:static;min-width:0}
+  .stage-head{margin-bottom:6px;align-items:center}
+  .sh-title{font-size:12.5px}
   .sh-sub{display:none}
-  .preview-wrap{padding:12px;min-height:0;border-radius:18px}
-  .pv-body{max-height:36vh}
-  .phone{width:300px}
-  .rail{position:static;order:2}
-  .panel{position:static;order:3;max-height:none}
-  .sec-list{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none}
+  .devices button{height:30px;padding:0 12px;font-size:11px}
+  .preview-wrap{padding:8px;border-radius:16px;min-height:0}
+  .phone{width:100%;height:34dvh;border-radius:20px;border-width:4px;
+    display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(20,16,13,.28)}
+  .notch{height:9px;flex:none}
+  .pv-body{flex:1;min-height:0;max-height:none;overflow:auto;padding:8px;gap:10px;
+    overscroll-behavior:contain}
+
+  .rail{order:2;flex:0 0 auto;position:static;display:flex;align-items:center;gap:8px;
+    padding:8px 10px;border-radius:16px;overflow:hidden}
+  .rail h3,.rail .hint{display:none}
+  .sec-list{flex:1;min-width:0;flex-direction:row;overflow-x:auto;gap:7px;padding:0;
+    scrollbar-width:none;overscroll-behavior-x:contain}
   .sec-list::-webkit-scrollbar{display:none}
-  .sec-item{flex:0 0 auto;width:158px;flex-direction:column;align-items:flex-start;gap:7px}
-  .sec-item .th{width:100%;height:56px}
-  .sec-item .mt{max-width:130px}
-  .sec-item .iconbtn{position:absolute;right:8px;top:8px}
-  .sec-item{position:relative}
+  .sec-item{flex:0 0 auto;width:auto;min-width:0;flex-direction:row;gap:7px;
+    padding:5px 7px;position:relative}
+  .sec-item .th{width:28px;height:28px;border-radius:8px}
+  .sec-item .txt{max-width:118px}
+  .sec-item .nm{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sec-item .mt{display:none}
+  .sec-item .iconbtn{display:none}
+  .rail .addbtn{width:34px;height:34px;min-width:34px;margin:0;padding:0;
+    font-size:17px;font-weight:700}
+  .rail .ab-text{display:none}
+
+  .panel{order:3;flex:1 1 auto;min-height:0;position:static;max-height:none;
+    overflow:auto;border-radius:16px;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch}
+  .panel-head{padding:11px 13px 9px}
+  .secname{font-size:15px}
+  .pmeta{font-size:11px;margin-top:3px}
+  .panel-body{padding:12px 13px 26px}
+  .blk{padding:8px;margin-bottom:7px}
+  .blk .thumb{width:36px;height:36px}
+  .iconbtn{width:30px;height:30px;font-size:11px}
+  .btn{min-height:36px}
+  .sizebar button{min-height:32px;padding:0 12px;font-size:11.5px}
+  .rowline{padding:9px 0}
+  .switch{width:46px;height:27px}
+  .switch::after{width:21px;height:21px}
+  .switch.on::after{transform:translateX(19px)}
+  .orderbtns .btn{min-height:40px}
+  .modal{padding:10px}
+  .sheet{max-height:88dvh;padding:14px;border-radius:18px}
+  .photogrid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .toast{bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px}
 }
 @media(max-width:560px){
-  .tiles{grid-template-columns:1fr}
-  .photogrid{grid-template-columns:repeat(3,1fr)}
-  .phone{width:100%}
+  .tiles{grid-template-columns:1fr 1fr;gap:7px}
+  .tile{padding:8px}
+  .tile .wf{height:38px;margin-bottom:6px}
+  .tile b{font-size:11.8px}
+  .tile span{font-size:10.4px;line-height:1.35}
   .topbar .pagechip{display:none}
+  .brand{font-size:13px}
+  .pv-body{gap:9px}
+}
+
+/* ══ a phone held sideways has almost no height: put the page beside the
+   editor instead of stacking them, or the editor becomes a 50px sliver ══ */
+@media(max-width:1080px) and (max-height:560px){
+  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 56px);gap:8px}
+  .stage{grid-column:1;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:0}
+  .stage-head{flex:none}
+  .preview-wrap{flex:1;min-height:0}
+  .phone{height:100%;width:100%}
+  .rail{grid-column:2;grid-row:1;min-width:0}
+  .panel{grid-column:2;grid-row:2;min-height:0}
 }
 </style>
 </head>
@@ -290,7 +369,7 @@ img{display:block}
    Every name in this file that a shopkeeper sees is plain English.
    Nothing technical is shown in the interface on purpose.
    ══════════════════════════════════════════════════════════════ */
-const MEDIA = "/media/demo/";
+const MEDIA = "../media/demo/";   // relative, so it works on disk and when served
 
 const SCENES = ["hero-main-1600x700.jpg","home-refresh-1600x700.jpg","tech-desk-1600x700.jpg",
   "value-picks-1600x700.jpg","new-season-1600x700.jpg","hero-two-1600x700.jpg",
@@ -454,14 +533,15 @@ function railHTML(){
     <div class="sec-list">${PAGE.sections.map(s => `
       <div class="sec-item ${s.id===S.sel?"on":""} ${s.visible?"":"dim"}" data-sel="${s.id}">
         <img class="th" src="${thumb(s)}" alt="">
-        <div style="flex:1;min-width:0">
+        <div class="txt">
           <div class="nm">${esc(s.name)}</div>
           <div class="mt">${esc(summary(s))}</div>
         </div>
         <button class="iconbtn" data-hide="${s.id}"
           title="${s.visible?"Hide from the site":"Show on the site"}">${s.visible?"◉":"◌"}</button>
       </div>`).join("")}</div>
-    <button class="addbtn" style="margin-top:12px" data-addsection>+ Add a section</button>
+    <button class="addbtn" style="margin-top:12px" data-addsection>
+      <span class="ab-plus">+</span><span class="ab-text">Add a section</span></button>
     <p class="hint" style="margin:12px 0 0">${shown} of ${PAGE.sections.length} showing on the site.</p>`;
 }
 
@@ -546,7 +626,7 @@ function sizeOptions(b){
 }
 
 function blockLine(b){
-  if(b.kind === "photo") return b.src.split("/").pop();
+  if(b.kind === "photo") return "One picture";
   if(b.kind === "gallery") return b.srcs.length + " pictures";
   if(b.kind === "products") return (b.pick === "new" ? "Newest products" : "Best sellers") + " · " + b.count;
   if(b.kind === "departments") return b.count + " department cards";
@@ -680,20 +760,25 @@ function toast(msg){
 }
 
 function wire(kind){
-  const bar = (w,h,extra="") => `<span class="wf-bar" style="width:${w};height:${h};${extra}"></span>`;
-  const box = (w,h,extra="") => `<span class="wf-img" style="width:${w};height:${h};${extra}"></span>`;
-  if(kind === "photo") return `<span class="wf-row">${box("72%","100%")}</span>`;
-  if(kind === "gallery") return `<span class="wf-row">${box("22%","80%")}${box("22%","80%")}${box("22%","80%")}</span>`;
-  if(kind === "heading") return `<span class="wf-row">${bar("60%","9px")}</span>`;
-  if(kind === "paragraph") return `<span class="wf-row" style="flex-direction:column;gap:3px">${bar("80%","4px")}${bar("70%","4px")}${bar("50%","4px")}</span>`;
-  if(kind === "button") return `<span class="wf-row">${bar("34px","9px","border-radius:99px;background:#8e9b86")}</span>`;
-  if(kind === "products") return `<span class="wf-row">${box("22%","80%")}${box("22%","80%")}${box("22%","80%")}</span>`;
-  if(kind === "departments") return `<span class="wf-row">${box("26%","80%","border-radius:4px")}${box("26%","80%","border-radius:4px")}${box("26%","80%","border-radius:4px")}</span>`;
-  if(kind === "brands") return `<span class="wf-row"><span class="wf-circle" style="width:16px;height:16px"></span><span class="wf-circle" style="width:16px;height:16px"></span><span class="wf-circle" style="width:16px;height:16px"></span></span>`;
-  if(kind === "blank") return `<span class="wf-row" style="border:1px dashed #cfd7c8;border-radius:4px;width:100%;height:100%"></span>`;
-  if(kind === "banner") return `<span class="wf-row" style="position:relative">${box("100%","100%")}${bar("40%","5px","position:absolute;bottom:8px;left:6px;background:#fff")}</span>`;
-  if(kind === "text") return `<span class="wf-row" style="flex-direction:column;gap:3px">${bar("50%","7px")}${bar("80%","4px")}${bar("64%","4px")}</span>`;
-  return `<span class="wf-row">${bar("70%","6px")}</span>`;
+  const box = (w,h,r=3) => `<span class="wf-img" style="width:${w}px;height:${h}px;border-radius:${r}px"></span>`;
+  const bar = (w,h) => `<span class="wf-bar" style="width:${w}px;height:${h}px"></span>`;
+  const dot = n => `<span class="wf-circle" style="width:${n}px;height:${n}px"></span>`;
+  const col = inner => `<span class="wf-col">${inner}</span>`;
+  const outline = (w,h) => `<span class="wf-outline" style="width:${w}px;height:${h}px"></span>`;
+  switch(kind){
+    case "photo":       return box(58,26,4);
+    case "gallery":     return box(18,26,3) + box(18,26,3) + box(18,26,3);
+    case "heading":     return bar(42,8);
+    case "paragraph":   return col(bar(50,4) + bar(42,4) + bar(30,4));
+    case "button":      return `<span class="wf-pill" style="width:28px;height:9px"></span>`;
+    case "products":    return box(17,22,3) + box(17,22,3) + box(17,22,3);
+    case "departments": return box(19,19,4) + box(19,19,4) + box(19,19,4);
+    case "brands":      return dot(14) + dot(14) + dot(14);
+    case "blank":       return outline(56,24);
+    case "banner":      return box(60,26,4) + col(bar(34,5) + bar(24,4));
+    case "text":        return col(bar(36,7) + bar(50,4) + bar(38,4));
+    default:            return bar(40,6);
+  }
 }
 
 function openAddContent(){
@@ -952,6 +1037,8 @@ document.addEventListener("click", ev => {
     render(); return;
   }
   if(hit("#viewSite")){ toast("Opening the storefront in a new tab"); return; }
+  if(hit("[data-closehowto]")){ const b = document.getElementById("howto");
+    if(b) b.style.display = "none"; return; }
 });
 
 document.addEventListener("input", ev => {
