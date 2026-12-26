@@ -267,6 +267,15 @@
     max-width:calc(100% - 32px);text-align:center}
   .toast.on{display:block}
   @media(min-width:1024px){.toast{bottom:26px}}
+
+  .formrow{display:grid;gap:10px}
+  .mini{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+  .act{display:flex;gap:6px;justify-content:flex-end}
+  .ib{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;
+    place-items:center;font-size:12px;color:#b4b8aa}
+  .ib:hover{border-color:var(--lime);color:var(--lime)}
+  .ib.danger:hover{border-color:#e05a44;color:#f08a72}
+  .callink{color:var(--lime);font-weight:800;font-size:11px;border-bottom:1px solid rgba(205,244,63,.4)}
 </style>
 </head>
 <body>
@@ -319,118 +328,224 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<body>
+
+<section id="login">
+  <div class="login-wrap">
+    <div class="logo"><div class="logo-mark">F</div><div class="logo-txt">Ferixas</div></div>
+    <h1 class="display"><em>Operate the</em>Marketplace</h1>
+    <p class="lede">Catalogue, content, customers and payments in one console.</p>
+    <form id="loginform">
+      <div class="field"><label class="lab">Email</label>
+        <input class="inp" id="email" type="email" value="asaphis.org@gmail.com" /></div>
+      <div class="field"><label class="lab">Password</label>
+        <input class="inp" id="password" type="password" value="Asaphis@2025" /></div>
+      <button class="btn full" type="submit">Sign in →</button>
+    </form>
+    <p class="note">Prototype — any credentials open the console.<br>
+      The real console signs in as <b>asaphis.org@gmail.com</b> · owner</p>
+  </div>
+</section>
+
+<div id="app">
+  <div class="shell">
+    <aside id="side"></aside>
+    <main>
+      <div id="vbar"></div>
+      <div class="top">
+        <div class="grow"><div class="crumb" id="crumb">Platform</div><h1 id="title">Overview</h1></div>
+        <div class="ava">AS</div>
+      </div>
+      <div class="wrap" id="view"></div>
+    </main>
+  </div>
+  <nav class="tabbar" id="tabs"></nav>
+</div>
+
+<div class="drawer-scrim" id="scrim"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><div class="grow"><div id="dTitle" style="font-weight:800;font-size:15px"></div>
+    <div id="dSub" style="color:var(--muted);font-size:12px;margin-top:2px"></div></div>
+    <button id="dClose" style="color:var(--muted);font-size:20px">×</button></div>
+  <div class="db" id="dBody"></div>
+  <div class="df" id="dFoot"></div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-/* ── data: the real seeded platform ─────────────────────── */
+/* ══ state: everything on screen reads and writes this ═══ */
 const MEDIA="/media/demo/";
-const PRODUCTS=[
-  ["WH-1000XM5 Wireless Headphones","Electronics",379,429,42,"headphones-1-900x900.jpg"],
-  ["Galaxy Tab S9 11-inch","Electronics",649,699,18,"tablet-1-900x900.jpg"],
-  ["AirFryer XXL 7.2L","Home & Living",219,259,26,"airfryer-1-900x900.jpg"],
-  ["Linen Bedding Set — King","Home & Living",149,null,31,"bedding-1-900x900.jpg"],
-  ["Air Zoom Pegasus 41","Sports & Outdoor",139,165,54,"runningshoe-1-900x900.jpg"],
-  ["Ultraboost Light","Sports & Outdoor",189,220,37,"sneaker-1-900x900.jpg"],
-  ["OLED evo C4 55-inch","Electronics",1299,1499,7,"television-1-900x900.jpg"],
-  ["Hydrating Face Serum 30ml","Beauty & Care",29,35,120,"serum-1-900x900.jpg"],
-  ["Cordless Drill 18V","Home & Living",129,149,23,"drill-1-900x900.jpg"],
-  ["Everyday Cotton Tee","Fashion",34,null,88,"tshirt-1-900x900.jpg"],
-  ["Smart Watch Series 9","Electronics",429,479,15,"smartwatch-1-900x900.jpg"],
-  ["Ceramic Pour-Over Set","Home & Living",59,69,3,"coffee-1-900x900.jpg"]
-].map((p,i)=>({id:"p"+i,title:p[0],cat:p[1],price:p[2],was:p[3],stock:p[4],
-  img:MEDIA+p[5],sku:"FX-"+(1000+i),status:"published"}));
+const IMG=["headphones-1-900x900.jpg","tablet-1-900x900.jpg","airfryer-1-900x900.jpg",
+  "bedding-1-900x900.jpg","runningshoe-1-900x900.jpg","sneaker-1-900x900.jpg",
+  "television-1-900x900.jpg","serum-1-900x900.jpg","drill-1-900x900.jpg",
+  "tshirt-1-900x900.jpg","smartwatch-1-900x900.jpg","coffee-1-900x900.jpg"];
 
-const DEPTS=[["electronics","Electronics",4],["home-living","Home & Living",4],
-  ["fashion","Fashion",1],["beauty","Beauty & Care",1],["sports","Sports & Outdoor",2],
-  ["groceries","Groceries",0]];
-const BRANDS=["Adidas","Bosch","LG","Nike","Nivea","Philips","Samsung","Sony"];
+const DB={
+  products:[
+    ["WH-1000XM5 Wireless Headphones","Electronics",379,429,42],["Galaxy Tab S9 11-inch","Electronics",649,699,18],
+    ["AirFryer XXL 7.2L","Home & Living",219,259,26],["Linen Bedding Set — King","Home & Living",149,null,31],
+    ["Air Zoom Pegasus 41","Sports & Outdoor",139,165,54],["Ultraboost Light","Sports & Outdoor",189,220,37],
+    ["OLED evo C4 55-inch","Electronics",1299,1499,7],["Hydrating Face Serum 30ml","Beauty & Care",29,35,120],
+    ["Cordless Drill 18V","Home & Living",129,149,23],["Everyday Cotton Tee","Fashion",34,null,88],
+    ["Smart Watch Series 9","Electronics",429,479,15],["Ceramic Pour-Over Set","Home & Living",59,69,3]
+  ].map((p,i)=>({id:"p"+i,title:p[0],cat:p[1],price:p[2],was:p[3],stock:p[4],img:MEDIA+IMG[i],
+    sku:"FX-"+(1000+i),status:"published",desc:"Premium "+p[0].toLowerCase()+" from the Ferixas catalogue."})),
 
-const DOCS=[
-  ["Homepage","/",9],["Explore & search","/browse",4],["Product page","/product",6],
-  ["Storefront","/store",3],["About","/about",2],["Contact","/contact",2],["FAQ","/faq",2],
-  ["Help","/help",2],["Returns policy","/returns",1],["Shipping policy","/shipping",1],
-  ["Privacy policy","/privacy",1],["Terms","/terms",1]
-].map((d,i)=>({id:"doc"+i,title:d[0],path:d[1],count:d[2],status:"published"}));
+  cats:[{slug:"electronics",name:"Electronics",visible:true},
+    {slug:"home-living",name:"Home & Living",visible:true},
+    {slug:"fashion",name:"Fashion",visible:true},{slug:"beauty",name:"Beauty & Care",visible:true},
+    {slug:"sports",name:"Sports & Outdoor",visible:true},{slug:"groceries",name:"Groceries",visible:false}],
 
-const SECTIONS=[
-  ["sec_home_hero","Hero banner","hero_banner","editorial"],
-  ["sec_home_strip","Promo strip","promo_strip","promo"],
-  ["sec_home_departments","Departments","category_grid","catalogue"],
-  ["sec_home_picks","Ferixas picks","product_grid","catalogue"],
-  ["sec_home_slim","Slim banner","hero_slim","editorial"],
-  ["sec_home_carousel","Just arrived","product_carousel","catalogue"],
-  ["sec_home_brands","Brands","brand_carousel","catalogue"],
-  ["sec_home_stores","Featured stores","featured_stores","seller"],
-  ["sec_home_slot","Promo slots","promo_slots","promo"]
-].map((s,i)=>({id:s[0],name:s[1],type:s[2],family:s[3],visible:true,
-  heading:["Everything you need, from people you trust","","Shop by department",
-    "Ferixas picks","","Just arrived","Brands we carry","Featured stores",""][i]||"",
-  body:["Shop the platform's own catalogue alongside verified independent stores.",
-    "Free delivery over $120","Six departments, one cart","Hand-picked by our team",
-    "Seller spotlight","New this week","Eight brands, all verified","",""][i]||""}));
+  brands:["Adidas","Bosch","LG","Nike","Nivea","Philips","Samsung","Sony"]
+    .map((b,i)=>({id:"b"+i,name:b,visible:true})),
 
-const USERS=[
-  {id:"u1",name:"Hussenitolani",email:"hussenitolani5@gmail.com",joined:"25 Dec 2026",
-   last:"just now",plan:"free",orders:0,spent:0,blocked:false,phone:"",addr:0},
-  {id:"u2",name:"Asaphis",email:"asaphis.org@gmail.com",joined:"25 Dec 2026",last:"2 hours ago",
-   plan:"business",orders:3,spent:1284,blocked:false,phone:"+234 801 234 5678",addr:2},
-  {id:"u3",name:"Ada Lovelace",email:"ada@example.com",joined:"18 Dec 2026",last:"3 days ago",
-   plan:"plus",orders:6,spent:942.5,blocked:false,phone:"",addr:1},
-  {id:"u4",name:"Grace Hopper",email:"grace@example.com",joined:"12 Dec 2026",last:"1 week ago",
-   plan:"free",orders:1,spent:149,blocked:false,phone:"",addr:1},
-  {id:"u5",name:"Chinedu Okafor",email:"chinedu@example.com",joined:"2 Nov 2026",
-   last:"2 weeks ago",plan:"free",orders:0,spent:0,blocked:true,phone:"+234 809 111 2233",addr:0}
+  docs:[["Homepage","/",9],["Explore & search","/browse",4],["Product page","/product",6],
+    ["Storefront","/store",3],["About","/about",2],["Contact","/contact",2],["FAQ","/faq",2],
+    ["Help","/help",2],["Returns policy","/returns",1],["Shipping policy","/shipping",1],
+    ["Privacy policy","/privacy",1],["Terms","/terms",1]
+  ].map((d,i)=>({id:"doc"+i,title:d[0],path:d[1],status:"published",sections:makeSections(d[2])})),
+
+  users:[
+    {id:"u1",name:"Hussenitolani",email:"hussenitolani5@gmail.com",joined:"25 Dec 2026",last:"just now",
+     plan:"free",orders:0,spent:0,blocked:false,phone:"",addr:0,notes:[]},
+    {id:"u2",name:"Asaphis",email:"asaphis.org@gmail.com",joined:"25 Dec 2026",last:"2 hours ago",
+     plan:"business",orders:3,spent:1284,blocked:false,phone:"+234 801 234 5678",addr:2,notes:[]},
+    {id:"u3",name:"Ada Lovelace",email:"ada@example.com",joined:"18 Dec 2026",last:"3 days ago",
+     plan:"plus",orders:6,spent:942.5,blocked:false,phone:"",addr:1,notes:[]},
+    {id:"u4",name:"Grace Hopper",email:"grace@example.com",joined:"12 Dec 2026",last:"1 week ago",
+     plan:"free",orders:1,spent:149,blocked:false,phone:"",addr:1,notes:[]},
+    {id:"u5",name:"Chinedu Okafor",email:"chinedu@example.com",joined:"2 Nov 2026",last:"2 weeks ago",
+     plan:"free",orders:0,spent:0,blocked:true,phone:"+234 809 111 2233",addr:0,notes:[]}
+  ],
+
+  orders:[
+    {id:"FX-1001",cust:"Ada Lovelace",email:"ada@example.com",total:379,pay:"paid",ful:"delivered",
+     date:"22 Dec",items:[["WH-1000XM5 Wireless Headphones",379,1]],log:[["Placed","22 Dec"]]},
+    {id:"FX-1002",cust:"Asaphis",email:"asaphis.org@gmail.com",total:868,pay:"paid",ful:"shipped",
+     date:"23 Dec",items:[["Galaxy Tab S9 11-inch",649,1],["AirFryer XXL 7.2L",219,1]],
+     log:[["Placed","23 Dec"],["Shipped","24 Dec · FX-TRK-9912"]]},
+    {id:"FX-1003",cust:"Grace Hopper",email:"grace@example.com",total:149,pay:"paid",ful:"processing",
+     date:"24 Dec",items:[["Linen Bedding Set — King",149,1]],log:[["Placed","24 Dec"]]},
+    {id:"FX-1004",cust:"Ada Lovelace",email:"ada@example.com",total:59,pay:"pending",ful:"processing",
+     date:"25 Dec",items:[["Ceramic Pour-Over Set",59,1]],log:[["Placed","25 Dec"]]}
+  ],
+
+  refunds:[{id:"rfd_1",order:"FX-0998",cust:"Ada Lovelace",amt:120,why:"Arrived damaged",
+    state:"recorded",by:"asaphis.org@gmail.com",at:"20 Dec"}],
+
+  payouts:[],
+  campaigns:[],
+  media:IMG.map((f,i)=>({id:"m"+i,name:f,url:MEDIA+f})),
+
+  errors:[
+    {id:"e1",at:"25 Dec 14:02",route:"/catalog/products",code:500,msg:"Catalogue feed timeout",
+     who:"hussenitolani5@gmail.com",trace:"Traceback (most recent call last)\n  File \"app.py\", line 812, in catalog\n    rows = feed(db)\nTimeoutError: catalogue feed exceeded 8s"},
+    {id:"e2",at:"24 Dec 09:11",route:"/checkout/place",code:503,msg:"Provider not configured",
+     who:"ada@example.com",trace:"CheckoutError: no payment provider configured\n  at checkout.place()"},
+    {id:"e3",at:"23 Dec 18:40",route:"/admin/media/upload",code:500,msg:"Unsupported image type",
+     who:"asaphis.org@gmail.com",trace:"ValueError: unsupported image type 'image/heic'"}
+  ],
+
+  audit:[["25 Dec 14:20","user.block","chinedu@example.com","abuse"],
+    ["25 Dec 14:05","order.refund","FX-0998","120.00 damaged"],
+    ["24 Dec 16:32","toggle.set","payments.transfer","off"],
+    ["24 Dec 11:02","catalog.update","OLED evo C4","price"],
+    ["23 Dec 09:15","user.impersonate","ada@example.com","support"]
+  ].map(a=>({at:a[0],act:a[1],target:a[2],detail:a[3]})),
+
+  settings:{name:"Ferixas",support:"help@ferixas.com",currency:"USD",locale:"en-US",
+    tax:7.5,freeOver:120,standard:6.5,express:14,emailProvider:"Resend",sender:""},
+
+  providers:{paystack:{connected:false,mode:"test",key:""},
+    flutterwave:{connected:false,mode:"test",key:""},stripe:{connected:false,mode:"test",key:""}},
+
+  team:[{id:"t1",email:"asaphis.org@gmail.com",role:"owner",protected:true}],
+
+  toggles:{checkout:true,promotions:true,"payments.card":true,"payments.transfer":false,
+    reviews:true,new_signups:true}
+};
+
+const TOGGLEDEFS=[
+  ["checkout","Checkout","Let customers place orders. Off refuses checkout with a clear message."],
+  ["promotions","Promotions","Show flash sales and campaign prices on the storefront."],
+  ["payments.card","Card payments","Offer card at checkout."],
+  ["payments.transfer","Bank transfer","Offer bank transfer at checkout."],
+  ["reviews","Product reviews","Let customers read and write reviews."],
+  ["new_signups","New sign-ups","Allow new customers to register."]
 ];
 
-const ORDERS=[
-  {id:"FX-1001",cust:"Ada Lovelace",email:"ada@example.com",total:379,pay:"paid",ful:"delivered",
-   date:"22 Dec",items:[["WH-1000XM5 Wireless Headphones",379,1]]},
-  {id:"FX-1002",cust:"Asaphis",email:"asaphis.org@gmail.com",total:868,pay:"paid",ful:"shipped",
-   date:"23 Dec",items:[["Galaxy Tab S9 11-inch",649,1],["AirFryer XXL 7.2L",219,1]]},
-  {id:"FX-1003",cust:"Grace Hopper",email:"grace@example.com",total:149,pay:"paid",ful:"processing",
-   date:"24 Dec",items:[["Linen Bedding Set — King",149,1]]},
-  {id:"FX-1004",cust:"Ada Lovelace",email:"ada@example.com",total:59,pay:"pending",ful:"processing",
-   date:"25 Dec",items:[["Ceramic Pour-Over Set",59,1]]}
-];
+const SECTION_TYPES=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
+  "product_carousel","brand_carousel","featured_stores","promo_slots","editorial","faq","richtext"];
 
-const REFUNDS=[{id:"rfd_1",order:"FX-0998",cust:"Ada Lovelace",amt:120,why:"Arrived damaged",
-  state:"recorded",by:"asaphis.org@gmail.com",at:"20 Dec"}];
+const SECTION_NAMES={hero_banner:"Hero banner",promo_strip:"Promo strip",category_grid:"Departments",
+  product_grid:"Product grid",hero_slim:"Slim banner",product_carousel:"Carousel",
+  brand_carousel:"Brands",featured_stores:"Featured stores",promo_slots:"Promo slots",
+  editorial:"Editorial",faq:"FAQ",richtext:"Rich text"};
 
-const TOGGLES=[
-  ["checkout","Checkout","Let customers place orders. Off refuses checkout with a clear message.",true],
-  ["promotions","Promotions","Show flash sales and campaign prices on the storefront.",true],
-  ["payments.card","Card payments","Offer card at checkout.",true],
-  ["payments.transfer","Bank transfer","Offer bank transfer at checkout.",false],
-  ["reviews","Product reviews","Let customers read and write reviews.",true],
-  ["new_signups","New sign-ups","Allow new customers to register.",true]
-];
+function makeSections(count){
+  const types=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
+    "product_carousel","brand_carousel","featured_stores","promo_slots"];
+  const out=[];
+  for(let i=0;i<count;i++){
+    const t=types[i%types.length];
+    out.push({id:"s"+i+"_"+Math.random().toString(36).slice(2,6),type:t,name:SECTION_NAMES[t],
+      heading:"Section "+(i+1),body:"",visible:true});
+  }
+  return out;
+}
 
-const ERRORS=[
-  {at:"25 Dec 14:02",route:"/catalog/products",code:500,msg:"Catalogue feed timeout",
-   who:"hussenitolani5@gmail.com"},
-  {at:"24 Dec 09:11",route:"/checkout/place",code:503,msg:"Provider not configured",
-   who:"ada@example.com"},
-  {at:"23 Dec 18:40",route:"/admin/media/upload",code:500,msg:"Unsupported image type",
-   who:"asaphis.org@gmail.com"}
-];
-
-const AUDIT=[
-  ["25 Dec 14:20","user.block","chinedu@example.com","abuse"],
-  ["25 Dec 14:05","order.refund","FX-0998","120.00 damaged"],
-  ["24 Dec 16:32","toggle.set","payments.transfer","off"],
-  ["24 Dec 11:02","catalog.update","OLED evo C4","price"],
-  ["23 Dec 09:15","user.impersonate","ada@example.com","support"]
-].map(a=>({at:a[0],act:a[1],target:a[2],detail:a[3]}));
-
-/* ── state ── */
+/* ══ state helpers ══ */
 const S={route:"overview",q:"",seg:"all",tab:0,stab:"general",viewAs:null,
-  page:null,sec:null,ptab:0,sw:{}};
-TOGGLES.forEach(t=>S.sw[t[0]]=t[3]);
+  doc:null,sec:null,ptab:0,prod:null,filter:"all",inv:"low"};
 
 const $=s=>document.querySelector(s);
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const m=n=>"$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
-let tt; function toast(x){const t=$("#toast");t.textContent=x;t.classList.add("on");
-  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2300);}
+let tt;
+function toast(x){const t=$("#toast");t.textContent=x;t.classList.add("on");
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400);}
 
+function log(act,target,detail){
+  const d=new Date();
+  const at=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})+" "+
+    d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  DB.audit.unshift({at,act,target,detail:detail||""});
+}
+
+/* ══ drawer + generic form ══ */
+function openDrawer(){$("#drawer").classList.add("on");$("#scrim").classList.add("on");}
+function closeDrawer(){$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");}
+
+function form(title,sub,fields,cta,onSave){
+  $("#dTitle").textContent=title; $("#dSub").textContent=sub||"";
+  $("#dBody").innerHTML=fields.map(f=>{
+    const id="f_"+f.k;
+    if(f.type==="area") return `<div class="fld"><label class="lab">${e(f.label)}</label>
+      <textarea id="${id}">${e(f.value)}</textarea></div>`;
+    if(f.type==="select") return `<div class="fld"><label class="lab">${e(f.label)}</label>
+      <select class="inp" id="${id}">${f.options.map(o=>
+        `<option ${o===f.value?"selected":""}>${e(o)}</option>`).join("")}</select></div>`;
+    return `<div class="fld"><label class="lab">${e(f.label)}</label>
+      <input class="inp" id="${id}" value="${e(f.value)}" placeholder="${e(f.ph||"")}"></div>`;
+  }).join("");
+  $("#dFoot").innerHTML=`<button class="btn full" id="fSave">${e(cta)}</button>`;
+  $("#fSave").onclick=()=>{
+    const v={}; fields.forEach(f=>{const el=$("#f_"+f.k); v[f.k]=el?el.value:"";});
+    onSave(v); closeDrawer(); render();
+  };
+  openDrawer();
+}
+
+function confirmDo(title,body,cta,onYes){
+  $("#dTitle").textContent=title; $("#dSub").textContent="";
+  $("#dBody").innerHTML=`<p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:0">${e(body)}</p>`;
+  $("#dFoot").innerHTML=`<button class="btn ghost" onclick="closeDrawer()">Cancel</button>
+    <button class="btn" id="cYes">${e(cta)}</button>`;
+  $("#cYes").onclick=()=>{onYes();closeDrawer();render();};
+  openDrawer();
+}
+
+/* ══ nav ══ */
 const NAV=[
   ["Platform",[["overview","Overview","◉"],["errors","Errors","▲"]]],
   ["Customers",[["customers","Customers","◍"]]],
@@ -451,416 +566,878 @@ const CRUMB={overview:"Platform",errors:"Platform",customers:"Customers",catalog
   "pages-edit":"Content",media:"Content",campaigns:"Content",orders:"Commerce",
   payments:"Commerce",refunds:"Commerce",payouts:"Commerce",settings:"Settings"};
 
-function go(r){ S.route=r; S.tab=0; closeDrawer(); render(); }
+function go(r){S.route=r;S.tab=0;closeDrawer();render();}
 
-const tag=(tone,txt)=>`<span class="tag ${tone}">${e(txt)}</span>`;
+/* ══ shared bits ══ */
+const tag=(t,x)=>`<span class="tag ${t}">${e(x)}</span>`;
 const kv=(k,v,tot)=>`<div class="kv${tot?" tot":""}"><span class="k">${e(k)}</span>
   <span class="v">${e(v)}</span></div>`;
 const none=(b,p,act)=>`<div class="blank"><div class="b">${e(b)}</div><p>${e(p)}</p>${act||""}</div>`;
 const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th class="${x[1]||""}">${e(x[0])}</th>`).join("")}
   </tr></thead><tbody>${rows.join("")}</tbody></table>`;
 
-/* ── pages ── */
+/* ══ Overview ══ */
 function vOverview(){
-  const rev=ORDERS.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);
+  const paid=DB.orders.filter(o=>o.pay==="paid");
+  const rev=paid.reduce((s,o)=>s+o.total,0);
   return `<div class="stats">
     <div class="stat lime"><div class="k">Revenue</div><div class="v">${m(rev)}</div>
-      <div class="d">paid orders</div></div>
-    <div class="stat"><div class="k">Orders</div><div class="v">${ORDERS.length}</div>
-      <div class="d">${ORDERS.filter(o=>o.pay==="pending").length} unpaid</div></div>
-    <div class="stat"><div class="k">Customers</div><div class="v">${USERS.length}</div>
-      <div class="d">${USERS.filter(u=>u.blocked).length} blocked</div></div>
-    <div class="stat"><div class="k">Errors</div><div class="v">${ERRORS.length}</div>
+      <div class="d">${paid.length} paid orders</div></div>
+    <div class="stat"><div class="k">Orders</div><div class="v">${DB.orders.length}</div>
+      <div class="d">${DB.orders.filter(o=>o.pay==="pending").length} unpaid</div></div>
+    <div class="stat"><div class="k">Customers</div><div class="v">${DB.users.length}</div>
+      <div class="d">${DB.users.filter(u=>u.blocked).length} blocked</div></div>
+    <div class="stat"><div class="k">Open errors</div><div class="v">${DB.errors.length}</div>
       <div class="d">needs attention</div></div></div>
   <div class="card"><div class="ch"><h2>Needs attention</h2>
-    <button class="btn ghost sm" onclick="go('errors')">All</button></div>
-    ${ERRORS.slice(0,2).map(x=>`<div class="trow" style="padding:13px 17px">
+    <button class="btn ghost sm" onclick="go('errors')">All errors</button></div>
+    ${DB.errors.length?DB.errors.slice(0,3).map(x=>`<div class="trow" style="padding:13px 17px">
       <div class="grow"><div class="l">${e(x.msg)}</div>
-      <div class="d">${e(x.route)} · ${e(x.who)}</div></div>${tag("bad",x.code)}</div>`).join("")}</div>
-  <div class="card"><div class="ch"><h2>The shop right now</h2>
+      <div class="d">${e(x.route)} · ${e(x.who)}</div></div>${tag("bad",x.code)}</div>`).join("")
+      :`<div class="cb"><p style="font-size:12px;color:var(--muted);padding:8px 0">
+        Nothing is failing. Errors appear here with the account that triggered them.</p></div>`}</div>
+  <div class="card"><div class="ch"><h2>Storefront pages</h2>
     <button class="btn ghost sm" onclick="go('pages')">Edit content</button></div>
-    <div class="cb">${DOCS.slice(0,4).map(d=>`<div class="trow">
+    <div class="cb">${DB.docs.slice(0,4).map(d=>`<div class="trow">
       <div class="grow"><div class="l">${e(d.title)}</div>
-      <div class="d">${e(d.path)} · ${d.count} sections</div></div>
-      ${tag("ok",d.status)}</div>`).join("")}</div></div>`;
+      <div class="d">${e(d.path)} · ${d.sections.length} sections</div></div>
+      <button class="callink" onclick="editPage('${d.id}')">Edit</button>
+      ${tag(d.status==="published"?"ok":"mut",d.status)}</div>`).join("")}</div></div>
+  <div class="card"><div class="ch"><h2>Latest orders</h2>
+    <button class="btn ghost sm" onclick="go('orders')">All orders</button></div>
+    <div class="cb">${DB.orders.slice(0,3).map(o=>`<div class="trow">
+      <div class="grow"><div class="l">${e(o.id)} · ${e(o.cust)}</div>
+      <div class="d">${e(o.date)} · ${o.items.length} item${o.items.length>1?"s":""}</div></div>
+      <b>${m(o.total)}</b>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</div>`).join("")}</div></div>`;
 }
 
+/* ══ Customers ══ */
 function vCustomers(){
   const q=S.q.toLowerCase();
-  let list=USERS.filter(u=>!q||u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  let list=DB.users.filter(u=>!q||u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)
+    ||(u.phone||"").toLowerCase().includes(q));
   if(S.seg==="blocked") list=list.filter(u=>u.blocked);
   if(S.seg==="vip") list=list.filter(u=>u.spent>600);
-  return `<div class="head"><div class="grow"><p>${USERS.length} accounts ·
-    ${USERS.filter(u=>u.blocked).length} blocked</p></div></div>
+  if(S.seg==="new") list=list.filter(u=>u.orders===0);
+  return `<div class="head"><div class="grow"><p>${DB.users.length} accounts ·
+    ${DB.users.filter(u=>u.blocked).length} blocked</p></div>
+    <button class="btn sm" onclick="newCustomer()">+ Add customer</button></div>
   <div class="search">🔍<input id="q1" placeholder="Search name, email or phone" value="${e(S.q)}"></div>
-  <div class="chips">${[["all","All"],["vip","VIP"],["blocked","Blocked"]].map(([k,l])=>
-    `<button class="chip ${S.seg===k?"on":""}" data-seg="${k}">${l}</button>`).join("")}</div>
+  <div class="chips">${[["all","All"],["new","Never ordered"],["vip","VIP"],["blocked","Blocked"]]
+    .map(([k,l])=>`<button class="chip ${S.seg===k?"on":""}" data-seg="${k}">${l}</button>`).join("")}</div>
   <div class="card">${list.length?tbl([["Customer"],["Signed up","hsm"],["Last login","hsm"],
     ["Plan","hsm"],["State"]],list.map(u=>`<tr data-cust="${u.id}">
       <td><div class="nm">${e(u.name)}</div><div class="sub">${e(u.email)}</div></td>
       <td class="hsm sub">${e(u.joined)}</td><td class="hsm sub">${e(u.last)}</td>
       <td class="hsm">${tag(u.plan==="free"?"mut":"ok",u.plan)}</td>
       <td>${u.blocked?tag("bad","Blocked"):tag("ok","Active")}</td></tr>`).join(""))
-    :none("Nothing matches that search","Try part of an email or clear the filter.",
-      `<button class="btn ghost sm" onclick="S.q='';S.seg='all';render()">Clear</button>`)}</div>`;
+    :none("Nothing matches that search","Try part of an email, or clear the filter.",
+      `<button class="btn ghost sm" onclick="S.q='';S.seg='all';render()">Clear filter</button>`)}</div>`;
+}
+
+function newCustomer(){
+  form("Add customer","Creates an account that can sign in immediately.",[
+    {k:"name",label:"Name",value:""},{k:"email",label:"Email",value:"",ph:"name@example.com"},
+    {k:"plan",label:"Plan",value:"free",type:"select",options:["free","plus","premium","business"]}
+  ],"Create account",v=>{
+    DB.users.unshift({id:"u"+Date.now(),name:v.name||"Unnamed",email:v.email,joined:"today",
+      last:"never",plan:v.plan,orders:0,spent:0,blocked:false,phone:"",addr:0,notes:[]});
+    log("user.create",v.email,v.plan); toast("Customer created");
+  });
 }
 
 function openCustomer(id){
-  const u=USERS.find(x=>x.id===id);
-  $("#dTitle").textContent=u.name; $("#dSub").textContent=u.email;
-  $("#dBody").innerHTML=`
-    <div class="row" style="margin-bottom:15px">${u.blocked?tag("bad","Blocked"):tag("ok","Active")}
-      ${tag(u.plan==="free"?"mut":"ok",u.plan+" plan")}</div>
+  const u=DB.users.find(x=>x.id===id);
+  $("#dTitle").textContent=u.name;$("#dSub").textContent=u.email;
+  $("#dBody").innerHTML=`<div class="row" style="margin-bottom:15px">
+      ${u.blocked?tag("bad","Blocked"):tag("ok","Active")}${tag(u.plan==="free"?"mut":"ok",u.plan)}
+      ${u.notes.length?tag("warn",u.notes.length+" notes"):""}</div>
     ${kv("Signed up",u.joined)}${kv("Last login",u.last)}${kv("Phone",u.phone||"—")}
     ${kv("Orders",u.orders)}${kv("Lifetime spend",m(u.spent))}${kv("Addresses",u.addr)}
     <div class="up" style="margin:18px 0 9px">Support actions</div>
     <div style="display:grid;gap:8px">
       <button class="btn ghost" onclick="viewAs('${u.id}')">👁 View as customer — read only</button>
       <button class="btn ghost" onclick="resetPw('${u.id}')">✉ Send password reset</button>
-      <button class="btn ghost" onclick="cyclePlan('${u.id}')">★ Change plan (now ${e(u.plan)})</button>
+      <button class="btn ghost" onclick="planUser('${u.id}')">★ Change plan — now ${e(u.plan)}</button>
+      <button class="btn ghost" onclick="addNote('${u.id}')">✎ Add internal note</button>
       <button class="btn ghost" style="${u.blocked?"":"border-color:#5c2b24;color:#f08a72"}"
-        onclick="blockUser('${u.id}')">${u.blocked?"✓ Unblock account":"⊗ Block account"}</button>
-    </div>`;
+        onclick="askBlock('${u.id}')">${u.blocked?"✓ Unblock account":"⊗ Block account"}</button>
+    </div>
+    ${u.notes.length?`<div class="up" style="margin:18px 0 8px">Notes</div>
+      ${u.notes.map(n=>`<div class="pick"><span>${e(n)}</span></div>`).join("")}`:""}`;
   $("#dFoot").innerHTML=`<button class="btn ghost full" onclick="closeDrawer()">Close</button>`;
   openDrawer();
 }
-function viewAs(id){S.viewAs=USERS.find(x=>x.id===id);closeDrawer();toast("Viewing as "+S.viewAs.name+" — read only");render();}
-function resetPw(id){toast("Reset link sent to "+USERS.find(x=>x.id===id).email);closeDrawer();}
-function cyclePlan(id){const u=USERS.find(x=>x.id===id);const o=["free","plus","premium","business"];
-  u.plan=o[(o.indexOf(u.plan)+1)%4];toast(u.name+" → "+u.plan);closeDrawer();render();}
-function blockUser(id){const u=USERS.find(x=>x.id===id);u.blocked=!u.blocked;
-  toast(u.blocked?u.name+" blocked · sessions ended":u.name+" unblocked");closeDrawer();render();}
+function viewAs(id){S.viewAs=DB.users.find(x=>x.id===id);closeDrawer();
+  log("user.impersonate",S.viewAs.email,"read-only");toast("Viewing as "+S.viewAs.name+" — read only");render();}
+function resetPw(id){const u=DB.users.find(x=>x.id===id);closeDrawer();
+  log("user.password_reset",u.email,"link sent");toast("Reset link sent to "+u.email);}
+function planUser(id){
+  const u=DB.users.find(x=>x.id===id);
+  form("Change plan",u.email,[{k:"plan",label:"Plan",value:u.plan,type:"select",
+    options:["free","plus","premium","business"]}],"Save plan",v=>{
+    u.plan=v.plan;log("user.plan",u.email,v.plan);toast(u.name+" → "+v.plan);});
+}
+function addNote(id){
+  const u=DB.users.find(x=>x.id===id);
+  form("Internal note",u.email,[{k:"n",label:"Note",value:"",type:"area"}],"Add note",v=>{
+    if(!v.n.trim())return; u.notes.unshift(v.n);log("user.note",u.email,v.n.slice(0,40));
+    toast("Note added");});
+}
+function askBlock(id){
+  const u=DB.users.find(x=>x.id===id);
+  if(u.blocked){ u.blocked=false;log("user.unblock",u.email,"");toast(u.name+" unblocked");
+    closeDrawer();render();return; }
+  form("Block "+u.name,"Their sessions end immediately and sign-in is refused.",[
+    {k:"why",label:"Reason",value:"",type:"area"}],"Block account",v=>{
+    u.blocked=true;log("user.block",u.email,v.why||"no reason");toast(u.name+" blocked · sessions ended");});
+}
 
-function vCatalog(){
+/* ══ Products ══ */
+function filteredProducts(){
   const q=S.q.toLowerCase();
-  const list=PRODUCTS.filter(p=>!q||p.title.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q));
-  return `<div class="head"><div class="grow"><p>${PRODUCTS.length} products ·
-    ${PRODUCTS.filter(p=>p.stock<=10).length} low stock</p></div>
-    <button class="btn sm" onclick="openProduct('p0')">+ Add product</button></div>
+  let list=DB.products.filter(p=>!q||p.title.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q));
+  if(S.filter==="low") list=list.filter(p=>p.stock<=10&&p.stock>0);
+  if(S.filter==="out") list=list.filter(p=>p.stock===0);
+  if(S.filter==="published") list=list.filter(p=>p.status==="published");
+  if(S.filter==="draft") list=list.filter(p=>p.status!=="published");
+  return list;
+}
+function vCatalog(){
+  const list=filteredProducts();
+  return `<div class="head"><div class="grow"><p>${DB.products.length} products ·
+    ${DB.products.filter(p=>p.stock<=10).length} low stock</p></div>
+    <button class="btn sm" onclick="newProduct()">+ Add product</button></div>
   <div class="search">🔍<input id="q2" placeholder="Search title or SKU" value="${e(S.q)}"></div>
-  <div class="chips">${["All","Published","Low stock","Out of stock"].map((l,i)=>
-    `<button class="chip ${i===0?"on":""}">${l}</button>`).join("")}</div>
-  <div class="card">${tbl([["Product"],["SKU","hsm"],["Price"],["Stock"],["Status","hsm"]],
-    list.map(p=>`<tr onclick="openProduct('${p.id}')">
+  <div class="chips">${[["all","All"],["published","Published"],["draft","Draft"],
+    ["low","Low stock"],["out","Out of stock"]].map(([k,l])=>
+    `<button class="chip ${S.filter===k?"on":""}" data-pf="${k}">${l}</button>`).join("")}</div>
+  <div class="card">${list.length?tbl([["Product"],["SKU","hsm"],["Price"],["Stock"],[""]],
+    list.map(p=>`<tr data-prod="${p.id}">
       <td><div class="row" style="flex-wrap:nowrap;gap:10px">
         <img src="${p.img}" width="38" height="38" style="border-radius:9px;object-fit:cover;flex:none" alt="">
-        <div style="min-width:0"><div class="nm" style="max-width:180px;overflow:hidden;
+        <div style="min-width:0"><div class="nm" style="max-width:170px;overflow:hidden;
           text-overflow:ellipsis;white-space:nowrap">${e(p.title)}</div>
-        <div class="sub">${e(p.cat)}</div></div></div></td>
+        <div class="sub">${e(p.cat)} · ${tag(p.status==="published"?"ok":"mut",p.status)}
+        </div></div></div></td>
       <td class="hsm sub">${p.sku}</td><td class="nowrap"><b>${m(p.price)}</b></td>
-      <td>${p.stock<=10?tag("warn",p.stock+" left"):p.stock}</td>
-      <td class="hsm">${tag("ok",p.status)}</td></tr>`).join(""))}</div>`;
+      <td>${p.stock===0?tag("bad","Out"):p.stock<=10?tag("warn",p.stock+" left"):p.stock}</td>
+      <td style="text-align:right"><span class="ib">›</span></td></tr>`).join(""))
+    :none("No product matches","Change the filter or search for something else.",
+      `<button class="btn ghost sm" onclick="S.q='';S.filter='all';render()">Clear</button>`)}</div>`;
 }
-
+function newProduct(){
+  form("Add product","It appears in the catalogue and the storefront feeds.",[
+    {k:"title",label:"Title",value:""},{k:"cat",label:"Category",value:"Electronics",
+      type:"select",options:DB.cats.map(c=>c.name)},
+    {k:"price",label:"Price",value:"0"},{k:"stock",label:"Stock",value:"0"}
+  ],"Create product",v=>{
+    const p={id:"p"+Date.now(),title:v.title||"Untitled",cat:v.cat,price:Number(v.price)||0,
+      was:null,stock:Number(v.stock)||0,img:MEDIA+IMG[Math.floor(Math.random()*IMG.length)],
+      sku:"FX-"+(1000+DB.products.length),status:"draft",desc:""};
+    DB.products.unshift(p);log("catalog.create",p.title,p.sku);toast("Product created");});
+}
 function openProduct(id){
-  S.page=PRODUCTS.find(p=>p.id===id); S.tab=0; renderProduct();
-  $("#dTitle").textContent=S.page.title; $("#dSub").textContent=S.page.sku;
-  openDrawer();
+  S.prod=DB.products.find(p=>p.id===id);S.tab=0;renderProduct();
+  $("#dTitle").textContent=S.prod.title;$("#dSub").textContent=S.prod.sku;openDrawer();
 }
 function renderProduct(){
-  const p=S.page, tabs=["Details","Pricing","Media","Placement"];
+  const p=S.prod,tabs=["Details","Pricing","Media","Placement"];
   $("#dBody").innerHTML=`<div class="tabs">${tabs.map((t,i)=>
-    `<button class="tb ${S.tab===i?"on":""}" onclick="S.tab=${i};renderProduct()">${t}</button>`).join("")}</div>
-    ${S.tab===0?`<div class="fld"><label class="lab">Title</label><input class="inp" value="${e(p.title)}"></div>
-      <div class="fld"><label class="lab">Category</label><input class="inp" value="${e(p.cat)}"></div>
+    `<button class="tb ${S.tab===i?"on":""}" data-ptab="${i}">${t}</button>`).join("")}</div>
+    ${S.tab===0?`<div class="fld"><label class="lab">Title</label>
+        <input class="inp" id="p_title" value="${e(p.title)}"></div>
+      <div class="fld"><label class="lab">Category</label>
+        <select class="inp" id="p_cat">${DB.cats.map(c=>
+        `<option ${c.name===p.cat?"selected":""}>${e(c.name)}</option>`).join("")}</select></div>
       <div class="fld"><label class="lab">Description</label>
-      <textarea>Premium ${e(p.title.toLowerCase())} from the Ferixas catalogue. Ships in 1–2 days.</textarea></div>`:""}
-    ${S.tab===1?`${kv("Price",m(p.price))}${kv("Compare at",p.was?m(p.was):"—")}
-      ${kv("Stock",p.stock)}${kv("Low-stock alert at",10)}
-      <div class="fld" style="margin-top:14px"><label class="lab">Adjust stock</label>
-      <input class="inp" placeholder="+10 or -3" onchange="toast('Stock adjustment recorded')"></div>`:""}
-    ${S.tab===2?`<img src="${p.img}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px" alt="">
-      <button class="btn ghost full" style="margin-top:10px" onclick="toast('Replace image')">Replace image</button>
-      <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px">
-      Saved as a relative path and resolved when rendered — changing host never breaks it.</p>`:""}
+        <textarea id="p_desc">${e(p.desc)}</textarea></div>
+      <div class="row"><div class="grow"><div class="l">Published</div>
+        <div class="d">Draft products stay hidden from the storefront.</div></div>
+        <div class="sw ${p.status==="published"?"on":""}" id="p_pub"></div></div>`:""}
+    ${S.tab===1?`<div class="fld"><label class="lab">Price</label>
+        <input class="inp" id="p_price" value="${p.price}"></div>
+      <div class="fld"><label class="lab">Compare at</label>
+        <input class="inp" id="p_was" value="${p.was??""}" placeholder="optional"></div>
+      <div class="fld"><label class="lab">Stock</label>
+        <input class="inp" id="p_stock" value="${p.stock}"></div>
+      ${kv("SKU",p.sku)}`:""}
+    ${S.tab===2?`<img src="${p.img}" style="width:100%;aspect-ratio:1;object-fit:cover;
+        border-radius:14px" alt="">
+      <div class="fld" style="margin-top:12px"><label class="lab">Image URL</label>
+        <input class="inp" id="p_img" value="${e(p.img)}"></div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.6">Stored as a relative path and
+      resolved when rendered, so changing host never breaks it.</p>`:""}
     ${S.tab===3?`<div class="up" style="margin-bottom:8px">Appears in</div>
       ${["Ferixas picks · product_grid","Just arrived · product_carousel","Electronics · category page"]
       .map(x=>`<div class="pick"><i></i><span>${e(x)}</span></div>`).join("")}`:""}`;
-  $("#dFoot").innerHTML=`<button class="btn full" onclick="toast('Product saved')">Save changes</button>`;
+  $("#dFoot").innerHTML=`<button class="btn full" id="pSave">Save changes</button>
+    <button class="btn ghost" id="pDel" style="border-color:#5c2b24;color:#f08a72">Delete</button>`;
+  $("#pSave").onclick=()=>{
+    if(S.tab===0){p.title=$("#p_title").value;p.cat=$("#p_cat").value;p.desc=$("#p_desc").value;
+      p.status=$("#p_pub").classList.contains("on")?"published":"draft";}
+    if(S.tab===1){p.price=Number($("#p_price").value)||0;
+      p.was=$("#p_was").value?Number($("#p_was").value):null;p.stock=Number($("#p_stock").value)||0;}
+    if(S.tab===2){p.img=$("#p_img").value;}
+    log("catalog.update",p.title,p.sku);toast("Product saved");closeDrawer();render();
+  };
+  $("#pDel").onclick=()=>confirmDo("Delete "+p.title,
+    "This removes the product from the catalogue and the storefront. It cannot be undone.",
+    "Delete product",()=>{DB.products=DB.products.filter(x=>x.id!==p.id);
+      log("catalog.delete",p.title,p.sku);toast("Product deleted");});
 }
 
+/* ══ Categories ══ */
 function vCategories(){
-  return `<div class="head"><div class="grow"><p>How the catalogue is grouped.</p></div>
-    <button class="btn sm" onclick="toast('New category')">+ New</button></div>
-  <div class="card"><div class="cb">${DEPTS.map(([slug,name,c])=>`<div class="trow">
-    <span style="color:var(--dim);cursor:grab">⠿</span>
-    <div class="grow"><div class="l">${e(name)}</div><div class="d">/${e(slug)}</div></div>
-    ${tag("mut",c+" products")}<div class="sw on"></div></div>`).join("")}</div></div>`;
+  return `<div class="head"><div class="grow"><p>How the catalogue is grouped. Order controls
+    the storefront chips.</p></div>
+    <button class="btn sm" onclick="newCat()">+ New category</button></div>
+  <div class="card"><div class="cb">${DB.cats.map((c,i)=>`<div class="trow">
+    <span style="color:var(--dim)">⠿</span>
+    <div class="grow"><div class="l">${e(c.name)}</div><div class="d">/${e(c.slug)} ·
+      ${DB.products.filter(p=>p.cat===c.name).length} products</div></div>
+    <div class="act">
+      <button class="ib" onclick="moveCat(${i},-1)">↑</button>
+      <button class="ib" onclick="moveCat(${i},1)">↓</button>
+      <button class="ib" onclick="editCat(${i})">✎</button>
+      <button class="ib danger" onclick="delCat(${i})">×</button></div>
+    <div class="sw ${c.visible?"on":""}" onclick="toggleCat(${i})"></div></div>`).join("")}</div></div>`;
+}
+function newCat(){
+  form("New category","Adds a department to the storefront.",[
+    {k:"name",label:"Name",value:""}],"Create category",v=>{
+    if(!v.name.trim())return;
+    DB.cats.push({slug:v.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name:v.name,visible:true});
+    log("cms.category.create",v.name,"");toast("Category created");});
+}
+function editCat(i){
+  const c=DB.cats[i];
+  form("Rename category",c.slug,[{k:"name",label:"Name",value:c.name}],"Save",v=>{
+    if(!v.name.trim())return; log("cms.category.update",c.name,v.name);c.name=v.name;toast("Saved");});
+}
+function delCat(i){
+  const c=DB.cats[i],count=DB.products.filter(p=>p.cat===c.name).length;
+  if(count){toast("Move its "+count+" products first");return;}
+  confirmDo("Delete "+c.name,"The category disappears from the storefront.","Delete",()=>{
+    DB.cats.splice(i,1);log("cms.category.delete",c.name,"");toast("Category deleted");});
+}
+function moveCat(i,d){
+  const j=i+d; if(j<0||j>=DB.cats.length)return;
+  const [x]=DB.cats.splice(i,1); DB.cats.splice(j,0,x); render();
+}
+function toggleCat(i){
+  DB.cats[i].visible=!DB.cats[i].visible;
+  log("cms.category.visibility",DB.cats[i].name,DB.cats[i].visible?"shown":"hidden");
+  toast(DB.cats[i].name+(DB.cats[i].visible?" shown":" hidden"));render();
 }
 
+/* ══ Brands ══ */
 function vBrands(){
-  return `<div class="head"><div class="grow"><p>${BRANDS.length} brands on the platform.</p></div>
-    <button class="btn sm" onclick="toast('New brand')">+ New</button></div>
-  <div class="mobs">${BRANDS.map(b=>`<div class="pm" onclick="toast('${e(b)} — edit')">
+  return `<div class="head"><div class="grow"><p>${DB.brands.length} brands.
+    Visible brands appear in the storefront carousel.</p></div>
+    <button class="btn sm" onclick="newBrand()">+ New brand</button></div>
+  <div class="mobs">${DB.brands.map((b,i)=>`<div class="pm">
     <div style="aspect-ratio:1;display:grid;place-items:center;background:var(--surf2);
-      font-family:Georgia,serif;font-style:italic;font-size:19px;color:var(--lime)">${e(b[0])}</div>
-    <div class="b"><b>${e(b)}</b><span style="font-size:10.5px;color:var(--muted)">Visible</span></div>
-  </div>`).join("")}</div>`;
+      font-family:Georgia,serif;font-style:italic;font-size:20px;color:var(--lime)">
+      ${e(b.name[0])}</div>
+    <div class="b"><b>${e(b.name)}</b>
+      <span style="font-size:10.5px;color:var(--muted)">${b.visible?"Visible":"Hidden"}</span>
+      <div class="act" style="margin-top:8px">
+        <button class="ib" onclick="editBrand(${i})">✎</button>
+        <button class="sw ${b.visible?"on":""}" style="margin-left:auto"
+          onclick="toggleBrand(${i})"></button>
+        <button class="ib danger" onclick="delBrand(${i})">×</button></div>
+    </div></div>`).join("")}</div>`;
 }
+function newBrand(){
+  form("New brand","Adds a brand to the storefront carousel.",[{k:"name",label:"Name",value:""}],
+    "Create brand",v=>{ if(!v.name.trim())return;
+    DB.brands.push({id:"b"+Date.now(),name:v.name,visible:true});
+    log("cms.brand.create",v.name,"");toast("Brand created");});
+}
+function editBrand(i){
+  const b=DB.brands[i];
+  form("Rename brand",b.name,[{k:"name",label:"Name",value:b.name}],"Save",v=>{
+    if(!v.name.trim())return;log("cms.brand.update",b.name,v.name);b.name=v.name;toast("Saved");});
+}
+function toggleBrand(i){const b=DB.brands[i];b.visible=!b.visible;
+  log("cms.brand.visibility",b.name,b.visible?"shown":"hidden");
+  toast(b.name+(b.visible?" shown":" hidden"));render();}
+function delBrand(i){const b=DB.brands[i];
+  confirmDo("Delete "+b.name,"It disappears from the storefront carousel.","Delete",()=>{
+    DB.brands.splice(i,1);log("cms.brand.delete",b.name,"");toast("Brand deleted");});}
 
+/* ══ Inventory ══ */
 function vInventory(){
-  const low=PRODUCTS.filter(p=>p.stock<=10).sort((a,b)=>a.stock-b.stock);
-  return `<div class="head"><div class="grow"><p>${low.length} products at or below the
-    low-stock threshold.</p></div></div>
-  <div class="card">${tbl([["Product"],["On hand"],["Threshold"],["State"]],
-    low.map(p=>`<tr onclick="toast('Adjust stock: '+${JSON.stringify(p.title)})">
+  let list=DB.products.slice().sort((a,b)=>a.stock-b.stock);
+  if(S.inv==="low") list=list.filter(p=>p.stock<=10&&p.stock>0);
+  if(S.inv==="out") list=list.filter(p=>p.stock===0);
+  return `<div class="head"><div class="grow"><p>${DB.products.filter(p=>p.stock<=10).length}
+    products at or below the low-stock threshold.</p></div></div>
+  <div class="chips">${[["low","Low stock"],["out","Out of stock"],["all","Everything"]]
+    .map(([k,l])=>`<button class="chip ${S.inv===k?"on":""}" data-inv="${k}">${l}</button>`).join("")}</div>
+  <div class="card">${list.length?tbl([["Product"],["On hand"],["Threshold"],["State"],[""]],
+    list.map(p=>`<tr>
       <td><div class="nm">${e(p.title)}</div><div class="sub">${p.sku}</div></td>
       <td><b>${p.stock}</b></td><td class="sub">10</td>
-      <td>${p.stock===0?tag("bad","Out"):tag("warn","Low")}</td></tr>`).join(""))}</div>`;
+      <td>${p.stock===0?tag("bad","Out"):p.stock<=10?tag("warn","Low"):tag("ok","In stock")}</td>
+      <td style="text-align:right"><button class="btn ghost sm"
+        onclick="adjustStock('${p.id}')">Adjust</button></td></tr>`).join(""))
+    :none("Nothing needs restocking","Every product is above the low-stock threshold.","")}</div>`;
+}
+function adjustStock(id){
+  const p=DB.products.find(x=>x.id===id);
+  form("Adjust stock",p.title+" · now "+p.stock,[
+    {k:"d",label:"Change (+10 or -3)",value:""},{k:"why",label:"Reason",value:"",type:"area"}
+  ],"Apply",v=>{
+    const d=parseInt(v.d,10); if(isNaN(d)){toast("Enter a number");return;}
+    p.stock=Math.max(0,p.stock+d);
+    log("inventory.adjust",p.title,(d>0?"+":"")+d+" → "+p.stock+(v.why?" · "+v.why:""));
+    toast(p.title+" now "+p.stock);});
 }
 
-/* ── CMS: pages list + real three-pane editor ── */
+/* ══ Pages + editor (CMS) ══ */
 function vPages(){
-  return `<div class="head"><div class="grow"><p>${DOCS.length} pages control every screen of the
-    storefront.</p></div></div>
-  <div class="card">${tbl([["Page"],["Address","hsm"],["Sections"],["Status"]],
-    DOCS.map(d=>`<tr onclick="editPage('${d.id}')">
+  return `<div class="head"><div class="grow"><p>${DB.docs.length} pages control every screen of the
+    storefront.</p></div>
+    <button class="btn sm" onclick="newPage()">+ New page</button></div>
+  <div class="card">${tbl([["Page"],["Address","hsm"],["Sections"],["State"],[""]],
+    DB.docs.map(d=>`<tr>
       <td class="nm">${e(d.title)}</td><td class="hsm sub">${e(d.path)}</td>
-      <td>${d.count}</td><td>${tag("ok",d.status)}</td></tr>`).join(""))}</div>`;
+      <td>${d.sections.length}</td>
+      <td>${tag(d.status==="published"?"ok":"mut",d.status)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="ib" onclick="editPage('${d.id}')">✎</button>
+        <button class="ib" onclick="dupPage('${d.id}')">⧉</button>
+        <button class="ib" onclick="togglePublish('${d.id}')">${d.status==="published"?"◌":"◉"}</button>
+      </td></tr>`).join(""))}</div>`;
 }
-
+function newPage(){
+  form("New page","A new document you can fill with sections.",[
+    {k:"title",label:"Title",value:""},{k:"path",label:"Address",value:"/",ph:"/new-page"}
+  ],"Create page",v=>{ if(!v.title.trim())return;
+    const d={id:"doc"+Date.now(),title:v.title,path:v.path||"/",status:"draft",sections:[]};
+    DB.docs.push(d);log("cms.page.create",d.title,d.path);toast("Page created");});
+}
+function dupPage(id){
+  const d=DB.docs.find(x=>x.id===id);
+  const copy={id:"doc"+Date.now(),title:d.title+" copy",path:d.path+"-copy",status:"draft",
+    sections:d.sections.map(s=>({...s,id:"s"+Math.random().toString(36).slice(2,8)}))};
+  DB.docs.push(copy);log("cms.page.duplicate",d.title,copy.title);toast("Page duplicated");
+}
+function togglePublish(id){
+  const d=DB.docs.find(x=>x.id===id);
+  d.status=d.status==="published"?"draft":"published";
+  log("cms.page.publish",d.title,d.status);toast(d.title+" → "+d.status);render();
+}
 function editPage(id){
-  const d=DOCS.find(x=>x.id===id);
-  S.page=d; S.sec=SECTIONS[0]; S.ptab=0; go("pages-edit");
+  S.doc=DB.docs.find(x=>x.id===id);
+  S.sec=S.doc.sections[0]||null; S.ptab=0; go("pages-edit");
 }
-
 function vPageEditor(){
-  const d=S.page||DOCS[0];
-  const secs=d.id==="doc0"?SECTIONS:SECTIONS.slice(0,Math.min(d.count,6));
-  const sel=S.sec&&secs.find(s=>s.id===S.sec.id)?S.sec:secs[0];
-  S.sec=sel;
+  const d=S.doc||DB.docs[0]; S.doc=d;
+  const secs=d.sections;
+  if(!S.sec||!secs.find(s=>s.id===S.sec.id)) S.sec=secs[0]||null;
+  const sel=S.sec;
   return `<div class="head"><div class="grow">
-      <p>${e(d.path)} · ${secs.length} sections · editing changes the live storefront on publish</p></div>
+      <p>${e(d.path)} · ${secs.length} sections · ${e(d.status)} — publish changes the live storefront</p></div>
     <button class="btn ghost sm" onclick="go('pages')">← All pages</button>
-    <button class="btn sm" onclick="toast('Published — storefront updated')">Publish</button></div>
+    <button class="btn ghost sm" onclick="addSection()">+ Section</button>
+    <button class="btn sm" onclick="publishPage()">Publish</button></div>
   <div class="editor">
     <div class="pane"><div class="ph"><span class="up">Sections</span>
-      <button class="btn ghost sm" style="height:26px;padding:0 9px;font-size:10px"
-        onclick="toast('Add section — pick a family')">+</button></div>
-      <div class="seclist">${secs.map(s=>`<div class="sec ${s.id===sel.id?"on":""}"
-        onclick="pickSection('${s.id}')"><span class="g">⠿</span>
+      <span style="font-size:10px;color:var(--dim)">${secs.length}</span></div>
+      <div class="seclist">${secs.length?secs.map((s,i)=>`<div class="sec ${sel&&s.id===sel.id?"on":""}"
+        data-sec="${s.id}"><span class="g">⠿</span>
         <div class="t"><b>${e(s.name)}</b><span>${e(s.type)}</span></div>
-        <span class="eye" onclick="event.stopPropagation();toggleSection('${s.id}')">
-          ${s.visible?"◉":"◌"}</span></div>`).join("")}</div></div>
+        <button class="ib" style="width:24px;height:24px;font-size:10px"
+          onclick="event.stopPropagation();moveSec('${s.id}',-1)">↑</button>
+        <button class="ib" style="width:24px;height:24px;font-size:10px"
+          onclick="event.stopPropagation();moveSec('${s.id}',1)">↓</button>
+        <span class="eye" onclick="event.stopPropagation();toggleSec('${s.id}')">
+          ${s.visible?"◉":"◌"}</span></div>`).join("")
+        :`<div class="blank" style="padding:26px 14px"><div class="b" style="font-size:12px">
+          No sections yet</div><p style="font-size:11px">Add one to start building this page.</p></div>`}</div></div>
 
     <div class="pane"><div class="ph"><span class="up">Live preview</span>
-      <span style="font-size:10px;color:var(--dim)">desktop · mobile</span></div>
+      <span style="font-size:10px;color:var(--dim)">built from these sections</span></div>
       <div class="canvas"><div class="frame"><div class="fr-top"><i></i></div>
-        <div class="fr-body">
-          <div class="fr-hero"><b>${e(secs[0]?.heading||"Everything you need")}</b>
-            <span>${e(secs[0]?.body||"")}</span></div>
-          <div class="fr-strip">free delivery over $120</div>
-          <div class="fr-h"><b>Departments</b><span>see all</span></div>
-          <div class="fr-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="fr-h"><b>Ferixas picks</b><span>best sellers</span></div>
-          <div class="fr-prod"><div><i></i><b>WH-1000XM5</b><span>$379</span></div>
-            <div><i></i><b>Galaxy Tab S9</b><span>$649</span></div></div>
-          <div class="fr-h"><b>Brands</b><span>8 verified</span></div>
-          <div class="fr-circle"><i></i><i></i><i></i><i></i></div>
-          <div class="fr-line" style="width:58%"></div>
-        </div></div></div></div>
+        <div class="fr-body">${renderPreview(secs)}</div></div></div></div>
 
     <div class="pane"><div class="ptabs">${["Content","Layout","Products","Schedule"]
-        .map((t,i)=>`<button class="ptab ${S.ptab===i?"on":""}"
-        onclick="S.ptab=${i};render()">${t}</button>`).join("")}</div>
-      <div class="props">
-        ${S.ptab===0?`<div class="up" style="margin-bottom:9px">${e(sel.type)}</div>
-          <div class="fld"><label class="lab">Label</label>
-            <input class="inp" value="${e(sel.name)}"></div>
-          <div class="fld"><label class="lab">Heading</label>
-            <input class="inp" value="${e(sel.heading)}"></div>
-          <div class="fld"><label class="lab">Body</label>
-            <textarea>${e(sel.body)}</textarea></div>
-          <div class="fld"><label class="lab">Call to action</label>
-            <input class="inp" value="Shop the sale"></div>`:""}
-        ${S.ptab===1?`<div class="fld"><label class="lab">Layout</label>
-            <input class="inp" value="Full width · image left"></div>
-          <div class="fld"><label class="lab">Background</label>
-            <input class="inp" value="Surface"></div>
-          <div class="fld"><label class="lab">Spacing</label>
-            <input class="inp" value="Comfortable"></div>
-          <div class="row" style="margin-top:10px"><div class="grow"><div class="l">Visible</div>
-            <div class="d">Hidden sections stay configured but do not render.</div></div>
-            <div class="sw ${sel.visible?"on":""}" onclick="toggleSection('${sel.id}')"></div></div>`:""}
-        ${S.ptab===2?`<div class="up" style="margin-bottom:8px">Source</div>
-          <div class="pick"><i></i><span>Automatic · best sellers</span></div>
-          <div class="pick"><i></i><span>Automatic · newest arrivals</span></div>
-          <div class="pick"><i></i><span>Manual selection</span></div>
-          <div class="up" style="margin:14px 0 8px">Included now</div>
-          ${PRODUCTS.slice(0,3).map(p=>`<div class="pick"><img src="${p.img}" width="24" height="24"
-            style="border-radius:6px;object-fit:cover" alt=""><span>${e(p.title)}</span></div>`).join("")}`:""}
-        ${S.ptab===3?`<div class="fld"><label class="lab">Starts</label>
-            <input class="inp" value="Always"></div>
-          <div class="fld"><label class="lab">Ends</label><input class="inp" value="Never"></div>
-          <p style="font-size:11px;color:var(--muted);line-height:1.6">
-          Scheduled sections render only inside the window.</p>`:""}
-        <button class="btn full" style="margin-top:12px" onclick="toast('Section saved')">
-          Save section</button>
+        .map((t,i)=>`<button class="ptab ${S.ptab===i?"on":""}" data-ptab2="${i}">${t}</button>`).join("")}</div>
+      <div class="props">${sel?propsFor(sel):`<p style="font-size:11.5px;color:var(--muted)">
+        Add a section to edit its properties.</p>`}
       </div></div>
   </div>`;
 }
-function pickSection(id){S.sec=SECTIONS.find(s=>s.id===id);render();}
-function toggleSection(id){const s=SECTIONS.find(x=>x.id===id);s.visible=!s.visible;
-  toast(s.name+(s.visible?" shown":" hidden"));render();}
-
-function vMedia(){
-  return `<div class="head"><div class="grow"><p>60 files, stored locally and served from the site.</p></div>
-    <button class="btn sm" onclick="toast('Upload')">Upload</button></div>
-  <div class="search">🔍<input placeholder="Search filename or tag"></div>
-  <div class="mobs">${PRODUCTS.map(p=>`<div class="pm" onclick="toast('${e(p.img.split('/').pop())}')">
-    <img src="${p.img}" alt=""><div class="b"><b style="min-height:auto;font-size:10.5px">
-    ${e(p.img.split("/").pop())}</b></div></div>`).join("")}</div>`;
+function renderPreview(secs){
+  const vis=secs.filter(s=>s.visible);
+  if(!vis.length) return `<div style="padding:24px 10px;text-align:center;color:#5d6152;font-size:9px">
+    This page is empty. Sections you add appear here.</div>`;
+  return vis.slice(0,7).map(s=>{
+    if(s.type==="hero_banner"||s.type==="hero_slim")
+      return `<div class="fr-hero"><b>${e(s.heading||s.name)}</b><span>${e(s.body||"")}</span></div>`;
+    if(s.type==="promo_strip")
+      return `<div class="fr-strip">${e(s.heading||"free delivery over $120")}</div>`;
+    if(s.type==="category_grid")
+      return `<div class="fr-h"><b>${e(s.heading||"Departments")}</b><span>see all</span></div>
+        <div class="fr-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
+    if(s.type==="product_grid"||s.type==="product_carousel")
+      return `<div class="fr-h"><b>${e(s.heading||"Products")}</b><span>${e(s.body||"automatic")}</span></div>
+        <div class="fr-prod"><div><i></i><b>WH-1000XM5</b><span>$379</span></div>
+        <div><i></i><b>Galaxy Tab S9</b><span>$649</span></div></div>`;
+    if(s.type==="brand_carousel")
+      return `<div class="fr-h"><b>${e(s.heading||"Brands")}</b><span>8 verified</span></div>
+        <div class="fr-circle"><i></i><i></i><i></i><i></i></div>`;
+    return `<div class="fr-h"><b>${e(s.heading||s.name)}</b><span>${e(s.type)}</span></div>
+      <div class="fr-line" style="width:64%"></div>`;
+  }).join("");
+}
+function propsFor(sel){
+  if(S.ptab===0) return `<div class="up" style="margin-bottom:9px">${e(sel.type)}</div>
+    <div class="fld"><label class="lab">Label</label>
+      <input class="inp" id="s_name" value="${e(sel.name)}"></div>
+    <div class="fld"><label class="lab">Heading</label>
+      <input class="inp" id="s_head" value="${e(sel.heading)}"></div>
+    <div class="fld"><label class="lab">Body</label>
+      <textarea id="s_body">${e(sel.body)}</textarea></div>
+    <button class="btn full" onclick="saveSec('${sel.id}')">Save section</button>
+    <button class="btn ghost full" style="margin-top:8px;border-color:#5c2b24;color:#f08a72"
+      onclick="delSec('${sel.id}')">Delete section</button>`;
+  if(S.ptab===1) return `<div class="fld"><label class="lab">Width</label>
+      <select class="inp" id="s_w"><option>Full width</option><option>Contained</option></select></div>
+    <div class="fld"><label class="lab">Background</label>
+      <select class="inp" id="s_bg"><option>Surface</option><option>Dark</option><option>Lime</option></select></div>
+    <div class="row" style="margin-top:6px"><div class="grow"><div class="l">Visible</div>
+      <div class="d">Hidden sections keep their settings but do not render.</div></div>
+      <div class="sw ${sel.visible?"on":""}" onclick="toggleSec('${sel.id}')"></div></div>`;
+  if(S.ptab===2) return `<div class="up" style="margin-bottom:8px">Source</div>
+    <div class="pick"><i></i><span>Automatic · best sellers</span></div>
+    <div class="pick"><i></i><span>Automatic · newest arrivals</span></div>
+    <div class="pick"><i></i><span>Manual selection</span></div>
+    <div class="up" style="margin:14px 0 8px">Included now</div>
+    ${DB.products.slice(0,3).map(p=>`<div class="pick"><img src="${p.img}" width="24" height="24"
+      style="border-radius:6px;object-fit:cover" alt=""><span>${e(p.title)}</span></div>`).join("")}`;
+  return `<div class="fld"><label class="lab">Starts</label><input class="inp" value="Always"></div>
+    <div class="fld"><label class="lab">Ends</label><input class="inp" value="Never"></div>
+    <p style="font-size:11px;color:var(--muted);line-height:1.6">Scheduled sections render only
+    inside this window.</p>`;
+}
+function addSection(){
+  const d=S.doc;
+  form("Add section","Pick a type — you set its content next.",[
+    {k:"type",label:"Type",value:"hero_banner",type:"select",options:SECTION_TYPES}
+  ],"Add section",v=>{
+    const s={id:"s"+Math.random().toString(36).slice(2,8),type:v.type,name:SECTION_NAMES[v.type],
+      heading:"",body:"",visible:true};
+    d.sections.push(s); S.sec=s; S.ptab=0;
+    log("cms.section.create",d.title,v.type); toast("Section added");});
+}
+function saveSec(id){
+  const s=S.doc.sections.find(x=>x.id===id);
+  s.name=$("#s_name").value; s.heading=$("#s_head").value; s.body=$("#s_body").value;
+  log("cms.section.update",S.doc.title,s.type); toast("Section saved"); render();
+}
+function delSec(id){
+  const d=S.doc,s=d.sections.find(x=>x.id===id);
+  confirmDo("Delete section","It is removed from this page and stops rendering.","Delete",()=>{
+    d.sections=d.sections.filter(x=>x.id!==id); S.sec=d.sections[0]||null;
+    log("cms.section.delete",d.title,s.type); toast("Section deleted");});
+}
+function moveSec(id,dir){
+  const d=S.doc, i=d.sections.findIndex(x=>x.id===id), j=i+dir;
+  if(j<0||j>=d.sections.length)return;
+  const [x]=d.sections.splice(i,1); d.sections.splice(j,0,x);
+  log("cms.section.reorder",d.title,dir<0?"up":"down"); render();
+}
+function toggleSec(id){
+  const s=S.doc.sections.find(x=>x.id===id);
+  s.visible=!s.visible; log("cms.section.visibility",S.doc.title,s.visible?"shown":"hidden");
+  toast(s.name+(s.visible?" shown":" hidden")); render();
+}
+function publishPage(){
+  const d=S.doc; d.status="published";
+  log("cms.page.publish",d.title,"published"); toast("Published — storefront updated"); render();
 }
 
+/* ══ Media ══ */
+function vMedia(){
+  return `<div class="head"><div class="grow"><p>${DB.media.length} files, stored locally and
+    served from the site.</p></div>
+    <button class="btn sm" onclick="uploadMedia()">Upload</button></div>
+  <div class="search">🔍<input id="q3" placeholder="Search filename" value="${e(S.q)}"></div>
+  <div class="mobs">${DB.media.filter(x=>!S.q||x.name.toLowerCase().includes(S.q.toLowerCase()))
+    .map((f,i)=>`<div class="pm"><img src="${f.url}" alt="">
+    <div class="b"><b style="min-height:auto;font-size:10px">${e(f.name)}</b>
+      <div class="act" style="margin-top:7px">
+        <button class="ib" onclick="toast('Copied')">⧉</button>
+        <button class="ib danger" onclick="delMedia('${f.id}')">×</button></div></div></div>`).join("")}</div>`;
+}
+function uploadMedia(){
+  form("Upload media","In this prototype a file is added to the library.",[
+    {k:"name",label:"Filename",value:"new-image.jpg"}],"Add file",v=>{
+    DB.media.unshift({id:"m"+Date.now(),name:v.name||"upload.jpg",
+      url:MEDIA+IMG[Math.floor(Math.random()*IMG.length)]});
+    log("media.upload",v.name,"");toast("File added");});
+}
+function delMedia(id){
+  const f=DB.media.find(x=>x.id===id);
+  confirmDo("Delete "+f.name,"Anything using this file will show nothing until it is replaced.",
+    "Delete",()=>{DB.media=DB.media.filter(x=>x.id!==id);log("media.delete",f.name,"");
+    toast("File deleted");});
+}
+
+/* ══ Campaigns ══ */
 function vCampaigns(){
   return `<div class="head"><div class="grow"><p>Flash sales and scheduled promotions.</p></div>
-    <button class="btn sm" onclick="toast('New campaign')">+ New</button></div>
-  <div class="card">${none("No campaign running","Create a flash sale to show a countdown and campaign prices on the storefront.","")}</div>`;
+    <button class="btn sm" onclick="newCampaign()">+ New campaign</button></div>
+  ${DB.campaigns.length?`<div class="card">${tbl([["Campaign"],["Window"],["Discount"],["State"],[""]],
+    DB.campaigns.map(c=>`<tr><td class="nm">${e(c.name)}</td><td class="sub">${e(c.window)}</td>
+      <td><b>${c.discount}%</b></td>
+      <td>${c.live?tag("ok","Live"):tag("mut","Scheduled")}</td>
+      <td style="text-align:right"><div class="act">
+        <button class="sw ${c.live?"on":""}" onclick="toggleCampaign('${c.id}')"></button>
+        <button class="ib danger" onclick="delCampaign('${c.id}')">×</button></div></td></tr>`).join(""))}</div>`
+  :`<div class="card">${none("No campaign running",
+    "Create a flash sale to show a countdown and campaign prices on the storefront.",
+    `<button class="btn sm" onclick="newCampaign()">Create campaign</button>`)}</div>`}`;
+}
+function newCampaign(){
+  form("New campaign","Runs in the window you pick.",[
+    {k:"name",label:"Name",value:""},{k:"discount",label:"Discount %",value:"10"},
+    {k:"window",label:"Window",value:"Today → 7 days"}
+  ],"Create",v=>{ if(!v.name.trim())return;
+    DB.campaigns.push({id:"c"+Date.now(),name:v.name,discount:v.discount,
+      window:v.window,live:false});
+    log("promotions.create",v.name,v.discount+"%");toast("Campaign created");});
+}
+function toggleCampaign(id){
+  const c=DB.campaigns.find(x=>x.id===id); c.live=!c.live;
+  log("promotions.state",c.name,c.live?"live":"paused");
+  toast(c.name+(c.live?" is live":" paused"));render();
+}
+function delCampaign(id){
+  const c=DB.campaigns.find(x=>x.id===id);
+  confirmDo("Delete "+c.name,"It stops applying to the storefront.","Delete",()=>{
+    DB.campaigns=DB.campaigns.filter(x=>x.id!==id);log("promotions.delete",c.name,"");
+    toast("Campaign deleted");});
 }
 
+/* ══ Orders ══ */
+const FUL=["processing","shipped","delivered","cancelled"];
 function vOrders(){
-  return `<div class="head"><div class="grow"><p>${ORDERS.length} orders ·
-    ${m(ORDERS.reduce((s,o)=>s+o.total,0))} total</p></div></div>
-  <div class="search">🔍<input placeholder="Search order or email"></div>
+  return `<div class="head"><div class="grow"><p>${DB.orders.length} orders ·
+    ${m(DB.orders.reduce((s,o)=>s+o.total,0))} total</p></div></div>
+  <div class="search">🔍<input id="q4" placeholder="Search order or email" value="${e(S.q)}"></div>
   <div class="card">${tbl([["Order"],["Customer","hsm"],["Total"],["Payment"],["Fulfilment","hsm"]],
-    ORDERS.map(o=>`<tr onclick="openOrder('${o.id}')"><td class="nm">${e(o.id)}</td>
+    DB.orders.filter(o=>!S.q||o.id.toLowerCase().includes(S.q.toLowerCase())
+      ||o.email.toLowerCase().includes(S.q.toLowerCase()))
+    .map(o=>`<tr data-order="${o.id}"><td class="nm">${e(o.id)}</td>
       <td class="hsm sub">${e(o.cust)}</td><td><b>${m(o.total)}</b></td>
-      <td>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</td>
+      <td>${tag(o.pay==="paid"?"ok":o.pay==="refunded"?"warn":"warn",o.pay)}</td>
       <td class="hsm">${tag("mut",o.ful)}</td></tr>`).join(""))}</div>`;
 }
-
 function openOrder(id){
-  const o=ORDERS.find(x=>x.id===id);
-  $("#dTitle").textContent=o.id; $("#dSub").textContent=o.cust+" · "+o.date;
+  const o=DB.orders.find(x=>x.id===id);
+  $("#dTitle").textContent=o.id;$("#dSub").textContent=o.cust+" · "+o.date;
   $("#dBody").innerHTML=`<div class="row" style="margin-bottom:13px">
       ${tag(o.pay==="paid"?"ok":"warn",o.pay)}${tag("mut",o.ful)}</div>
     ${o.items.map(i=>kv(i[0]+" ×"+i[2],m(i[1]))).join("")}
     ${kv("Delivery","Free")}${kv("Total",m(o.total),true)}
     <div class="up" style="margin:16px 0 8px">Timeline</div>
-    <div class="trow"><div class="grow"><div class="l">Order placed</div>
-      <div class="d">${e(o.date)}</div></div></div>
-    ${o.ful!=="processing"?`<div class="trow"><div class="grow">
-      <div class="l">Marked ${e(o.ful)}</div>
-      <div class="d">by asaphis.org@gmail.com</div></div></div>`:""}
-    <div style="display:grid;gap:8px;margin-top:15px">
-      <button class="btn ghost" onclick="toast('Marked shipped · tracking saved')">Mark shipped</button>
-      <button class="btn ghost" onclick="refundFor('${o.id}')">↩ Refund this order</button>
-      <button class="btn ghost" onclick="toast('Confirmation resent')">Resend confirmation</button>
+    ${o.log.map(([t,w])=>`<div class="trow"><div class="grow"><div class="l">${e(t)}</div>
+      <div class="d">${e(w)}</div></div></div>`).join("")}
+    <div class="up" style="margin:16px 0 8px">Actions</div>
+    <div style="display:grid;gap:8px">
+      ${o.ful==="processing"?`<button class="btn ghost" onclick="advance('${o.id}','shipped')">
+        Mark shipped</button>`:""}
+      ${o.ful==="shipped"?`<button class="btn ghost" onclick="advance('${o.id}','delivered')">
+        Mark delivered</button>`:""}
+      ${o.pay==="paid"?`<button class="btn ghost" onclick="refundFor('${o.id}')">
+        ↩ Refund this order</button>`:""}
+      ${o.ful!=="cancelled"&&o.pay!=="refunded"?`<button class="btn ghost"
+        style="border-color:#5c2b24;color:#f08a72" onclick="cancelOrder('${o.id}')">
+        Cancel order</button>`:""}
+      <button class="btn ghost" onclick="toast('Confirmation sent to '+${JSON.stringify(o.email)})">
+        Resend confirmation</button>
     </div>`;
   $("#dFoot").innerHTML=`<button class="btn ghost full" onclick="closeDrawer()">Close</button>`;
   openDrawer();
 }
+function advance(id,to){
+  const o=DB.orders.find(x=>x.id===id); o.ful=to;
+  o.log.push([to[0].toUpperCase()+to.slice(1),"just now"]);
+  log("order."+to,o.id,""); toast("Order "+to); closeDrawer(); render();
+}
+function cancelOrder(id){
+  const o=DB.orders.find(x=>x.id===id);
+  confirmDo("Cancel "+o.id,"The order is cancelled and the customer is told.","Cancel order",()=>{
+    o.ful="cancelled"; o.log.push(["Cancelled","just now"]);
+    log("order.cancel",o.id,""); toast("Order cancelled");});
+}
 function refundFor(id){
-  const o=ORDERS.find(x=>x.id===id);
+  const o=DB.orders.find(x=>x.id===id);
   if(o.pay!=="paid"){toast("Never paid — nothing to refund");return;}
-  $("#dTitle").textContent="Refund "+o.id; $("#dSub").textContent=m(o.total)+" paid";
-  $("#dBody").innerHTML=`${kv("Order total",m(o.total))}${kv("Already refunded","—")}
-    <div class="fld" style="margin-top:14px"><label class="lab">Amount</label>
-      <input class="inp" value="${o.total}"></div>
-    <div class="fld"><label class="lab">Reason</label>
-      <input class="inp" value="Arrived damaged"></div>
-    <div style="background:rgba(205,244,63,.07);border:1px solid rgba(205,244,63,.28);
-      border-radius:13px;padding:12px;font-size:11.5px;line-height:1.65;color:#d9e7ab;margin-top:12px">
-      No payment provider is connected. This records the refund and marks the order refunded —
-      <b>no money moves</b> until a provider is set up in Settings.</div>`;
-  $("#dFoot").innerHTML=`<button class="btn full"
-    onclick="toast('Refund recorded — no money moved');closeDrawer()">Record refund</button>`;
+  const already=DB.refunds.filter(r=>r.order===o.id).reduce((s,r)=>s+r.amt,0);
+  const left=Math.round((o.total-already)*100)/100;
+  form("Refund "+o.id,m(o.total)+" paid · "+m(left)+" refundable",[
+    {k:"amt",label:"Amount",value:String(left)},{k:"why",label:"Reason",value:"Arrived damaged",
+      type:"area"}
+  ],"Record refund",v=>{
+    const amt=Number(v.amt)||0;
+    if(amt<=0){toast("Enter an amount above zero");return;}
+    if(amt>left+0.001){toast("That is more than is left to refund");return;}
+    DB.refunds.unshift({id:"rfd_"+Date.now(),order:o.id,cust:o.cust,amt,why:v.why,
+      state:"recorded",by:"asaphis.org@gmail.com",at:"just now"});
+    const tot=already+amt;
+    if(tot>=o.total-0.001){o.pay="refunded";o.ful="cancelled";o.log.push(["Refunded","just now"]);}
+    log("order.refund",o.id,m(amt)+" · "+(v.why||""));
+    toast("Refund recorded — no money moved");
+  });
 }
 
+/* ══ Payments ══ */
+function anyProvider(){return Object.entries(DB.providers).find(([,p])=>p.connected);}
 function vPayments(){
-  const paid=ORDERS.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);
+  const paid=DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);
+  const prov=anyProvider();
   return `<div class="stats">
     <div class="stat lime"><div class="k">Paid</div><div class="v">${m(paid)}</div></div>
     <div class="stat"><div class="k">Commission</div><div class="v">${m(paid*.1)}</div>
       <div class="d">10% of paid</div></div>
     <div class="stat"><div class="k">Refunded</div>
-      <div class="v">${m(REFUNDS.reduce((s,r)=>s+r.amt,0))}</div></div>
-    <div class="stat"><div class="k">Provider</div><div class="v" style="font-size:15px">None</div>
-      <div class="d">checkout refused</div></div></div>
+      <div class="v">${m(DB.refunds.reduce((s,r)=>s+r.amt,0))}</div></div>
+    <div class="stat"><div class="k">Provider</div>
+      <div class="v" style="font-size:15px">${prov?prov[0]: "None"}</div>
+      <div class="d">${prov?prov[1].mode+" mode":"checkout refused"}</div></div></div>
   <div class="card"><div class="cb" style="padding:17px">
-    ${tag("warn","Records only")}
-    <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:10px 0 14px">
-      No payment provider is connected, so checkout is refused and no money can be collected.</p>
-    <button class="btn" onclick="S.stab='payments';go('settings')">Connect a provider</button>
-  </div></div>`;
+    ${prov?`${tag("ok",prov[0]+" connected")}
+      <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:10px 0 14px">
+        Checkout can collect payment in ${e(prov[1].mode)} mode.</p>
+      <button class="btn ghost" onclick="disconnect('${prov[0]}')">Disconnect</button>`
+    :`${tag("warn","No provider")}
+      <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:10px 0 14px">
+        No payment provider is connected, so checkout is refused and no money can be collected.</p>
+      <button class="btn" onclick="S.stab='payments';go('settings')">Connect a provider</button>`}
+  </div></div>
+  <div class="card"><div class="ch"><h2>Transactions</h2></div>
+    ${tbl([["Order"],["Customer","hsm"],["Amount"],["State"]],
+      DB.orders.map(o=>`<tr data-order="${o.id}"><td class="nm">${e(o.id)}</td>
+        <td class="hsm sub">${e(o.cust)}</td><td><b>${m(o.total)}</b></td>
+        <td>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</td></tr>`).join(""))}</div>`;
+}
+function disconnect(name){
+  confirmDo("Disconnect "+name,"Checkout will be refused until a provider is connected again.",
+    "Disconnect",()=>{DB.providers[name]={connected:false,mode:"test",key:""};
+    log("payments.disconnect",name,"");toast(name+" disconnected");});
 }
 
+/* ══ Refunds ══ */
 function vRefunds(){
-  return `<div class="head"><div class="grow"><p>${REFUNDS.length} refunds ·
-    ${m(REFUNDS.reduce((s,r)=>s+r.amt,0))}</p></div></div>
-  <div class="card">${tbl([["Order"],["Customer","hsm"],["Amount"],["State"],["By","hsm"]],
-    REFUNDS.map(r=>`<tr><td class="nm">${e(r.order)}</td><td class="hsm sub">${e(r.cust)}</td>
+  const total=DB.refunds.reduce((s,r)=>s+r.amt,0);
+  return `<div class="head"><div class="grow"><p>${DB.refunds.length} refunds · ${m(total)}</p></div>
+    <button class="btn sm" onclick="pickRefundOrder()">+ Issue refund</button></div>
+  <div class="card">${DB.refunds.length?tbl([["Order"],["Customer","hsm"],["Amount"],["State"],["By","hsm"]],
+    DB.refunds.map(r=>`<tr><td class="nm">${e(r.order)}</td><td class="hsm sub">${e(r.cust)}</td>
       <td><b>${m(r.amt)}</b></td><td>${tag("warn",r.state)}</td>
-      <td class="hsm sub">${e(r.by)}</td></tr>`).join(""))}</div>`;
+      <td class="hsm sub">${e(r.by)}</td></tr>`).join(""))
+    :none("No refunds yet","Refund a paid order and it appears here.","")}</div>
+  <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:12px">
+    Refunds are recorded. No money moves until a payment provider is connected and
+    configured in Settings.</p>`;
+}
+function pickRefundOrder(){
+  const paid=DB.orders.filter(o=>o.pay==="paid");
+  if(!paid.length){toast("No paid order to refund");return;}
+  form("Issue a refund","Choose the paid order.",[
+    {k:"id",label:"Order",value:paid[0].id,type:"select",options:paid.map(o=>o.id)}
+  ],"Continue",v=>refundFor(v.id));
 }
 
+/* ══ Payouts ══ */
 function vPayouts(){
-  return `<div class="card">${none("No payout provider connected",
-    "Payouts need a connected provider before balances can be transferred.","")}</div>`;
+  const paid=DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);
+  const out=DB.payouts.reduce((s,p)=>s+p.amt,0);
+  return `<div class="stats">
+    <div class="stat"><div class="k">Collected</div><div class="v">${m(paid)}</div></div>
+    <div class="stat"><div class="k">Paid out</div><div class="v">${m(out)}</div></div>
+    <div class="stat lime"><div class="k">Balance</div><div class="v">${m(paid-out)}</div>
+      <div class="d">available to transfer</div></div>
+    <div class="stat"><div class="k">Cadence</div><div class="v" style="font-size:15px">Monthly</div></div></div>
+  <div class="card"><div class="ch"><h2>Payout history</h2>
+    <button class="btn ghost sm" onclick="newPayout()">Record payout</button></div>
+    ${DB.payouts.length?tbl([["Reference"],["Amount"],["Method"],["Date"]],
+      DB.payouts.map(p=>`<tr><td class="nm">${e(p.ref)}</td><td><b>${m(p.amt)}</b></td>
+        <td class="sub">${e(p.method)}</td><td class="sub">${e(p.at)}</td></tr>`).join(""))
+    :`<div class="cb"><p style="font-size:12px;color:var(--muted);padding:10px 0;line-height:1.7">
+      No payout recorded. Payouts to a bank account require a connected provider.</p></div>`}</div>`;
+}
+function newPayout(){
+  const balance=DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0)
+    -DB.payouts.reduce((s,p)=>s+p.amt,0);
+  if(balance<=0){toast("Nothing available to pay out");return;}
+  form("Record payout",m(balance)+" available",[
+    {k:"amt",label:"Amount",value:String(balance)},
+    {k:"method",label:"Method",value:"Bank transfer",type:"select",
+      options:["Bank transfer","Provider payout"]}
+  ],"Record",v=>{
+    const amt=Number(v.amt)||0;
+    if(amt<=0||amt>balance+0.001){toast("Amount must be within the balance");return;}
+    DB.payouts.unshift({ref:"PO-"+String(DB.payouts.length+1).padStart(3,"0"),amt,
+      method:v.method,at:"just now"});
+    log("payout.record","PO-"+String(DB.payouts.length).padStart(3,"0"),m(amt));
+    toast("Payout recorded");});
 }
 
+/* ══ Errors ══ */
 function vErrors(){
-  return `<div class="head"><div class="grow"><p>${ERRORS.length} recorded, with the account that
-    triggered each.</p></div></div>
-  <div class="card">${tbl([["When","hsm"],["What"],["Account"],["Code"]],
-    ERRORS.map(x=>`<tr onclick="toast(${JSON.stringify(x.msg+' · '+x.who)})">
+  return `<div class="head"><div class="grow"><p>${DB.errors.length} recorded, with the account
+    that triggered each.</p></div></div>
+  <div class="card">${DB.errors.length?tbl([["When","hsm"],["What"],["Account"],["Code"],[""]],
+    DB.errors.map(x=>`<tr data-err="${x.id}">
       <td class="hsm sub nowrap">${e(x.at)}</td>
       <td><div class="nm">${e(x.msg)}</div><div class="sub">${e(x.route)}</div></td>
-      <td class="sub" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;
+      <td class="sub" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;
         white-space:nowrap">${e(x.who)}</td>
-      <td>${tag("bad",x.code)}</td></tr>`).join(""))}</div>`;
+      <td>${tag("bad",x.code)}</td>
+      <td style="text-align:right"><span class="ib">›</span></td></tr>`).join(""))
+    :none("No errors recorded","Anything that fails appears here with the account behind it.","")}</div>`;
+}
+function openError(id){
+  const x=DB.errors.find(v=>v.id===id);
+  $("#dTitle").textContent=x.msg;$("#dSub").textContent=x.route+" · "+x.at;
+  $("#dBody").innerHTML=`${kv("Status",x.code)}${kv("Route",x.route)}${kv("Triggered by",x.who)}
+    <div class="up" style="margin:16px 0 8px">Stack</div>
+    <pre style="background:#0f100e;border:1px solid var(--line);border-radius:10px;padding:12px;
+      font-size:10.5px;line-height:1.6;overflow:auto;color:#b9c39c;margin:0">${e(x.trace)}</pre>`;
+  $("#dFoot").innerHTML=`<button class="btn ghost" onclick="closeDrawer()">Close</button>
+    <button class="btn" onclick="resolveError('${x.id}')">Mark resolved</button>`;
+  openDrawer();
+}
+function resolveError(id){
+  const x=DB.errors.find(v=>v.id===id);
+  DB.errors=DB.errors.filter(v=>v.id!==id);
+  log("error.resolve",x.route,x.msg); toast("Error marked resolved"); closeDrawer(); render();
 }
 
+/* ══ Settings ══ */
 function vSettings(){
-  const tabs=[[["general","General"]],[["locale","Locale & currency"]],[["tax","Tax & shipping"]],
-    [["payments","Payment providers"]],[["email","Email"]],[["switches","Switches"]],
-    [["team","Team"]],[["audit","Audit"]]].map(x=>x[0]);
-  let b="";
+  const tabs=[["general","General"],["locale","Locale & currency"],["tax","Tax & shipping"],
+    ["payments","Payment providers"],["email","Email"],["switches","Switches"],["team","Team"],
+    ["audit","Audit"]];
+  const st=DB.settings; let b="";
   if(S.stab==="general") b=`<div class="card"><div class="cb" style="padding:17px">
-    ${kv("Platform name","Ferixas")}${kv("Support email","help@ferixas.com")}
-    ${kv("Environment","Preview")}</div></div>`;
+    ${kv("Platform name",st.name)}${kv("Support email",st.support)}${kv("Environment","Preview")}
+    <button class="btn ghost full" style="margin-top:14px" onclick="editGeneral()">Edit</button></div></div>`;
   if(S.stab==="locale") b=`<div class="card"><div class="cb" style="padding:17px">
-    ${kv("Currency","USD")}${kv("Locale","en-US")}${kv("Price format","$1,299")}
-    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:13px 0 0">
-    These drive every price on the storefront when a request is made — change here, the shop changes.</p>
-    </div></div>`;
+    ${kv("Currency",st.currency)}${kv("Locale",st.locale)}${kv("Price format",m(1299))}
+    <button class="btn ghost full" style="margin-top:14px" onclick="editLocale()">Edit</button>
+    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:12px 0 0">
+    These drive every price on the storefront when a request is made.</p></div></div>`;
   if(S.stab==="tax") b=`<div class="card"><div class="cb" style="padding:17px">
-    ${kv("Tax rate","7.5%")}${kv("Free delivery over","$120")}
-    ${kv("Delivery options","Standard $6.50 · Express $14.00")}</div></div>`;
+    ${kv("Tax rate",st.tax+"%")}${kv("Free delivery over",m(st.freeOver))}
+    ${kv("Standard delivery",m(st.standard))}${kv("Express delivery",m(st.express))}
+    <button class="btn ghost full" style="margin-top:14px" onclick="editTax()">Edit</button></div></div>`;
   if(S.stab==="payments") b=`<div class="card"><div class="cb" style="padding:17px">
-    <div class="row" style="margin-bottom:11px">${tag("bad","Not connected")}</div>
-    <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:0 0 6px">
-      Connect a provider so checkout can collect payment. Keys are stored encrypted and never
-      displayed again after saving.</p>
-    ${["Paystack","Flutterwave","Stripe"].map(p=>`<div class="trow">
-      <div class="grow"><div class="l">${p}</div>
-      <div class="d">Public key · secret key · webhook secret · test or live</div></div>
-      <button class="btn ghost sm" onclick="toast('${p} setup')">Connect</button></div>`).join("")}
-    </div></div>`;
+    <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:0 0 8px">
+      Keys are stored encrypted and never shown again after saving.</p>
+    ${Object.entries(DB.providers).map(([name,p])=>`<div class="trow">
+      <div class="grow"><div class="l">${name[0].toUpperCase()+name.slice(1)}</div>
+        <div class="d">${p.connected?"Connected · "+p.mode+" mode · key •••• "
+          +p.key.slice(-4):"Public key · secret key · webhook secret"}</div></div>
+      ${p.connected?tag("ok","Connected"):tag("mut","Off")}
+      <button class="btn ghost sm" onclick="connectProvider('${name}')">
+        ${p.connected?"Update":"Connect"}</button></div>`).join("")}</div></div>`;
   if(S.stab==="email") b=`<div class="card"><div class="cb" style="padding:17px">
-    ${kv("Provider","Resend")}${kv("Sender","—")}
-    ${kv("Templates","Welcome · Reset · Order confirmation")}</div></div>`;
+    ${kv("Provider",st.emailProvider)}${kv("Sender",st.sender||"—")}
+    ${kv("Templates","Welcome · Reset · Order confirmation")}
+    <button class="btn ghost full" style="margin-top:14px" onclick="editEmail()">Edit</button></div></div>`;
   if(S.stab==="switches") b=`<div class="card"><div class="cb">
-    ${TOGGLES.map(t=>`<div class="trow"><div class="grow"><div class="l">${e(t[1])}</div>
-      <div class="d">${e(t[2])}</div></div>
-      <div class="sw ${S.sw[t[0]]?"on":""}" data-sw="${t[0]}"></div></div>`).join("")}</div></div>`;
-  if(S.stab==="team") b=`<div class="card"><div class="cb" style="padding:17px">
-    ${kv("asaphis.org@gmail.com","owner · protected")}
-    ${kv("Roles","owner · admin · content · ops")}
-    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:13px 0 0">
+    ${TOGGLEDEFS.map(([k,l,d])=>`<div class="trow"><div class="grow"><div class="l">${e(l)}</div>
+      <div class="d">${e(d)}</div></div>
+      <div class="sw ${DB.toggles[k]?"on":""}" data-sw="${k}"></div></div>`).join("")}
+    </div></div>`;
+  if(S.stab==="team") b=`<div class="card"><div class="ch"><h2>Team</h2>
+    <button class="btn ghost sm" onclick="inviteStaff()">+ Invite</button></div>
+    <div class="cb">${DB.team.map(t=>`<div class="trow">
+      <div class="grow"><div class="l">${e(t.email)}</div>
+        <div class="d">${e(t.role)}${t.protected?" · protected":""}</div></div>
+      ${t.protected?tag("ok","Undeletable"):tag("mut",t.role)}
+      ${t.protected?"":`<button class="ib danger" onclick="removeStaff('${t.id}')">×</button>`}
+      </div>`).join("")}
+    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:12px 0 0">
     The owner account cannot be deleted or downgraded from this console. Only SQL can remove it.</p>
     </div></div>`;
   if(S.stab==="audit") b=`<div class="card">${tbl([["When","hsm"],["Action"],["Target"],["By","hsm"]],
-    AUDIT.map(a=>`<tr><td class="hsm sub nowrap">${e(a.at)}</td>
+    DB.audit.map(a=>`<tr><td class="hsm sub nowrap">${e(a.at)}</td>
       <td><div class="nm">${e(a.act)}</div><div class="sub">${e(a.detail)}</div></td>
       <td class="sub">${e(a.target)}</td>
       <td class="hsm sub">asaphis.org@gmail.com</td></tr>`).join(""))}</div>`;
   return `<div class="head"><div class="grow"><p>Everything the shop reads from.</p></div></div>
   <div class="tabs">${tabs.map(([k,l])=>`<button class="tb ${S.stab===k?"on":""}"
-    onclick="S.stab='${k}';render()">${l}</button>`).join("")}</div>${b}`;
+    data-stab="${k}">${l}</button>`).join("")}</div>${b}`;
+}
+function editGeneral(){
+  const st=DB.settings;
+  form("General","",[{k:"name",label:"Platform name",value:st.name},
+    {k:"support",label:"Support email",value:st.support}],"Save",v=>{
+    st.name=v.name;st.support=v.support;log("settings.general",v.name,"");toast("Saved");});
+}
+function editLocale(){
+  const st=DB.settings;
+  form("Locale & currency","Changes prices on the storefront.",[
+    {k:"currency",label:"Currency",value:st.currency,type:"select",
+      options:["USD","NGN","GBP","EUR","GHS","KES"]},
+    {k:"locale",label:"Locale",value:st.locale,type:"select",
+      options:["en-US","en-GB","en-NG","fr-FR","de-DE"]}
+  ],"Save",v=>{st.currency=v.currency;st.locale=v.locale;
+    log("settings.locale",v.currency,v.locale);toast("Storefront currency set to "+v.currency);});
+}
+function editTax(){
+  const st=DB.settings;
+  form("Tax & shipping","Applied to every cart.",[
+    {k:"tax",label:"Tax rate %",value:String(st.tax)},
+    {k:"freeOver",label:"Free delivery over",value:String(st.freeOver)},
+    {k:"standard",label:"Standard delivery",value:String(st.standard)},
+    {k:"express",label:"Express delivery",value:String(st.express)}
+  ],"Save",v=>{st.tax=Number(v.tax)||0;st.freeOver=Number(v.freeOver)||0;
+    st.standard=Number(v.standard)||0;st.express=Number(v.express)||0;
+    log("settings.commerce",v.tax+"%",m(Number(v.freeOver)));toast("Commerce settings saved");});
+}
+function editEmail(){
+  const st=DB.settings;
+  form("Email","",[{k:"provider",label:"Provider",value:st.emailProvider,type:"select",
+    options:["Resend","SES","Postmark"]},{k:"sender",label:"Sender",value:st.sender,
+    ph:"orders@ferixas.com"}],"Save",v=>{st.emailProvider=v.provider;st.sender=v.sender;
+    log("settings.email",v.provider,v.sender);toast("Saved");});
+}
+function connectProvider(name){
+  const p=DB.providers[name];
+  form("Connect "+name,"Keys are stored encrypted and never displayed again.",[
+    {k:"key",label:"Secret key",value:p.key,ph:"sk_live_..."},
+    {k:"mode",label:"Mode",value:p.mode,type:"select",options:["test","live"]}
+  ],"Save connection",v=>{
+    if(!v.key.trim()){toast("A key is required");return;}
+    Object.keys(DB.providers).forEach(k=>{if(k!==name)DB.providers[k].connected=false;});
+    DB.providers[name]={connected:true,mode:v.mode,key:v.key};
+    log("payments.connect",name,v.mode);toast(name+" connected in "+v.mode+" mode");});
+}
+function inviteStaff(){
+  form("Invite operator","",[{k:"email",label:"Email",value:""},
+    {k:"role",label:"Role",value:"ops",type:"select",options:["admin","content","ops"]}],
+    "Send invite",v=>{ if(!v.email.trim())return;
+    DB.team.push({id:"t"+Date.now(),email:v.email,role:v.role,protected:false});
+    log("team.invite",v.email,v.role);toast("Invite sent to "+v.email);});
+}
+function removeStaff(id){
+  const t=DB.team.find(x=>x.id===id);
+  if(t.protected){toast("This account cannot be removed");return;}
+  confirmDo("Remove "+t.email,"They lose access to this console immediately.","Remove",()=>{
+    DB.team=DB.team.filter(x=>x.id!==id);log("team.remove",t.email,"");toast("Removed");});
 }
 
-/* ── render ── */
+/* ══ render ══ */
 const VIEWS={overview:vOverview,customers:vCustomers,catalog:vCatalog,categories:vCategories,
   brands:vBrands,inventory:vInventory,pages:vPages,"pages-edit":vPageEditor,media:vMedia,
   campaigns:vCampaigns,orders:vOrders,payments:vPayments,refunds:vRefunds,payouts:vPayouts,
@@ -870,8 +1447,6 @@ function render(){
   $("#view").innerHTML=(VIEWS[S.route]||vOverview)();
   $("#title").textContent=TITLE[S.route]||"Overview";
   $("#crumb").textContent=CRUMB[S.route]||"Platform";
-  const cb=$("#ctxBtn");
-  cb.style.display=S.route==="pages-edit"?"inline-flex":"none";
 
   $("#side").innerHTML=`<div class="logo" style="margin-bottom:22px;padding:0 6px">
       <div class="logo-mark">F</div><div class="logo-txt">Ferixas</div></div>
@@ -886,32 +1461,50 @@ function render(){
     ["settings","Settings","⚙"]].map(([id,l,ic])=>`<button class="tab ${S.route===id?"on":""}"
       data-go="${id}"><i>${ic}</i>${l}</button>`).join("");
 
-  const q1=$("#q1");
-  if(q1) q1.oninput=ev=>{const v=ev.target.value,p=ev.target.selectionStart;
-    S.q=v;render();const n=$("#q1");if(n){n.focus();n.setSelectionRange(p,p);}};
-  const q2=$("#q2");
-  if(q2) q2.oninput=ev=>{const v=ev.target.value,p=ev.target.selectionStart;
-    S.q=v;render();const n=$("#q2");if(n){n.focus();n.setSelectionRange(p,p);}};
+  ["q1","q2","q3","q4"].forEach(id=>{
+    const el=$("#"+id);
+    if(el) el.oninput=ev=>{const v=ev.target.value,p=ev.target.selectionStart;
+      S.q=v;render();const n=$("#"+id);if(n){n.focus();n.setSelectionRange(p,p);}};
+  });
 
-  const vb=$("#vbar");
-  vb.innerHTML=S.viewAs?`<div class="vbar">Viewing as ${e(S.viewAs.name)} — read only
+  $("#vbar").innerHTML=S.viewAs?`<div class="vbar">Viewing as ${e(S.viewAs.name)} — read only
     <button onclick="S.viewAs=null;render()">Stop viewing</button></div>`:"";
 }
 
-function openDrawer(){$("#drawer").classList.add("on");$("#scrim").classList.add("on");}
-function closeDrawer(){$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");}
-
+/* ══ events ══ */
 document.addEventListener("click",ev=>{
-  const g=ev.target.closest("[data-go]"); if(g){go(g.dataset.go);return;}
-  const sg=ev.target.closest("[data-seg]"); if(sg){S.seg=sg.dataset.seg;render();return;}
-  const cu=ev.target.closest("[data-cust]"); if(cu){openCustomer(cu.dataset.cust);return;}
-  const sw=ev.target.closest("[data-sw]"); if(sw){const k=sw.dataset.sw;S.sw[k]=!S.sw[k];
-    sw.classList.toggle("on",S.sw[k]);toast(TOGGLES.find(t=>t[0]===k)[1]+(S.sw[k]?" on":" off"));return;}
+  const t=ev.target;
+  const goEl=t.closest("[data-go]"); if(goEl){go(goEl.dataset.go);return;}
+  const seg=t.closest("[data-seg]"); if(seg){S.seg=seg.dataset.seg;render();return;}
+  const pf=t.closest("[data-pf]"); if(pf){S.filter=pf.dataset.pf;render();return;}
+  const inv=t.closest("[data-inv]"); if(inv){S.inv=inv.dataset.inv;render();return;}
+  const stab=t.closest("[data-stab]"); if(stab){S.stab=stab.dataset.stab;render();return;}
+  const pt=t.closest("[data-ptab]"); if(pt){S.tab=Number(pt.dataset.ptab);renderProduct();return;}
+  const pt2=t.closest("[data-ptab2]"); if(pt2){S.ptab=Number(pt2.dataset.ptab2);render();return;}
+  const sec=t.closest("[data-sec]"); if(sec){S.sec=S.doc.sections.find(s=>s.id===sec.dataset.sec);
+    S.ptab=0;render();return;}
+  const cu=t.closest("[data-cust]"); if(cu){openCustomer(cu.dataset.cust);return;}
+  const pr=t.closest("[data-prod]"); if(pr){openProduct(pr.dataset.prod);return;}
+  const or=t.closest("[data-order]"); if(or){openOrder(or.dataset.order);return;}
+  const er=t.closest("[data-err]"); if(er){openError(er.dataset.err);return;}
+  const sw=t.closest("[data-sw]"); if(sw){const k=sw.dataset.sw;DB.toggles[k]=!DB.toggles[k];
+    log("toggle.set",k,DB.toggles[k]?"on":"off");
+    sw.classList.toggle("on",DB.toggles[k]);
+    toast(TOGGLEDEFS.find(x=>x[0]===k)[1]+(DB.toggles[k]?" on":" off"));return;}
 });
-$("#dClose").onclick=closeDrawer; $("#scrim").onclick=closeDrawer;
+
+/* publishing must reflect in the status toggle inside the product drawer */
+document.addEventListener("click",ev=>{
+  const s=ev.target.closest("#p_pub");
+  if(s){ s.classList.toggle("on"); }
+});
+
+$("#dClose").onclick=closeDrawer;
+$("#scrim").onclick=closeDrawer;
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDrawer();});
 $("#loginform").onsubmit=ev=>{ev.preventDefault();
   $("#login").style.display="none";$("#app").classList.add("on");S.route="overview";render();};
+
 </script>
 </body>
 </html>
