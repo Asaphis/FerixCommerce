@@ -3,338 +3,382 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Ferixas Console — Prototype</title>
+<title>Ferixas Console — Prototype v5</title>
 <style>
-  /* ── design language taken from the ROOMORA reference:
-        near-black surfaces, one acid-lime accent, serif-italic display type,
-        photo cards with large radii, pill chips, circular icon buttons ── */
-  :root{
-    --ink:#0d0e0c; --surf:#171815; --surf2:#1f211c; --line:#2b2d26;
-    --lime:#cdf43f; --lime-dim:rgba(205,244,63,.12);
-    --text:#f3f4ee; --muted:#8f9385; --dim:#6d7165;
-    --r-xl:26px; --r-lg:20px; --r-md:14px; --r-pill:999px;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
-  body{margin:0;background:var(--ink);color:var(--text);
-    font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-    font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-  .serif{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;
-    letter-spacing:-.02em}
-  .up{text-transform:uppercase;letter-spacing:.16em;font-size:10px;font-weight:800;color:var(--dim)}
-  a{color:inherit;text-decoration:none}
-  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  input,select,textarea{font:inherit;color:inherit;background:none;border:0;outline:0}
-  ::-webkit-scrollbar{width:6px;height:6px}
-  ::-webkit-scrollbar-thumb{background:#3a3d33;border-radius:99px}
+/* ══════════════════════════════════════════════════════════════════
+   v5 design language, taken from the supplied references:
+   · Styled landing kit  → editorial serif italics, thin rules, photo cards
+   · HorizonX / Libraries.dev / affectUI → obsidian base, violet glow, depth
+   · design polish tips  → eased gradients, one accent, fades as a group
+   · tab-bar reel        → floating pill navigation
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --ink:#0a0a0f; --ink2:#0f1018; --surf:#15161f; --surf2:#1c1e2a; --line:#262836;
+  --violet:#8b7cf6; --violet2:#6d5ee0; --glow:rgba(139,124,246,.22);
+  --text:#f2f2f7; --muted:#9a9bb0; --dim:#6a6b80;
+  --ok:#4ade80; --warn:#fbbf24; --bad:#fb7185;
+  --r-xl:28px; --r-lg:22px; --r-md:16px; --r-sm:11px; --pill:999px;
+  --ease:cubic-bezier(.22,.7,.2,1);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--text);
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em}
+.up{text-transform:uppercase;letter-spacing:.18em;font-size:10px;font-weight:800;color:var(--dim)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit;background:none;border:0;outline:0}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:#2e3044;border-radius:99px}
 
-  /* ── login ── */
-  #login{min-height:100dvh;display:grid;place-items:center;padding:26px;
-    background:radial-gradient(900px 520px at 78% -8%,rgba(205,244,63,.09),transparent 62%),var(--ink)}
-  .login-wrap{width:100%;max-width:392px}
-  .logo{display:flex;align-items:center;gap:9px;margin-bottom:30px}
-  .logo-mark{width:30px;height:30px;border-radius:50%;background:var(--lime);color:#0d0e0c;
-    display:grid;place-items:center;font-weight:900;font-size:13px}
-  .logo-txt{font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
-  .display{font-size:40px;line-height:1.02;margin:0 0 10px;letter-spacing:-.03em}
-  .display em{display:block;font-family:Georgia,serif;font-style:italic;font-weight:400;
-    color:var(--lime);font-size:.78em;letter-spacing:-.02em;margin-bottom:2px}
-  .lede{color:var(--muted);font-size:13px;margin:0 0 26px;line-height:1.6}
-  .lab{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.16em;
-    color:var(--dim);font-weight:800;margin-bottom:7px}
-  .inp{width:100%;height:48px;border-radius:var(--r-md);background:var(--surf);
-    border:1px solid var(--line);padding:0 15px;font-size:14px}
-  .inp:focus{border-color:var(--lime)}
-  .field{margin-bottom:12px}
-  .btn{height:48px;border-radius:var(--r-pill);background:var(--lime);color:#0d0e0c;
-    font-weight:900;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;
-    gap:9px;padding:0 22px;letter-spacing:.01em}
-  .btn.full{width:100%}
-  .btn:active{transform:scale(.995)}
-  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:700}
-  .btn.sm{height:36px;padding:0 15px;font-size:12px;border-radius:var(--r-pill)}
-  .btn.icon{width:42px;height:42px;padding:0;border-radius:50%}
-  .note{margin-top:15px;font-size:11.5px;color:var(--dim);text-align:center;line-height:1.7}
-  .note b{color:var(--lime);font-weight:800}
+.aurora{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;
+  animation:drift 22s var(--ease) infinite alternate}
+.aurora i:nth-child(1){width:520px;height:520px;background:#4c3fd0;top:-180px;right:-120px}
+.aurora i:nth-child(2){width:420px;height:420px;background:#1d4ed8;bottom:-160px;left:-140px;
+  animation-duration:29s}
+.aurora i:nth-child(3){width:300px;height:300px;background:#a855f7;top:42%;left:52%;opacity:.24;
+  animation-duration:36s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-40px,30px,0) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.aurora i{animation:none}}
 
-  /* ── shell ── */
-  #app{display:none;min-height:100dvh}
-  #app.on{display:block}
-  .shell{display:grid;grid-template-columns:1fr;max-width:1500px;margin:0 auto}
-  @media(min-width:1024px){.shell{grid-template-columns:250px 1fr}}
-  aside{display:none;background:#101110;border-right:1px solid var(--line);
-    padding:20px 14px;position:sticky;top:0;height:100dvh;overflow:auto}
-  @media(min-width:1024px){aside{display:block}}
-  .ngroup{margin-bottom:20px}
-  .ngroup .up{padding:0 10px;margin-bottom:7px;display:block}
-  .nitem{display:flex;align-items:center;gap:10px;height:38px;padding:0 11px;
-    border-radius:var(--r-pill);color:#b4b8aa;font-size:12.5px;font-weight:650;cursor:pointer}
-  .nitem:hover{background:var(--surf)}
-  .nitem.on{background:var(--lime);color:#0d0e0c;font-weight:800}
-  .nitem .ic{width:15px;text-align:center;font-size:12px;opacity:.9}
-  .nitem .cnt{margin-left:auto;font-size:10px;font-weight:800;opacity:.65}
+/* ── sign in ── */
+#login{position:relative;z-index:1;min-height:100dvh;display:grid;place-items:center;padding:26px}
+.login-wrap{width:100%;max-width:400px}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:34px}
+.logo-mark{width:32px;height:32px;border-radius:11px;
+  background:linear-gradient(140deg,var(--violet),#4c3fd0);display:grid;place-items:center;
+  font-weight:900;font-size:13px;color:#fff;box-shadow:0 8px 24px var(--glow)}
+.logo-txt{font-size:12px;font-weight:800;letter-spacing:.26em;text-transform:uppercase}
+.display{font-size:44px;line-height:1;margin:0 0 12px;letter-spacing:-.035em;font-weight:800}
+.display em{display:block;font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:.62em;color:var(--violet);letter-spacing:-.02em;margin-bottom:4px}
+.lede{color:var(--muted);font-size:13.5px;margin:0 0 28px;line-height:1.65}
+.lab{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.18em;
+  color:var(--dim);font-weight:800;margin-bottom:7px}
+.inp{width:100%;height:48px;border-radius:var(--r-md);background:rgba(255,255,255,.04);
+  border:1px solid var(--line);padding:0 15px;font-size:14px;transition:border-color .18s var(--ease)}
+.inp:focus{border-color:var(--violet);background:rgba(139,124,246,.07)}
+.field{margin-bottom:13px}
+.btn{height:48px;border-radius:var(--pill);background:linear-gradient(140deg,var(--violet),var(--violet2));
+  color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;
+  justify-content:center;gap:9px;padding:0 24px;box-shadow:0 10px 30px var(--glow);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 36px var(--glow)}
+.btn:active{transform:scale(.985)}
+.btn.full{width:100%}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--text);
+  font-weight:700;box-shadow:none}
+.btn.ghost:hover{border-color:var(--violet)}
+.btn.sm{height:36px;padding:0 15px;font-size:12px}
+.note{margin-top:16px;font-size:11.5px;color:var(--dim);text-align:center;line-height:1.75}
+.note b{color:var(--violet);font-weight:800}
 
-  main{min-width:0;padding-bottom:92px}
-  @media(min-width:1024px){main{padding-bottom:28px}}
-  .top{position:sticky;top:0;z-index:20;background:rgba(13,14,12,.9);backdrop-filter:blur(14px);
-    padding:16px 18px 13px;display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line)}
-  .top h1{margin:0;font-size:26px;letter-spacing:-.03em;line-height:1.05}
-  .top .crumb{font-size:11px;color:var(--dim);margin-bottom:4px;font-weight:700;
-    letter-spacing:.08em;text-transform:uppercase}
-  .ava{width:36px;height:36px;border-radius:50%;background:var(--surf2);border:1px solid var(--line);
-    display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--lime);flex:none}
-  .wrap{padding:18px}
-  .vbar{background:var(--lime);color:#0d0e0c;padding:11px 18px;display:flex;align-items:center;
-    gap:10px;font-size:12px;font-weight:800}
-  .vbar button{margin-left:auto;background:rgba(0,0,0,.2);border-radius:99px;padding:5px 12px;
-    font-weight:900;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+/* ── shell ── */
+#app{position:relative;z-index:1;display:none;min-height:100dvh}
+#app.on{display:block}
+.shell{display:grid;grid-template-columns:1fr;max-width:1560px;margin:0 auto}
+@media(min-width:1080px){.shell{grid-template-columns:248px 1fr}}
+aside{display:none;padding:22px 14px;position:sticky;top:0;height:100dvh;overflow:auto;
+  border-right:1px solid rgba(255,255,255,.06);background:rgba(10,10,15,.6);backdrop-filter:blur(20px)}
+@media(min-width:1080px){aside{display:block}}
+.ngroup{margin-bottom:22px}
+.ngroup .up{padding:0 12px;margin-bottom:8px;display:block}
+.nitem{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:var(--r-sm);
+  color:#b6b7c9;font-size:12.5px;font-weight:650;cursor:pointer;transition:all .16s var(--ease)}
+.nitem:hover{background:rgba(255,255,255,.05);color:#fff}
+.nitem.on{background:linear-gradient(140deg,var(--violet),var(--violet2));color:#fff;font-weight:800;
+  box-shadow:0 8px 22px var(--glow)}
+.nitem .ic{width:16px;text-align:center;font-size:12px}
+.nitem .cnt{margin-left:auto;font-size:10px;font-weight:800;opacity:.7}
 
-  .tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
-    z-index:30;background:#1b1d18;border:1px solid var(--line);border-radius:var(--r-pill);
-    display:flex;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
-  @media(min-width:1024px){.tabbar{display:none}}
-  .tab{flex:1;height:46px;border-radius:var(--r-pill);display:grid;place-items:center;gap:1px;
-    font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-  .tab.on{background:var(--lime);color:#0d0e0c}
-  .tab i{font-style:normal;font-size:15px;line-height:1}
+main{min-width:0;padding-bottom:96px}
+@media(min-width:1080px){main{padding-bottom:30px}}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.72);backdrop-filter:blur(18px);
+  padding:18px 20px 14px;display:flex;align-items:flex-end;gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.06)}
+.top h1{margin:0;font-size:27px;letter-spacing:-.035em;line-height:1.05;font-weight:800}
+.top h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--violet)}
+.top .crumb{font-size:10px;color:var(--dim);margin-bottom:5px;font-weight:800;
+  letter-spacing:.2em;text-transform:uppercase}
+.ava{width:38px;height:38px;border-radius:50%;flex:none;
+  background:linear-gradient(140deg,var(--violet),#4c3fd0);display:grid;place-items:center;
+  font-size:11px;font-weight:900;color:#fff}
+.wrap{padding:20px}
+.vbar{background:linear-gradient(90deg,var(--violet),var(--violet2));color:#fff;padding:11px 20px;
+  display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800}
+.vbar button{margin-left:auto;background:rgba(0,0,0,.22);border-radius:var(--pill);padding:5px 13px;
+  font-weight:900;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 
-  /* ── pieces ── */
-  .head{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-  .head .grow{flex:1;min-width:0}
-  .head p{margin:5px 0 0;color:var(--muted);font-size:12.5px}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .grow{flex:1;min-width:0}
+.tabbar{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));
+  z-index:30;background:rgba(24,25,36,.92);backdrop-filter:blur(20px);border:1px solid var(--line);
+  border-radius:var(--pill);display:flex;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.65)}
+@media(min-width:1080px){.tabbar{display:none}}
+.tab{flex:1;height:46px;border-radius:var(--pill);display:grid;place-items:center;gap:1px;
+  font-size:8.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
+  transition:all .18s var(--ease)}
+.tab.on{background:linear-gradient(140deg,var(--violet),var(--violet2));color:#fff}
+.tab i{font-style:normal;font-size:15px;line-height:1}
 
-  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:16px}
-  @media(min-width:820px){.stats{grid-template-columns:repeat(4,1fr)}}
-  .stat{background:var(--surf);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px}
-  .stat .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--dim);font-weight:800}
-  .stat .v{font-size:23px;font-weight:900;letter-spacing:-.03em;margin-top:6px;line-height:1}
-  .stat .d{font-size:10.5px;color:var(--muted);margin-top:5px}
-  .stat.lime{background:var(--lime);border-color:var(--lime)}
-  .stat.lime .k,.stat.lime .d{color:rgba(13,14,12,.62)}
-  .stat.lime .v{color:#0d0e0c}
+/* ── overview: photo-led, no bare number tiles ── */
+.hero{position:relative;border-radius:var(--r-xl);overflow:hidden;min-height:214px;
+  display:flex;align-items:flex-end;padding:22px;margin-bottom:20px;
+  box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .scrim{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,10,15,.12),rgba(10,10,15,.94))}
+.hero .in{position:relative;z-index:2;max-width:580px}
+.hero h2{margin:0 0 6px;font-size:28px;line-height:1.06;letter-spacing:-.035em;font-weight:800}
+.hero h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:#c9c2ff}
+.hero p{margin:0 0 14px;color:#c8c9da;font-size:13px;line-height:1.6}
+.hero .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pulse{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.14em;color:#c9c2ff;margin-bottom:10px}
+.pulse::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);
+  animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
 
-  .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden}
-  .card + .card{margin-top:12px}
-  .card .ch{display:flex;align-items:center;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line)}
-  .card .ch h2{margin:0;font-size:14px;font-weight:800;flex:1;letter-spacing:-.01em}
-  .card .cb{padding:4px 17px}
+.rule{display:flex;align-items:baseline;gap:12px;margin:28px 0 12px}
+.rule b{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.rule span{font-size:11.5px;color:var(--dim)}
+.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 
-  .search{display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--line);
-    border-radius:var(--r-pill);height:46px;padding:0 16px;margin-bottom:11px}
-  .search input{flex:1;min-width:0;font-size:13.5px}
-  .search input::placeholder{color:var(--dim)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:860px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{position:relative;border-radius:var(--r-lg);overflow:hidden;min-height:128px;padding:15px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  border:1px solid rgba(255,255,255,.08);background:var(--surf);cursor:pointer;
+  transition:transform .2s var(--ease),border-color .2s var(--ease)}
+.tile:hover{transform:translateY(-3px);border-color:var(--violet)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.tile .sc{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,15,.18),rgba(10,10,15,.93))}
+.tile .in{position:relative;z-index:2}
+.tile .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.18em;color:#c9c2ff;font-weight:800}
+.tile .v{font-size:25px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-top:5px}
+.tile .d{font-size:10.5px;color:#b9bacd;margin-top:5px}
+.tile.plain img,.tile.plain .sc{display:none}
 
-  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:11px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;height:31px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line);
-    color:#b4b8aa;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
-  .chip.on{background:var(--lime);border-color:var(--lime);color:#0d0e0c}
+.feed{display:grid;gap:10px}
+.frow{display:flex;align-items:center;gap:13px;background:var(--surf);
+  border:1px solid rgba(255,255,255,.06);border-radius:var(--r-md);padding:12px 14px;cursor:pointer;
+  transition:all .16s var(--ease)}
+.frow:hover{border-color:var(--violet);background:var(--surf2)}
+.frow img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
+.frow .t{flex:1;min-width:0}
+.frow .t b{display:block;font-size:12.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.frow .t span{font-size:11px;color:var(--muted)}
+.frow .r{text-align:right;flex:none}
+.frow .r b{display:block;font-size:13px;font-weight:900}
+.frow .r span{font-size:10.5px;color:var(--dim)}
 
-  table{width:100%;border-collapse:collapse}
-  th{text-align:left;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
-    font-weight:800;padding:11px 16px;border-bottom:1px solid var(--line)}
-  td{padding:12px 16px;border-bottom:1px solid #23251f;font-size:12.5px;vertical-align:middle}
-  tr:last-child td{border-bottom:0}
-  tbody tr{cursor:pointer}
-  tbody tr:hover{background:#1d1f19}
-  .nm{font-weight:750;font-size:12.5px}
-  .sub{color:var(--muted);font-size:11px;margin-top:1px}
-  .hsm{display:none}
-  @media(min-width:820px){.hsm{display:table-cell}}
-  .nowrap{white-space:nowrap}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap}
+.pchip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px;border-radius:var(--pill);
+  background:var(--surf);border:1px solid rgba(255,255,255,.07);font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .16s var(--ease)}
+.pchip:hover{border-color:var(--violet)}
+.pchip img{width:22px;height:22px;border-radius:50%;object-fit:cover}
 
-  .tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:var(--r-pill);
-    font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.05em}
-  .tag.ok{background:rgba(205,244,63,.14);color:var(--lime)}
-  .tag.warn{background:rgba(240,180,60,.15);color:#f0b43c}
-  .tag.bad{background:rgba(232,90,68,.16);color:#f08a72}
-  .tag.mut{background:var(--surf2);color:#a3a795}
+/* ── generic ── */
+.card{background:var(--surf);border:1px solid rgba(255,255,255,.06);border-radius:var(--r-lg);overflow:hidden}
+.card + .card{margin-top:12px}
+.card .ch{display:flex;align-items:center;gap:10px;padding:15px 17px;
+  border-bottom:1px solid rgba(255,255,255,.06)}
+.card .ch h2{margin:0;font-size:14px;font-weight:800;flex:1}
+.card .cb{padding:4px 17px}
+.head{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.head p{margin:5px 0 0;color:var(--muted);font-size:12.5px}
+.grow{flex:1;min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--line);
+  border-radius:var(--pill);height:46px;padding:0 17px;margin-bottom:12px}
+.search input{flex:1;min-width:0;font-size:13.5px}
+.search input::placeholder{color:var(--dim)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 15px;border-radius:var(--pill);border:1px solid var(--line);
+  color:#b6b7c9;font-size:12px;font-weight:700;display:flex;align-items:center}
+.chip.on{background:linear-gradient(140deg,var(--violet),var(--violet2));border-color:transparent;color:#fff}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  font-weight:800;padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12.5px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer;transition:background .14s var(--ease)}
+tbody tr:hover{background:rgba(139,124,246,.08)}
+.nm{font-weight:750;font-size:12.5px}
+.sub{color:var(--muted);font-size:11px;margin-top:1px}
+.hsm{display:none}
+@media(min-width:860px){.hsm{display:table-cell}}
+.nowrap{white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:var(--pill);
+  font-size:9.5px;font-weight:850;text-transform:uppercase;letter-spacing:.07em}
+.tag.ok{background:rgba(74,222,128,.14);color:var(--ok)}
+.tag.warn{background:rgba(251,191,36,.14);color:var(--warn)}
+.tag.bad{background:rgba(251,113,133,.15);color:var(--bad)}
+.tag.mut{background:var(--surf2);color:#a2a3b8}
+.tag.vio{background:rgba(139,124,246,.16);color:#c9c2ff}
+.blank{padding:46px 24px;text-align:center}
+.blank .b{font-size:15px;margin-bottom:6px;font-weight:700}
+.blank p{margin:0 auto 16px;font-size:12.5px;color:var(--muted);line-height:1.7;max-width:340px}
 
-  .blank{padding:44px 24px;text-align:center}
-  .blank .b{font-size:15px;margin-bottom:6px}
-  .blank p{margin:0 auto 16px;font-size:12.5px;color:var(--muted);line-height:1.65;max-width:330px}
+/* ── CMS: preview is the centre column and stays in view ── */
+.editor{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media(min-width:1180px){
+  .editor{grid-template-columns:250px minmax(0,1fr) 320px}
+  .editor .pane:nth-child(2){position:sticky;top:98px}
+  .editor .pane:nth-child(3){position:sticky;top:98px}
+}
+.pane{background:var(--surf);border:1px solid rgba(255,255,255,.06);border-radius:var(--r-lg);overflow:hidden}
+.pane .ph{display:flex;align-items:center;gap:8px;padding:12px 14px;
+  border-bottom:1px solid rgba(255,255,255,.06)}
+.pane .ph .up{flex:1}
+.seclist{padding:8px;display:flex;flex-direction:column;gap:6px;max-height:66vh;overflow:auto}
+.sec{display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid transparent;
+  border-radius:var(--r-sm);padding:10px 11px;cursor:pointer;transition:all .15s var(--ease)}
+.sec:hover{border-color:var(--line)}
+.sec.on{border-color:var(--violet);background:rgba(139,124,246,.13)}
+.sec .n{width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.06);flex:none;
+  display:grid;place-items:center;font-size:9.5px;font-weight:800;color:var(--muted)}
+.sec.on .n{background:var(--violet);color:#fff}
+.sec .t{flex:1;min-width:0}
+.sec .t b{display:block;font-size:11.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.sec .t span{font-size:9px;text-transform:uppercase;letter-spacing:.13em;color:var(--dim)}
+.sec .eye{color:var(--dim);font-size:11px;padding:2px}
+.sec.off{opacity:.45}
+.mini{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:10px;
+  color:var(--dim);background:rgba(255,255,255,.04)}
+.mini:hover{color:var(--violet)}
 
-  /* ── three-pane CMS editor ── */
-  .editor{display:grid;grid-template-columns:1fr;gap:12px}
-  @media(min-width:1100px){.editor{grid-template-columns:250px minmax(0,1fr) 300px;align-items:start}}
-  .pane{background:var(--surf);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-  .pane .ph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
-  .pane .ph .up{flex:1}
-  .seclist{padding:8px;display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}
-  .sec{display:flex;align-items:center;gap:9px;background:var(--surf2);border:1px solid var(--line);
-    border-radius:var(--r-md);padding:10px 11px;cursor:grab}
-  .sec.on{border-color:var(--lime);background:rgba(205,244,63,.07)}
-  .sec .g{color:var(--dim);font-size:12px}
-  .sec .t{flex:1;min-width:0}
-  .sec .t b{display:block;font-size:11.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;
-    white-space:nowrap}
-  .sec .t span{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim)}
-  .sec .eye{color:var(--dim);font-size:11px}
+.stage{padding:14px;background:radial-gradient(700px 300px at 50% 0,rgba(139,124,246,.13),transparent 70%),#0b0c13}
+.viewport{background:#14100d;border-radius:14px;overflow:hidden;border:1px solid #2a2520;
+  max-width:344px;margin:0 auto;box-shadow:0 26px 70px rgba(0,0,0,.6)}
+.vp-top{height:26px;display:grid;place-items:center;border-bottom:1px solid #221e1a}
+.vp-top i{display:block;width:58px;height:4px;border-radius:99px;background:#2e2822}
+.vp-body{padding:9px;display:flex;flex-direction:column;gap:7px;max-height:62vh;overflow:auto}
+.vp-sec{border-radius:9px;transition:outline .15s var(--ease);cursor:pointer;position:relative}
+.vp-sec.sel{outline:2px solid var(--violet);outline-offset:2px}
+.vp-sec .lbl{position:absolute;top:4px;left:4px;z-index:4;font-size:7.5px;font-weight:900;
+  background:var(--violet);color:#fff;border-radius:99px;padding:1px 6px;letter-spacing:.06em;
+  text-transform:uppercase;opacity:0;transition:opacity .15s}
+.vp-sec.sel .lbl{opacity:1}
+.s-hero{height:106px;border-radius:9px;overflow:hidden;position:relative;display:flex;
+  flex-direction:column;justify-content:flex-end;padding:9px}
+.s-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.s-hero .sc{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,13,.12),rgba(20,16,13,.92))}
+.s-hero b,.s-hero span{position:relative;z-index:2}
+.s-hero b{font-size:10px;font-weight:800;line-height:1.2;color:#fff}
+.s-hero span{font-size:7.5px;color:#d9cfc3;margin-top:2px}
+.s-strip{height:24px;border-radius:7px;background:#f5a623;display:grid;place-items:center;
+  font-size:7.5px;font-weight:900;color:#1a1209;text-transform:uppercase;letter-spacing:.1em}
+.s-h{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 0}
+.s-h b{font-size:9px;font-weight:800;color:#f2ece4}
+.s-h span{font-size:7px;color:#8a7f74;text-transform:uppercase;letter-spacing:.1em}
+.s-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.s-cats div{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative}
+.s-cats img{width:100%;height:100%;object-fit:cover}
+.s-cats div::after{content:attr(data-n);position:absolute;left:4px;bottom:3px;font-size:6.5px;
+  font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.s-prods{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.s-prods div{border-radius:8px;background:#1b1714;overflow:hidden}
+.s-prods img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.s-prods b{display:block;font-size:6.5px;padding:4px 4px 0;font-weight:700;color:#f2ece4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-prods span{display:block;font-size:7.5px;padding:1px 4px 5px;color:#f5a623;font-weight:900}
+.s-brands{display:flex;gap:6px}
+.s-brands div{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;border:1px solid #33291f}
+.s-brands img{width:100%;height:100%;object-fit:cover}
+.s-slot{height:34px;border-radius:8px;background:#1b1714;display:grid;place-items:center;
+  font-size:7px;color:#8a7f74;text-transform:uppercase;letter-spacing:.12em}
+.s-empty{padding:26px 10px;text-align:center;color:#6b6258;font-size:8.5px;line-height:1.6}
 
-  .canvas{padding:14px;background:#0f100e}
-  .frame{background:#14150f;border-radius:var(--r-md);overflow:hidden;border:1px solid #262819;
-    max-width:340px;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  .frame .fr-top{height:26px;display:flex;align-items:center;justify-content:center;
-    border-bottom:1px solid #22241a}
-  .frame .fr-top i{display:block;width:56px;height:4px;border-radius:99px;background:#2c2f22}
-  .fr-body{padding:10px}
-  .fr-hero{height:96px;border-radius:12px;background:linear-gradient(140deg,#3b3f22,#20220f);
-    display:flex;flex-direction:column;justify-content:flex-end;padding:10px;gap:3px}
-  .fr-hero b{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:12px;color:var(--lime)}
-  .fr-hero span{font-size:9px;color:#cfd6bd;line-height:1.35}
-  .fr-strip{height:24px;border-radius:8px;background:var(--lime);margin-top:7px;
-    display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#0d0e0c;
-    text-transform:uppercase;letter-spacing:.1em}
-  .fr-h{display:flex;align-items:baseline;justify-content:space-between;margin:9px 1px 5px}
-  .fr-h b{font-size:9.5px;font-weight:800}
-  .fr-h span{font-size:7.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
-  .fr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-  .fr-grid i{display:block;aspect-ratio:1;border-radius:7px;background:#2a2d1d}
-  .fr-prod{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
-  .fr-prod div{border-radius:8px;background:#20221a;overflow:hidden}
-  .fr-prod div i{display:block;aspect-ratio:1;background:#2a2d1d}
-  .fr-prod div b{display:block;font-size:7px;padding:4px 4px 0;font-weight:700}
-  .fr-prod div span{display:block;font-size:7.5px;padding:0 4px 5px;color:var(--lime);font-weight:900}
-  .fr-circle{display:flex;gap:6px;margin-top:7px}
-  .fr-circle i{width:34px;height:34px;border-radius:50%;background:#2a2d1d;border:1px solid #363a26}
-  .fr-line{height:7px;border-radius:99px;background:#242719;margin-top:6px}
+.props{padding:13px}
+.ptabs{display:flex;gap:2px;border-bottom:1px solid rgba(255,255,255,.06);margin:-13px -13px 12px;padding:0 8px}
+.ptab{height:37px;padding:0 10px;font-size:11px;font-weight:750;color:var(--muted);
+  border-bottom:2px solid transparent}
+.ptab.on{color:#c9c2ff;border-bottom-color:var(--violet)}
+.fld{margin-bottom:11px}
+.fld .inp{height:38px;font-size:12.5px;border-radius:10px}
+.fld textarea{width:100%;min-height:64px;border-radius:10px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);padding:9px 11px;font-size:12.5px;resize:vertical;line-height:1.55}
+.fieldlist{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fieldlist div{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:7px 9px;
+  border-radius:9px;background:rgba(255,255,255,.04)}
+.fieldlist div i{font-style:normal;font-size:9px;font-weight:800;color:var(--violet);
+  text-transform:uppercase;letter-spacing:.1em;min-width:56px}
+.pick{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;margin-bottom:6px;
+  font-size:11.5px}
+.pick img{width:26px;height:26px;border-radius:7px;object-fit:cover;flex:none}
 
-  .props{padding:13px}
-  .ptabs{display:flex;gap:3px;border-bottom:1px solid var(--line);margin:-13px -13px 12px;padding:0 8px}
-  .ptab{height:37px;padding:0 10px;font-size:11px;font-weight:750;color:var(--muted);
-    border-bottom:2px solid transparent}
-  .ptab.on{color:var(--lime);border-bottom-color:var(--lime)}
-  .fld{margin-bottom:11px}
-  .fld .lab{margin-bottom:5px}
-  .fld .inp{height:38px;font-size:12.5px;border-radius:10px}
-  .fld textarea{width:100%;min-height:66px;border-radius:10px;background:var(--surf2);
-    border:1px solid var(--line);padding:9px 11px;font-size:12.5px;resize:vertical;line-height:1.5}
-  .pick{display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--line);
-    border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:11.5px}
-  .pick i{width:24px;height:24px;border-radius:6px;background:#2a2d1d;flex:none}
-
-  .drawer-scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;display:none}
-  .drawer-scrim.on{display:block}
-  .drawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:100%;max-width:440px;
-    background:var(--surf);border-left:1px solid var(--line);display:none;flex-direction:column}
-  .drawer.on{display:flex}
-  .dh{padding:16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
-  .db{padding:16px;overflow:auto;flex:1}
-  .df{padding:13px 16px;border-top:1px solid var(--line);display:flex;gap:8px;
-    padding-bottom:calc(13px + env(safe-area-inset-bottom))}
-
-  .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;
-    border-bottom:1px dashed #262819;font-size:12.5px}
-  .kv:last-child{border-bottom:0}
-  .kv .k{color:var(--muted)}
-  .kv .v{font-weight:750;text-align:right}
-  .kv.tot{border-top:1px solid var(--line);border-bottom:0;margin-top:3px;padding-top:13px}
-  .kv.tot .v{font-size:15px;color:var(--lime)}
-
-  .sw{width:44px;height:25px;border-radius:99px;background:#343827;position:relative;flex:none;
-    transition:.15s;cursor:pointer}
-  .sw.on{background:var(--lime)}
-  .sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
-    background:#0d0e0c;transition:.15s}
-  .sw.on::after{transform:translateX(19px);background:#0d0e0c}
-  .trow{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid #23251f}
-  .trow:last-child{border-bottom:0}
-  .trow .l{font-weight:750;font-size:13px}
-  .trow .d{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:3px}
-
-  .mobs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  @media(min-width:820px){.mobs{grid-template-columns:repeat(4,1fr)}}
-  .pm{background:var(--surf);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;
-    cursor:pointer}
-  .pm img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surf2)}
-  .pm .b{padding:10px}
-  .pm .b b{font-size:11.5px;font-weight:750;display:-webkit-box;-webkit-line-clamp:2;
-    -webkit-box-orient:vertical;overflow:hidden;min-height:30px;line-height:1.3}
-  .pm .b span{display:block;font-size:12.5px;font-weight:900;color:var(--lime);margin-top:4px}
-
-  .tabs{display:flex;gap:3px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;
-    scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tb{height:38px;padding:0 12px;font-size:12px;font-weight:750;color:var(--muted);
-    border-bottom:2px solid transparent;white-space:nowrap}
-  .tb.on{color:var(--lime);border-bottom-color:var(--lime)}
-
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));
-    background:#1f2119;border:1px solid var(--lime);color:var(--lime);border-radius:var(--r-pill);
-    padding:11px 18px;font-size:12px;font-weight:800;z-index:60;display:none;
-    max-width:calc(100% - 32px);text-align:center}
-  .toast.on{display:block}
-  @media(min-width:1024px){.toast{bottom:26px}}
-
-  .formrow{display:grid;gap:10px}
-  .mini{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-weight:800}
-  .act{display:flex;gap:6px;justify-content:flex-end}
-  .ib{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;
-    place-items:center;font-size:12px;color:#b4b8aa}
-  .ib:hover{border-color:var(--lime);color:var(--lime)}
-  .ib.danger:hover{border-color:#e05a44;color:#f08a72}
-  .callink{color:var(--lime);font-weight:800;font-size:11px;border-bottom:1px solid rgba(205,244,63,.4)}
+/* ── drawer ── */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:100%;max-width:450px;
+  background:var(--ink2);border-left:1px solid var(--line);display:none;flex-direction:column;
+  box-shadow:-30px 0 80px rgba(0,0,0,.6)}
+.drawer.on{display:flex}
+.dh{padding:16px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;gap:10px;align-items:flex-start}
+.db{padding:16px;overflow:auto;flex:1}
+.df{padding:13px 16px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:8px;
+  padding-bottom:calc(13px + env(safe-area-inset-bottom))}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;
+  border-bottom:1px dashed #262836;font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:750;text-align:right}
+.kv.tot{border-top:1px solid var(--line);border-bottom:0;margin-top:3px;padding-top:13px}
+.kv.tot .v{font-size:15px;color:#c9c2ff}
+.sw{width:44px;height:25px;border-radius:99px;background:#343848;position:relative;flex:none;
+  transition:background .18s var(--ease);cursor:pointer}
+.sw.on{background:var(--violet)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
+  background:#fff;transition:transform .18s var(--ease)}
+.sw.on::after{transform:translateX(19px)}
+.trow{display:flex;align-items:center;gap:13px;padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,.05)}
+.trow:last-child{border-bottom:0}
+.trow .l{font-weight:750;font-size:13px}
+.trow .d{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:3px}
+.mobs{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+@media(min-width:860px){.mobs{grid-template-columns:repeat(4,1fr)}}
+.pm{background:var(--surf);border:1px solid rgba(255,255,255,.06);border-radius:var(--r-md);
+  overflow:hidden;cursor:pointer;transition:all .18s var(--ease)}
+.pm:hover{transform:translateY(-3px);border-color:var(--violet)}
+.pm img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--surf2)}
+.pm .b{padding:10px}
+.pm .b b{font-size:11.5px;font-weight:750;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;min-height:30px;line-height:1.3}
+.pm .b span{display:block;font-size:12.5px;font-weight:900;color:#c9c2ff;margin-top:4px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:14px;
+  overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tb{height:38px;padding:0 13px;font-size:12px;font-weight:750;color:var(--muted);
+  border-bottom:2px solid transparent;white-space:nowrap}
+.tb.on{color:#c9c2ff;border-bottom-color:var(--violet)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));
+  background:#1b1c28;border:1px solid var(--violet);color:#c9c2ff;border-radius:var(--pill);
+  padding:11px 19px;font-size:12px;font-weight:800;z-index:60;display:none;
+  max-width:calc(100% - 32px);text-align:center}
+.toast.on{display:block}
+@media(min-width:1080px){.toast{bottom:26px}}
+.skel{background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));
+  background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px}
+@keyframes shimmer{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
-
-<!-- ══ sign in ══ -->
-<section id="login">
-  <div class="login-wrap">
-    <div class="logo"><div class="logo-mark">F</div><div class="logo-txt">Ferixas</div></div>
-    <h1 class="display"><em>Operate the</em>Marketplace</h1>
-    <p class="lede">Catalogue, content, customers and payments in one console.</p>
-    <form id="loginform">
-      <div class="field"><label class="lab">Email</label>
-        <input class="inp" id="email" type="email" value="asaphis.org@gmail.com" /></div>
-      <div class="field"><label class="lab">Password</label>
-        <input class="inp" id="password" type="password" value="Asaphis@2025" /></div>
-      <button class="btn full" type="submit">Sign in →</button>
-    </form>
-    <p class="note">Prototype — any credentials open the console.<br>
-      The real console signs in as <b>asaphis.org@gmail.com</b> · owner</p>
-  </div>
-</section>
-
-<!-- ══ console ══ -->
-<div id="app">
-  <div class="shell">
-    <aside id="side"></aside>
-    <main>
-      <div id="vbar"></div>
-      <div class="top">
-        <div class="grow">
-          <div class="crumb" id="crumb">Platform</div>
-          <h1 id="title">Overview</h1>
-        </div>
-        <button class="btn ghost sm" id="ctxBtn" style="display:none"></button>
-        <div class="ava">AS</div>
-      </div>
-      <div class="wrap" id="view"></div>
-    </main>
-  </div>
-  <nav class="tabbar" id="tabs"></nav>
-</div>
-
-<div class="drawer-scrim" id="scrim"></div>
-<div class="drawer" id="drawer">
-  <div class="dh"><div class="grow"><div id="dTitle" style="font-weight:800;font-size:15px"></div>
-    <div id="dSub" style="color:var(--muted);font-size:12px;margin-top:2px"></div></div>
-    <button id="dClose" style="color:var(--muted);font-size:20px">×</button></div>
-  <div class="db" id="dBody"></div>
-  <div class="df" id="dFoot"></div>
-</div>
-<div class="toast" id="toast"></div>
-
-<body>
+<div class="aurora"><i></i><i></i><i></i></div>
 
 <section id="login">
   <div class="login-wrap">
     <div class="logo"><div class="logo-mark">F</div><div class="logo-txt">Ferixas</div></div>
     <h1 class="display"><em>Operate the</em>Marketplace</h1>
-    <p class="lede">Catalogue, content, customers and payments in one console.</p>
+    <p class="lede">Catalogue, content, customers and payments — one console.</p>
     <form id="loginform">
       <div class="field"><label class="lab">Email</label>
         <input class="inp" id="email" type="email" value="asaphis.org@gmail.com" /></div>
@@ -362,7 +406,7 @@
   <nav class="tabbar" id="tabs"></nav>
 </div>
 
-<div class="drawer-scrim" id="scrim"></div>
+<div class="scrim" id="scrim"></div>
 <div class="drawer" id="drawer">
   <div class="dh"><div class="grow"><div id="dTitle" style="font-weight:800;font-size:15px"></div>
     <div id="dSub" style="color:var(--muted);font-size:12px;margin-top:2px"></div></div>
@@ -373,66 +417,114 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ══ state: everything on screen reads and writes this ═══ */
+/* ══ data: the real seeded platform, real local photographs ══ */
 const MEDIA="/media/demo/";
 const IMG=["headphones-1-900x900.jpg","tablet-1-900x900.jpg","airfryer-1-900x900.jpg",
   "bedding-1-900x900.jpg","runningshoe-1-900x900.jpg","sneaker-1-900x900.jpg",
   "television-1-900x900.jpg","serum-1-900x900.jpg","drill-1-900x900.jpg",
   "tshirt-1-900x900.jpg","smartwatch-1-900x900.jpg","coffee-1-900x900.jpg"];
+const BANNER=["hero-main-1600x700.jpg","home-refresh-1600x700.jpg","tech-desk-1600x700.jpg",
+  "value-picks-1600x700.jpg","new-season-1600x700.jpg","ferixas-store-1600x700.jpg"];
+const SLIM="hero-slim-1600x300.jpg";
+const CATIMG=["phones-tablets-900x900.jpg","sofa-interior-900x900.jpg","clothing-rack-900x900.jpg",
+  "cosmetics-bottles-900x900.jpg","running-track-900x900.jpg","market-produce-900x900.jpg"];
+const BRANDIMG=["brand-adidas-900x900.jpg","brand-bosch-900x900.jpg","brand-lg-900x900.jpg",
+  "brand-nike-900x900.jpg","brand-nivea-900x900.jpg","brand-philips-900x900.jpg",
+  "brand-samsung-900x900.jpg","brand-sony-900x900.jpg"];
 
-const TOGGLEDEFS=[
-  ["checkout","Checkout","Let customers place orders. Off refuses checkout with a clear message."],
-  ["promotions","Promotions","Show flash sales and campaign prices on the storefront."],
-  ["payments.card","Card payments","Offer card at checkout."],
-  ["payments.transfer","Bank transfer","Offer bank transfer at checkout."],
-  ["reviews","Product reviews","Let customers read and write reviews."],
-  ["new_signups","New sign-ups","Allow new customers to register."]
-];
+/* ══ the section contract, taken from the storefront's own renderer ══
+   board.tsx: hero_banner → BoardHero, promo_strip → BoardPromo + chips,
+   category_grid → BoardDepartments, product_grid/product_carousel → BoardProductGrid,
+   brand_carousel → BoardBrands, featured_stores → BoardStores, hero_slim → BoardBanner,
+   promo_slots → handled by page.tsx. Each field below is one the storefront reads. */
+const SECTION_SPEC={
+  hero_banner:{name:"Hero banner",render:"BoardHero",family:"Editorial",
+    fields:[["heading","Headline"],["body","Sub-heading"],["ctaLabel","Button text"],
+      ["ctaHref","Button link"],["image","Background photo"]],
+    desc:"Full-width photo with a headline, sub-heading and one button."},
+  promo_strip:{name:"Promo strip",render:"BoardPromo + chips",family:"Promo",
+    fields:[["heading","Strip text"],["body","Secondary text"]],
+    desc:"A thin announcement bar. The storefront also draws the department chips under it."},
+  category_grid:{name:"Departments",render:"BoardDepartments",family:"Catalogue",
+    fields:[["heading","Title"],["body","Note beside title"]],
+    desc:"The department cards. Content comes from the live category list, not from here."},
+  product_grid:{name:"Product grid",render:"BoardProductGrid",family:"Catalogue",
+    fields:[["heading","Title"],["body","Note"],["source","Feed"],["limit","How many"]],
+    desc:"Products pulled from an automatic feed."},
+  product_carousel:{name:"Product carousel",render:"BoardProductGrid",family:"Catalogue",
+    fields:[["heading","Title"],["body","Note"],["source","Feed"],["limit","How many"]],
+    desc:"Same feed as the grid, laid out as a rail."},
+  brand_carousel:{name:"Brands",render:"BoardBrands",family:"Catalogue",
+    fields:[["heading","Title"]],
+    desc:"Circular brand badges. Content comes from the brand list."},
+  featured_stores:{name:"Featured stores",render:"BoardStores",family:"Seller",
+    fields:[["heading","Title"]],
+    desc:"The featured seller card."},
+  hero_slim:{name:"Slim banner",render:"BoardBanner",family:"Editorial",
+    fields:[["heading","Headline"],["body","Sub-heading"],["image","Photo"]],
+    desc:"A short wide banner between sections."},
+  promo_slots:{name:"Promo slots",render:"page.tsx",family:"Promo",
+    fields:[["heading","Title"]],
+    desc:"The pair of promotional slots near the foot of the page."}
+};
+const FEEDS=["best_sellers","newest_arrivals","on_sale","related"];
 
-const SECTION_TYPES=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
-  "product_carousel","brand_carousel","featured_stores","promo_slots","editorial","faq","richtext"];
+const SECTION_TYPES=Object.keys(SECTION_SPEC);
 
-const SECTION_NAMES={hero_banner:"Hero banner",promo_strip:"Promo strip",category_grid:"Departments",
-  product_grid:"Product grid",hero_slim:"Slim banner",product_carousel:"Carousel",
-  brand_carousel:"Brands",featured_stores:"Featured stores",promo_slots:"Promo slots",
-  editorial:"Editorial",faq:"FAQ",richtext:"Rich text"};
-
+/* ══ state ══ */
 const DB={
   products:[
-    ["WH-1000XM5 Wireless Headphones","Electronics",379,429,42],["Galaxy Tab S9 11-inch","Electronics",649,699,18],
-    ["AirFryer XXL 7.2L","Home & Living",219,259,26],["Linen Bedding Set — King","Home & Living",149,null,31],
-    ["Air Zoom Pegasus 41","Sports & Outdoor",139,165,54],["Ultraboost Light","Sports & Outdoor",189,220,37],
-    ["OLED evo C4 55-inch","Electronics",1299,1499,7],["Hydrating Face Serum 30ml","Beauty & Care",29,35,120],
-    ["Cordless Drill 18V","Home & Living",129,149,23],["Everyday Cotton Tee","Fashion",34,null,88],
-    ["Smart Watch Series 9","Electronics",429,479,15],["Ceramic Pour-Over Set","Home & Living",59,69,3]
+    ["WH-1000XM5 Wireless Headphones","Electronics",379,429,42],
+    ["Galaxy Tab S9 11-inch","Electronics",649,699,18],
+    ["AirFryer XXL 7.2L","Home & Living",219,259,26],
+    ["Linen Bedding Set — King","Home & Living",149,null,31],
+    ["Air Zoom Pegasus 41","Sports & Outdoor",139,165,54],
+    ["Ultraboost Light","Sports & Outdoor",189,220,37],
+    ["OLED evo C4 55-inch","Electronics",1299,1499,7],
+    ["Hydrating Face Serum 30ml","Beauty & Care",29,35,120],
+    ["Cordless Drill 18V","Home & Living",129,149,23],
+    ["Everyday Cotton Tee","Fashion",34,null,88],
+    ["Smart Watch Series 9","Electronics",429,479,15],
+    ["Ceramic Pour-Over Set","Home & Living",59,69,3]
   ].map((p,i)=>({id:"p"+i,title:p[0],cat:p[1],price:p[2],was:p[3],stock:p[4],img:MEDIA+IMG[i],
-    sku:"FX-"+(1000+i),status:"published",desc:"Premium "+p[0].toLowerCase()+" from the Ferixas catalogue."})),
+    sku:"FX-"+(1000+i),status:"published",
+    desc:"Premium "+p[0].toLowerCase()+" from the Ferixas catalogue."})),
 
-  cats:[{slug:"electronics",name:"Electronics",visible:true},
-    {slug:"home-living",name:"Home & Living",visible:true},
-    {slug:"fashion",name:"Fashion",visible:true},{slug:"beauty",name:"Beauty & Care",visible:true},
-    {slug:"sports",name:"Sports & Outdoor",visible:true},{slug:"groceries",name:"Groceries",visible:false}],
+  cats:[{slug:"electronics",name:"Electronics",visible:true,img:MEDIA+CATIMG[0]},
+    {slug:"home-living",name:"Home & Living",visible:true,img:MEDIA+CATIMG[1]},
+    {slug:"fashion",name:"Fashion",visible:true,img:MEDIA+CATIMG[2]},
+    {slug:"beauty",name:"Beauty & Care",visible:true,img:MEDIA+CATIMG[3]},
+    {slug:"sports",name:"Sports & Outdoor",visible:true,img:MEDIA+CATIMG[4]},
+    {slug:"groceries",name:"Groceries",visible:false,img:MEDIA+CATIMG[5]}],
 
   brands:["Adidas","Bosch","LG","Nike","Nivea","Philips","Samsung","Sony"]
-    .map((b,i)=>({id:"b"+i,name:b,visible:true})),
+    .map((b,i)=>({id:"b"+i,name:b,visible:true,img:MEDIA+BRANDIMG[i]})),
 
-  docs:[["Homepage","/",9],["Explore & search","/browse",4],["Product page","/product",6],
-    ["Storefront","/store",3],["About","/about",2],["Contact","/contact",2],["FAQ","/faq",2],
-    ["Help","/help",2],["Returns policy","/returns",1],["Shipping policy","/shipping",1],
-    ["Privacy policy","/privacy",1],["Terms","/terms",1]
-  ].map((d,i)=>({id:"doc"+i,title:d[0],path:d[1],status:"published",sections:makeSections(d[2])})),
+  docs:[{id:"doc0",title:"Homepage",path:"/",status:"published"},
+    {id:"doc1",title:"Explore & search",path:"/browse",status:"published"},
+    {id:"doc2",title:"Product page",path:"/product",status:"published"},
+    {id:"doc3",title:"Storefront",path:"/store",status:"published"},
+    {id:"doc4",title:"About",path:"/about",status:"published"},
+    {id:"doc5",title:"Contact",path:"/contact",status:"published"},
+    {id:"doc6",title:"FAQ",path:"/faq",status:"published"},
+    {id:"doc7",title:"Help",path:"/help",status:"published"},
+    {id:"doc8",title:"Returns policy",path:"/returns",status:"published"},
+    {id:"doc9",title:"Shipping policy",path:"/shipping",status:"published"},
+    {id:"doc10",title:"Privacy policy",path:"/privacy",status:"published"},
+    {id:"doc11",title:"Terms",path:"/terms",status:"published"}],
 
   users:[
-    {id:"u1",name:"Hussenitolani",email:"hussenitolani5@gmail.com",joined:"25 Dec 2026",last:"just now",
-     plan:"free",orders:0,spent:0,blocked:false,phone:"",addr:0,notes:[]},
+    {id:"u1",name:"Hussenitolani",email:"hussenitolani5@gmail.com",joined:"25 Dec 2026",
+     last:"just now",plan:"free",orders:0,spent:0,blocked:false,phone:"",addr:0,notes:[]},
     {id:"u2",name:"Asaphis",email:"asaphis.org@gmail.com",joined:"25 Dec 2026",last:"2 hours ago",
      plan:"business",orders:3,spent:1284,blocked:false,phone:"+234 801 234 5678",addr:2,notes:[]},
     {id:"u3",name:"Ada Lovelace",email:"ada@example.com",joined:"18 Dec 2026",last:"3 days ago",
      plan:"plus",orders:6,spent:942.5,blocked:false,phone:"",addr:1,notes:[]},
     {id:"u4",name:"Grace Hopper",email:"grace@example.com",joined:"12 Dec 2026",last:"1 week ago",
      plan:"free",orders:1,spent:149,blocked:false,phone:"",addr:1,notes:[]},
-    {id:"u5",name:"Chinedu Okafor",email:"chinedu@example.com",joined:"2 Nov 2026",last:"2 weeks ago",
-     plan:"free",orders:0,spent:0,blocked:true,phone:"+234 809 111 2233",addr:0,notes:[]}
+    {id:"u5",name:"Chinedu Okafor",email:"chinedu@example.com",joined:"2 Nov 2026",
+     last:"2 weeks ago",plan:"free",orders:0,spent:0,blocked:true,phone:"+234 809 111 2233",
+     addr:0,notes:[]}
   ],
 
   orders:[
@@ -449,16 +541,18 @@ const DB={
 
   refunds:[{id:"rfd_1",order:"FX-0998",cust:"Ada Lovelace",amt:120,why:"Arrived damaged",
     state:"recorded",by:"asaphis.org@gmail.com",at:"20 Dec"}],
-
-  payouts:[],
-  campaigns:[],
-  media:IMG.map((f,i)=>({id:"m"+i,name:f,url:MEDIA+f})),
+  payouts:[], campaigns:[],
+  media:[...IMG.map((f,i)=>({id:"m"+i,name:f,url:MEDIA+f})),
+    ...BANNER.map((f,i)=>({id:"b"+i,name:f,url:MEDIA+f})),
+    ...BRANDIMG.map((f,i)=>({id:"br"+i,name:f,url:MEDIA+f}))],
 
   errors:[
     {id:"e1",at:"25 Dec 14:02",route:"/catalog/products",code:500,msg:"Catalogue feed timeout",
-     who:"hussenitolani5@gmail.com",trace:"Traceback (most recent call last)\n  File \"app.py\", line 812, in catalog\n    rows = feed(db)\nTimeoutError: catalogue feed exceeded 8s"},
+     who:"hussenitolani5@gmail.com",
+     trace:"Traceback (most recent call last)\n  File \"app.py\", line 812, in catalog\n    rows = feed(db)\nTimeoutError: catalogue feed exceeded 8s"},
     {id:"e2",at:"24 Dec 09:11",route:"/checkout/place",code:503,msg:"Provider not configured",
-     who:"ada@example.com",trace:"CheckoutError: no payment provider configured\n  at checkout.place()"},
+     who:"ada@example.com",
+     trace:"CheckoutError: no payment provider configured\n  at checkout.place()"},
     {id:"e3",at:"23 Dec 18:40",route:"/admin/media/upload",code:500,msg:"Unsupported image type",
      who:"asaphis.org@gmail.com",trace:"ValueError: unsupported image type 'image/heic'"}
   ],
@@ -472,31 +566,62 @@ const DB={
 
   settings:{name:"Ferixas",support:"help@ferixas.com",currency:"USD",locale:"en-US",
     tax:7.5,freeOver:120,standard:6.5,express:14,emailProvider:"Resend",sender:""},
-
   providers:{paystack:{connected:false,mode:"test",key:""},
     flutterwave:{connected:false,mode:"test",key:""},stripe:{connected:false,mode:"test",key:""}},
-
   team:[{id:"t1",email:"asaphis.org@gmail.com",role:"owner",protected:true}],
-
   toggles:{checkout:true,promotions:true,"payments.card":true,"payments.transfer":false,
     reviews:true,new_signups:true}
 };
 
-function makeSections(count){
-  const types=["hero_banner","promo_strip","category_grid","product_grid","hero_slim",
-    "product_carousel","brand_carousel","featured_stores","promo_slots"];
-  const out=[];
-  for(let i=0;i<count;i++){
-    const t=types[i%types.length];
-    out.push({id:"s"+i+"_"+Math.random().toString(36).slice(2,6),type:t,name:SECTION_NAMES[t],
-      heading:"Section "+(i+1),body:"",visible:true});
-  }
-  return out;
-}
+/* the nine real homepage sections, with the fields the storefront actually reads */
+DB.docs[0].sections=[
+  {id:"sec_home_hero",type:"hero_banner",visible:true,position:0,
+   heading:"Everything you need, from people you trust",
+   body:"Shop the platform's own catalogue alongside verified independent stores. Every listing shows who sells it.",
+   ctaLabel:"Shop the sale",ctaHref:"/browse",image:MEDIA+BANNER[0]},
+  {id:"sec_home_strip",type:"promo_strip",visible:true,position:1,
+   heading:"Free delivery over $120",body:"On every order, every store"},
+  {id:"sec_home_departments",type:"category_grid",visible:true,position:2,
+   heading:"Departments",body:"Six departments, one cart"},
+  {id:"sec_home_picks",type:"product_grid",visible:true,position:3,
+   heading:"Ferixas picks",body:"Hand-picked by our team",source:"best_sellers",limit:"8"},
+  {id:"sec_home_slim",type:"hero_slim",visible:true,position:4,
+   heading:"Refresh the home",body:"New season, new prices",image:MEDIA+SLIM},
+  {id:"sec_home_carousel",type:"product_carousel",visible:true,position:5,
+   heading:"Just arrived",body:"New this week",source:"newest_arrivals",limit:"8"},
+  {id:"sec_home_brands",type:"brand_carousel",visible:true,position:6,
+   heading:"Brands we carry",body:"Eight brands, all verified"},
+  {id:"sec_home_stores",type:"featured_stores",visible:true,position:7,
+   heading:"Featured stores",body:""},
+  {id:"sec_home_slot",type:"promo_slots",visible:true,position:8,
+   heading:"More to explore",body:""}
+];
+["doc1","doc2","doc3","doc4","doc5","doc6","doc7"].forEach((id,n)=>{
+  DB.docs.find(d=>d.id===id).sections=[
+    {id:id+"_hero",type:"hero_banner",visible:true,position:0,heading:DB.docs.find(d=>d.id===id).title,
+     body:"",ctaLabel:"Browse",ctaHref:"/browse",image:MEDIA+BANNER[(n+1)%BANNER.length]},
+    {id:id+"_grid",type:"product_grid",visible:true,position:1,heading:"Products",body:"",
+     source:"newest_arrivals",limit:"8"}
+  ];
+});
+["doc8","doc9","doc10","doc11"].forEach(id=>{
+  DB.docs.find(d=>d.id===id).sections=[
+    {id:id+"_strip",type:"promo_strip",visible:true,position:0,heading:"Policy",body:""}
+  ];
+});
 
-/* ══ state helpers ══ */
+const TOGGLEDEFS=[
+  ["checkout","Checkout","Let customers place orders. Off refuses checkout with a clear message."],
+  ["promotions","Promotions","Show flash sales and campaign prices on the storefront."],
+  ["payments.card","Card payments","Offer card at checkout."],
+  ["payments.transfer","Bank transfer","Offer bank transfer at checkout."],
+  ["reviews","Product reviews","Let customers read and write reviews."],
+  ["new_signups","New sign-ups","Allow new customers to register."]
+];
+
+/* ══ view state ══ */
 const S={route:"overview",q:"",seg:"all",tab:0,stab:"general",viewAs:null,
-  doc:null,sec:null,ptab:0,prod:null,filter:"all",inv:"low"};
+  doc:null,sec:null,ptab:0,prod:null,filter:"all",inv:"low",vp:"mobile"};
 
 const $=s=>document.querySelector(s);
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -504,48 +629,43 @@ const m=n=>"$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
 let tt;
 function toast(x){const t=$("#toast");t.textContent=x;t.classList.add("on");
   clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400);}
-
 function log(act,target,detail){
   const d=new Date();
-  const at=d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})+" "+
-    d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-  DB.audit.unshift({at,act,target,detail:detail||""});
+  DB.audit.unshift({at:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"})+" "+
+    d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),act,target,detail:detail||""});
 }
 
-/* ══ drawer + generic form ══ */
+/* ══ drawer, form, confirm ══ */
 function openDrawer(){$("#drawer").classList.add("on");$("#scrim").classList.add("on");}
 function closeDrawer(){$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");}
-
 function form(title,sub,fields,cta,onSave){
-  $("#dTitle").textContent=title; $("#dSub").textContent=sub||"";
+  $("#dTitle").textContent=title;$("#dSub").textContent=sub||"";
   $("#dBody").innerHTML=fields.map(f=>{
     const id="f_"+f.k;
     if(f.type==="area") return `<div class="fld"><label class="lab">${e(f.label)}</label>
       <textarea id="${id}">${e(f.value)}</textarea></div>`;
     if(f.type==="select") return `<div class="fld"><label class="lab">${e(f.label)}</label>
       <select class="inp" id="${id}">${f.options.map(o=>
-        `<option ${o===f.value?"selected":""}>${e(o)}</option>`).join("")}</select></div>`;
+      `<option ${o===f.value?"selected":""}>${e(o)}</option>`).join("")}</select></div>`;
     return `<div class="fld"><label class="lab">${e(f.label)}</label>
       <input class="inp" id="${id}" value="${e(f.value)}" placeholder="${e(f.ph||"")}"></div>`;
   }).join("");
   $("#dFoot").innerHTML=`<button class="btn full" id="fSave">${e(cta)}</button>`;
   $("#fSave").onclick=()=>{
-    const v={}; fields.forEach(f=>{const el=$("#f_"+f.k); v[f.k]=el?el.value:"";});
-    onSave(v); closeDrawer(); render();
-  };
+    const v={};fields.forEach(f=>{const el=$("#f_"+f.k);v[f.k]=el?el.value:"";});
+    onSave(v);closeDrawer();render();};
   openDrawer();
 }
-
 function confirmDo(title,body,cta,onYes){
-  $("#dTitle").textContent=title; $("#dSub").textContent="";
-  $("#dBody").innerHTML=`<p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:0">${e(body)}</p>`;
+  $("#dTitle").textContent=title;$("#dSub").textContent="";
+  $("#dBody").innerHTML=`<p style="font-size:12.5px;line-height:1.75;color:#c8c9da;margin:0">${e(body)}</p>`;
   $("#dFoot").innerHTML=`<button class="btn ghost" onclick="closeDrawer()">Cancel</button>
     <button class="btn" id="cYes">${e(cta)}</button>`;
   $("#cYes").onclick=()=>{onYes();closeDrawer();render();};
   openDrawer();
 }
 
-/* ══ nav ══ */
+/* ══ navigation ══ */
 const NAV=[
   ["Platform",[["overview","Overview","◉"],["errors","Errors","▲"]]],
   ["Customers",[["customers","Customers","◍"]]],
@@ -565,7 +685,6 @@ const CRUMB={overview:"Platform",errors:"Platform",customers:"Customers",catalog
   categories:"Catalogue",brands:"Catalogue",inventory:"Catalogue",pages:"Content",
   "pages-edit":"Content",media:"Content",campaigns:"Content",orders:"Commerce",
   payments:"Commerce",refunds:"Commerce",payouts:"Commerce",settings:"Settings"};
-
 function go(r){S.route=r;S.tab=0;closeDrawer();render();}
 
 /* ══ shared bits ══ */
@@ -574,53 +693,102 @@ const kv=(k,v,tot)=>`<div class="kv${tot?" tot":""}"><span class="k">${e(k)}</sp
   <span class="v">${e(v)}</span></div>`;
 const none=(b,p,act)=>`<div class="blank"><div class="b">${e(b)}</div><p>${e(p)}</p>${act||""}</div>`;
 const tbl=(h,rows)=>{
-  // Callers sometimes hand over a joined string and sometimes an array; take both
-  // so a table can never take a whole screen down.
   const body=Array.isArray(rows)?rows.join(""):(rows||"");
   return `<table><thead><tr>${h.map(x=>`<th class="${x[1]||""}">${e(x[0])}</th>`).join("")}
   </tr></thead><tbody>${body}</tbody></table>`;
 };
 
-/* ══ Overview ══ */
+/* ══ OVERVIEW — photo-led, each tile opens the thing it describes ══ */
 function vOverview(){
   const paid=DB.orders.filter(o=>o.pay==="paid");
   const rev=paid.reduce((s,o)=>s+o.total,0);
-  return `<div class="stats">
-    <div class="stat lime"><div class="k">Revenue</div><div class="v">${m(rev)}</div>
-      <div class="d">${paid.length} paid orders</div></div>
-    <div class="stat"><div class="k">Orders</div><div class="v">${DB.orders.length}</div>
-      <div class="d">${DB.orders.filter(o=>o.pay==="pending").length} unpaid</div></div>
-    <div class="stat"><div class="k">Customers</div><div class="v">${DB.users.length}</div>
+  const low=DB.products.filter(p=>p.stock<=10);
+  const pending=DB.orders.filter(o=>o.pay==="pending");
+  const home=DB.docs[0];
+  const visible=home.sections.filter(s=>s.visible).length;
+
+  return `
+  <div class="hero">
+    <img src="${MEDIA+BANNER[0]}" alt="">
+    <div class="scrim"></div>
+    <div class="in">
+      <div class="pulse">Storefront live · ${visible} of ${home.sections.length} sections showing</div>
+      <h2>Your shop is <em>trading</em> — ${m(rev)} in ${paid.length} paid orders</h2>
+      <p>${pending.length?pending.length+" order"+(pending.length>1?"s are":" is")+" waiting on payment. ":""}
+        ${low.length?low.length+" product"+(low.length>1?"s are":" is")+" low on stock. ":""}
+        ${DB.errors.length?DB.errors.length+" error"+(DB.errors.length>1?"s":"")+" need a look.":"Nothing is failing."}</p>
+      <div class="acts">
+        <button class="btn" onclick="editPage('doc0')">Edit the homepage</button>
+        <button class="btn ghost" onclick="go('orders')">See orders</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule"><b>At a glance</b><span>tap any tile to open it</span></div>
+  <div class="tiles">
+    <div class="tile" onclick="go('orders')">
+      <img src="${MEDIA+IMG[0]}" alt=""><div class="sc"></div>
+      <div class="in"><div class="k">Orders</div><div class="v">${DB.orders.length}</div>
+      <div class="d">${pending.length} awaiting payment</div></div>
+    </div>
+    <div class="tile" onclick="go('customers')">
+      <img src="${MEDIA+CATIMG[2]}" alt=""><div class="sc"></div>
+      <div class="in"><div class="k">Customers</div><div class="v">${DB.users.length}</div>
       <div class="d">${DB.users.filter(u=>u.blocked).length} blocked</div></div>
-    <div class="stat"><div class="k">Open errors</div><div class="v">${DB.errors.length}</div>
-      <div class="d">needs attention</div></div></div>
-  <div class="card"><div class="ch"><h2>Needs attention</h2>
-    <button class="btn ghost sm" onclick="go('errors')">All errors</button></div>
-    ${DB.errors.length?DB.errors.slice(0,3).map(x=>`<div class="trow" style="padding:13px 17px">
-      <div class="grow"><div class="l">${e(x.msg)}</div>
-      <div class="d">${e(x.route)} · ${e(x.who)}</div></div>${tag("bad",x.code)}</div>`).join("")
-      :`<div class="cb"><p style="font-size:12px;color:var(--muted);padding:8px 0">
-        Nothing is failing. Errors appear here with the account that triggered them.</p></div>`}</div>
-  <div class="card"><div class="ch"><h2>Storefront pages</h2>
-    <button class="btn ghost sm" onclick="go('pages')">Edit content</button></div>
-    <div class="cb">${DB.docs.slice(0,4).map(d=>`<div class="trow">
-      <div class="grow"><div class="l">${e(d.title)}</div>
-      <div class="d">${e(d.path)} · ${d.sections.length} sections</div></div>
-      <button class="callink" onclick="editPage('${d.id}')">Edit</button>
-      ${tag(d.status==="published"?"ok":"mut",d.status)}</div>`).join("")}</div></div>
-  <div class="card"><div class="ch"><h2>Latest orders</h2>
-    <button class="btn ghost sm" onclick="go('orders')">All orders</button></div>
-    <div class="cb">${DB.orders.slice(0,3).map(o=>`<div class="trow">
-      <div class="grow"><div class="l">${e(o.id)} · ${e(o.cust)}</div>
-      <div class="d">${e(o.date)} · ${o.items.length} item${o.items.length>1?"s":""}</div></div>
-      <b>${m(o.total)}</b>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</div>`).join("")}</div></div>`;
+    </div>
+    <div class="tile" onclick="go('inventory')">
+      <img src="${MEDIA+IMG[2]}" alt=""><div class="sc"></div>
+      <div class="in"><div class="k">Low stock</div><div class="v">${low.length}</div>
+      <div class="d">of ${DB.products.length} products</div></div>
+    </div>
+    <div class="tile" onclick="go('errors')">
+      <img src="${MEDIA+BANNER[4]}" alt=""><div class="sc"></div>
+      <div class="in"><div class="k">Errors</div><div class="v">${DB.errors.length}</div>
+      <div class="d">${DB.errors.length?"with the account that caused them":"nothing failing"}</div></div>
+    </div>
+  </div>
+
+  <div class="rule"><b>Needs attention</b><span>${pending.length+low.length+DB.errors.length} items</span></div>
+  <div class="feed">
+    ${DB.errors.slice(0,2).map(x=>`<div class="frow" onclick="openError('${x.id}')">
+      <img src="${MEDIA+BANNER[2]}" alt="">
+      <div class="t"><b>${e(x.msg)}</b><span>${e(x.route)} · ${e(x.who)}</span></div>
+      <div class="r">${tag("bad",x.code)}</div></div>`).join("")}
+    ${pending.map(o=>`<div class="frow" onclick="openOrder('${o.id}')">
+      <img src="${MEDIA+IMG[10]}" alt="">
+      <div class="t"><b>${e(o.id)} · ${e(o.cust)}</b><span>Waiting on payment</span></div>
+      <div class="r"><b>${m(o.total)}</b><span>${e(o.date)}</span></div></div>`).join("")}
+    ${low.slice(0,2).map(p=>`<div class="frow" onclick="adjustStock('${p.id}')">
+      <img src="${p.img}" alt="">
+      <div class="t"><b>${e(p.title)}</b><span>${e(p.sku)} · low on stock</span></div>
+      <div class="r"><b>${p.stock}</b><span>left</span></div></div>`).join("")}
+    ${(pending.length+low.length+DB.errors.length)===0?`<div class="card">${none("Nothing needs attention",
+      "Orders, stock and errors are all clear.","")}</div>`:""}
+  </div>
+
+  <div class="rule"><b>Storefront</b><span>${DB.docs.length} pages · ${home.sections.length} homepage sections</span></div>
+  <div class="pillrow" style="margin-bottom:14px">
+    ${DB.docs.slice(0,7).map(d=>`<button class="pchip" onclick="editPage('${d.id}')">
+      <img src="${MEDIA+BANNER[DB.docs.indexOf(d)%BANNER.length]}" alt="">
+      ${e(d.title)} · ${d.sections.length}</button>`).join("")}
+    <button class="pchip" onclick="go('pages')">All pages →</button>
+  </div>
+
+  <div class="rule"><b>Latest orders</b><span>${DB.orders.length} total</span></div>
+  <div class="feed">
+    ${DB.orders.slice(0,3).map(o=>`<div class="frow" onclick="openOrder('${o.id}')">
+      <img src="${o.items[0]?MEDIA+IMG[DB.products.findIndex(p=>p.title===o.items[0][0])%IMG.length]:MEDIA+IMG[0]}" alt="">
+      <div class="t"><b>${e(o.id)} · ${e(o.cust)}</b>
+        <span>${e(o.date)} · ${o.items.length} item${o.items.length>1?"s":""}</span></div>
+      <div class="r"><b>${m(o.total)}</b>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</div></div>`).join("")}
+  </div>`;
 }
 
-/* ══ Customers ══ */
+/* ══ CUSTOMERS ══ */
 function vCustomers(){
   const q=S.q.toLowerCase();
-  let list=DB.users.filter(u=>!q||u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)
-    ||(u.phone||"").toLowerCase().includes(q));
+  let list=DB.users.filter(u=>!q||u.name.toLowerCase().includes(q)||
+    u.email.toLowerCase().includes(q)||(u.phone||"").toLowerCase().includes(q));
   if(S.seg==="blocked") list=list.filter(u=>u.blocked);
   if(S.seg==="vip") list=list.filter(u=>u.spent>600);
   if(S.seg==="new") list=list.filter(u=>u.orders===0);
@@ -632,14 +800,16 @@ function vCustomers(){
     .map(([k,l])=>`<button class="chip ${S.seg===k?"on":""}" data-seg="${k}">${l}</button>`).join("")}</div>
   <div class="card">${list.length?tbl([["Customer"],["Signed up","hsm"],["Last login","hsm"],
     ["Plan","hsm"],["State"]],list.map(u=>`<tr data-cust="${u.id}">
-      <td><div class="nm">${e(u.name)}</div><div class="sub">${e(u.email)}</div></td>
+      <td><div class="row" style="flex-wrap:nowrap;gap:11px">
+        <img src="${MEDIA+CATIMG[DB.users.indexOf(u)%CATIMG.length]}" width="36" height="36"
+          style="border-radius:50%;object-fit:cover;flex:none" alt="">
+        <div><div class="nm">${e(u.name)}</div><div class="sub">${e(u.email)}</div></div></div></td>
       <td class="hsm sub">${e(u.joined)}</td><td class="hsm sub">${e(u.last)}</td>
-      <td class="hsm">${tag(u.plan==="free"?"mut":"ok",u.plan)}</td>
+      <td class="hsm">${tag(u.plan==="free"?"mut":"vio",u.plan)}</td>
       <td>${u.blocked?tag("bad","Blocked"):tag("ok","Active")}</td></tr>`).join(""))
     :none("Nothing matches that search","Try part of an email, or clear the filter.",
       `<button class="btn ghost sm" onclick="S.q='';S.seg='all';render()">Clear filter</button>`)}</div>`;
 }
-
 function newCustomer(){
   form("Add customer","Creates an account that can sign in immediately.",[
     {k:"name",label:"Name",value:""},{k:"email",label:"Email",value:"",ph:"name@example.com"},
@@ -647,16 +817,14 @@ function newCustomer(){
   ],"Create account",v=>{
     DB.users.unshift({id:"u"+Date.now(),name:v.name||"Unnamed",email:v.email,joined:"today",
       last:"never",plan:v.plan,orders:0,spent:0,blocked:false,phone:"",addr:0,notes:[]});
-    log("user.create",v.email,v.plan); toast("Customer created");
-  });
+    log("user.create",v.email,v.plan);toast("Customer created");});
 }
-
 function openCustomer(id){
   const u=DB.users.find(x=>x.id===id);
   if(!u){toast("That customer no longer exists");return;}
   $("#dTitle").textContent=u.name;$("#dSub").textContent=u.email;
   $("#dBody").innerHTML=`<div class="row" style="margin-bottom:15px">
-      ${u.blocked?tag("bad","Blocked"):tag("ok","Active")}${tag(u.plan==="free"?"mut":"ok",u.plan)}
+      ${u.blocked?tag("bad","Blocked"):tag("ok","Active")}${tag(u.plan==="free"?"mut":"vio",u.plan)}
       ${u.notes.length?tag("warn",u.notes.length+" notes"):""}</div>
     ${kv("Signed up",u.joined)}${kv("Last login",u.last)}${kv("Phone",u.phone||"—")}
     ${kv("Orders",u.orders)}${kv("Lifetime spend",m(u.spent))}${kv("Addresses",u.addr)}
@@ -666,7 +834,7 @@ function openCustomer(id){
       <button class="btn ghost" onclick="resetPw('${u.id}')">✉ Send password reset</button>
       <button class="btn ghost" onclick="planUser('${u.id}')">★ Change plan — now ${e(u.plan)}</button>
       <button class="btn ghost" onclick="addNote('${u.id}')">✎ Add internal note</button>
-      <button class="btn ghost" style="${u.blocked?"":"border-color:#5c2b24;color:#f08a72"}"
+      <button class="btn ghost" style="${u.blocked?"":"border-color:#5c2b24;color:#fb7185"}"
         onclick="askBlock('${u.id}')">${u.blocked?"✓ Unblock account":"⊗ Block account"}</button>
     </div>
     ${u.notes.length?`<div class="up" style="margin:18px 0 8px">Notes</div>
@@ -675,7 +843,8 @@ function openCustomer(id){
   openDrawer();
 }
 function viewAs(id){S.viewAs=DB.users.find(x=>x.id===id);closeDrawer();
-  log("user.impersonate",S.viewAs.email,"read-only");toast("Viewing as "+S.viewAs.name+" — read only");render();}
+  log("user.impersonate",S.viewAs.email,"read-only");
+  toast("Viewing as "+S.viewAs.name+" — read only");render();}
 function resetPw(id){const u=DB.users.find(x=>x.id===id);closeDrawer();
   log("user.password_reset",u.email,"link sent");toast("Reset link sent to "+u.email);}
 function planUser(id){
@@ -687,19 +856,20 @@ function planUser(id){
 function addNote(id){
   const u=DB.users.find(x=>x.id===id);
   form("Internal note",u.email,[{k:"n",label:"Note",value:"",type:"area"}],"Add note",v=>{
-    if(!v.n.trim())return; u.notes.unshift(v.n);log("user.note",u.email,v.n.slice(0,40));
+    if(!v.n.trim())return;u.notes.unshift(v.n);log("user.note",u.email,v.n.slice(0,40));
     toast("Note added");});
 }
 function askBlock(id){
   const u=DB.users.find(x=>x.id===id);
-  if(u.blocked){ u.blocked=false;log("user.unblock",u.email,"");toast(u.name+" unblocked");
-    closeDrawer();render();return; }
+  if(u.blocked){u.blocked=false;log("user.unblock",u.email,"");toast(u.name+" unblocked");
+    closeDrawer();render();return;}
   form("Block "+u.name,"Their sessions end immediately and sign-in is refused.",[
     {k:"why",label:"Reason",value:"",type:"area"}],"Block account",v=>{
-    u.blocked=true;log("user.block",u.email,v.why||"no reason");toast(u.name+" blocked · sessions ended");});
+    u.blocked=true;log("user.block",u.email,v.why||"no reason");
+    toast(u.name+" blocked · sessions ended");});
 }
 
-/* ══ Products ══ */
+/* ══ PRODUCTS ══ */
 function filteredProducts(){
   const q=S.q.toLowerCase();
   let list=DB.products.filter(p=>!q||p.title.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q));
@@ -720,22 +890,21 @@ function vCatalog(){
     `<button class="chip ${S.filter===k?"on":""}" data-pf="${k}">${l}</button>`).join("")}</div>
   <div class="card">${list.length?tbl([["Product"],["SKU","hsm"],["Price"],["Stock"],[""]],
     list.map(p=>`<tr data-prod="${p.id}">
-      <td><div class="row" style="flex-wrap:nowrap;gap:10px">
-        <img src="${p.img}" width="38" height="38" style="border-radius:9px;object-fit:cover;flex:none" alt="">
+      <td><div class="row" style="flex-wrap:nowrap;gap:11px">
+        <img src="${p.img}" width="40" height="40" style="border-radius:11px;object-fit:cover;flex:none" alt="">
         <div style="min-width:0"><div class="nm" style="max-width:170px;overflow:hidden;
           text-overflow:ellipsis;white-space:nowrap">${e(p.title)}</div>
-        <div class="sub">${e(p.cat)} · ${tag(p.status==="published"?"ok":"mut",p.status)}
-        </div></div></div></td>
+        <div class="sub">${e(p.cat)} · ${tag(p.status==="published"?"ok":"mut",p.status)}</div></div></div></td>
       <td class="hsm sub">${p.sku}</td><td class="nowrap"><b>${m(p.price)}</b></td>
       <td>${p.stock===0?tag("bad","Out"):p.stock<=10?tag("warn",p.stock+" left"):p.stock}</td>
-      <td style="text-align:right"><span class="ib">›</span></td></tr>`).join(""))
+      <td style="text-align:right"><span class="mini">›</span></td></tr>`).join(""))
     :none("No product matches","Change the filter or search for something else.",
       `<button class="btn ghost sm" onclick="S.q='';S.filter='all';render()">Clear</button>`)}</div>`;
 }
 function newProduct(){
   form("Add product","It appears in the catalogue and the storefront feeds.",[
-    {k:"title",label:"Title",value:""},{k:"cat",label:"Category",value:"Electronics",
-      type:"select",options:DB.cats.map(c=>c.name)},
+    {k:"title",label:"Title",value:""},
+    {k:"cat",label:"Category",value:"Electronics",type:"select",options:DB.cats.map(c=>c.name)},
     {k:"price",label:"Price",value:"0"},{k:"stock",label:"Stock",value:"0"}
   ],"Create product",v=>{
     const p={id:"p"+Date.now(),title:v.title||"Untitled",cat:v.cat,price:Number(v.price)||0,
@@ -768,60 +937,63 @@ function renderProduct(){
       <div class="fld"><label class="lab">Compare at</label>
         <input class="inp" id="p_was" value="${p.was??""}" placeholder="optional"></div>
       <div class="fld"><label class="lab">Stock</label>
-        <input class="inp" id="p_stock" value="${p.stock}"></div>
-      ${kv("SKU",p.sku)}`:""}
+        <input class="inp" id="p_stock" value="${p.stock}"></div>${kv("SKU",p.sku)}`:""}
     ${S.tab===2?`<img src="${p.img}" style="width:100%;aspect-ratio:1;object-fit:cover;
-        border-radius:14px" alt="">
+        border-radius:16px" alt="">
       <div class="fld" style="margin-top:12px"><label class="lab">Image URL</label>
         <input class="inp" id="p_img" value="${e(p.img)}"></div>
-      <p style="font-size:11px;color:var(--muted);line-height:1.6">Stored as a relative path and
+      <p style="font-size:11px;color:var(--muted);line-height:1.65">Stored as a relative path and
       resolved when rendered, so changing host never breaks it.</p>`:""}
     ${S.tab===3?`<div class="up" style="margin-bottom:8px">Appears in</div>
-      ${["Ferixas picks · product_grid","Just arrived · product_carousel","Electronics · category page"]
-      .map(x=>`<div class="pick"><i></i><span>${e(x)}</span></div>`).join("")}`:""}`;
+      ${DB.docs[0].sections.filter(s=>s.type==="product_grid"||s.type==="product_carousel")
+        .map(s=>`<div class="pick"><span>${e(s.heading)} · ${e(s.type)}</span></div>`).join("")}
+      <p style="font-size:11px;color:var(--muted);line-height:1.65;margin-top:10px">
+      Placement is decided by the page section's feed, not by the product. Edit the section to
+      change which products show.</p>`:""}`;
   $("#dFoot").innerHTML=`<button class="btn full" id="pSave">Save changes</button>
-    <button class="btn ghost" id="pDel" style="border-color:#5c2b24;color:#f08a72">Delete</button>`;
+    <button class="btn ghost" id="pDel" style="border-color:#5c2b24;color:#fb7185">Delete</button>`;
   $("#pSave").onclick=()=>{
     if(S.tab===0){p.title=$("#p_title").value;p.cat=$("#p_cat").value;p.desc=$("#p_desc").value;
       p.status=$("#p_pub").classList.contains("on")?"published":"draft";}
     if(S.tab===1){p.price=Number($("#p_price").value)||0;
       p.was=$("#p_was").value?Number($("#p_was").value):null;p.stock=Number($("#p_stock").value)||0;}
     if(S.tab===2){p.img=$("#p_img").value;}
-    log("catalog.update",p.title,p.sku);toast("Product saved");closeDrawer();render();
-  };
+    log("catalog.update",p.title,p.sku);toast("Product saved");closeDrawer();render();};
   $("#pDel").onclick=()=>confirmDo("Delete "+p.title,
-    "This removes the product from the catalogue and the storefront. It cannot be undone.",
+    "This removes the product from the catalogue and every storefront feed. It cannot be undone.",
     "Delete product",()=>{DB.products=DB.products.filter(x=>x.id!==p.id);
       log("catalog.delete",p.title,p.sku);toast("Product deleted");});
 }
 
-/* ══ Categories ══ */
+/* ══ CATEGORIES ══ */
 function vCategories(){
   return `<div class="head"><div class="grow"><p>How the catalogue is grouped. Order controls
     the storefront chips.</p></div>
     <button class="btn sm" onclick="newCat()">+ New category</button></div>
-  <div class="card"><div class="cb">${DB.cats.map((c,i)=>`<div class="trow">
-    <span style="color:var(--dim)">⠿</span>
-    <div class="grow"><div class="l">${e(c.name)}</div><div class="d">/${e(c.slug)} ·
-      ${DB.products.filter(p=>p.cat===c.name).length} products</div></div>
-    <div class="act">
-      <button class="ib" onclick="moveCat(${i},-1)">↑</button>
-      <button class="ib" onclick="moveCat(${i},1)">↓</button>
-      <button class="ib" onclick="editCat(${i})">✎</button>
-      <button class="ib danger" onclick="delCat(${i})">×</button></div>
-    <div class="sw ${c.visible?"on":""}" onclick="toggleCat(${i})"></div></div>`).join("")}</div></div>`;
+  <div class="mobs">${DB.cats.map((c,i)=>`<div class="pm">
+    <img src="${c.img}" alt="">
+    <div class="b"><b>${e(c.name)}</b>
+      <span style="font-size:10.5px;color:var(--muted)">/${e(c.slug)} ·
+      ${DB.products.filter(p=>p.cat===c.name).length} products</span>
+      <div class="row" style="margin-top:8px;gap:5px">
+        <button class="mini" onclick="moveCat(${i},-1)">↑</button>
+        <button class="mini" onclick="moveCat(${i},1)">↓</button>
+        <button class="mini" onclick="editCat(${i})">✎</button>
+        <button class="mini" onclick="delCat(${i})">×</button>
+        <div class="sw ${c.visible?"on":""}" style="margin-left:auto"
+          onclick="toggleCat(${i})"></div></div></div></div>`).join("")}</div>`;
 }
 function newCat(){
-  form("New category","Adds a department to the storefront.",[
-    {k:"name",label:"Name",value:""}],"Create category",v=>{
-    if(!v.name.trim())return;
-    DB.cats.push({slug:v.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name:v.name,visible:true});
+  form("New category","Adds a department to the storefront.",[{k:"name",label:"Name",value:""}],
+    "Create category",v=>{ if(!v.name.trim())return;
+    DB.cats.push({slug:v.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name:v.name,
+      visible:true,img:MEDIA+CATIMG[DB.cats.length%CATIMG.length]});
     log("cms.category.create",v.name,"");toast("Category created");});
 }
 function editCat(i){
   const c=DB.cats[i];
   form("Rename category",c.slug,[{k:"name",label:"Name",value:c.name}],"Save",v=>{
-    if(!v.name.trim())return; log("cms.category.update",c.name,v.name);c.name=v.name;toast("Saved");});
+    if(!v.name.trim())return;log("cms.category.update",c.name,v.name);c.name=v.name;toast("Saved");});
 }
 function delCat(i){
   const c=DB.cats[i],count=DB.products.filter(p=>p.cat===c.name).length;
@@ -829,45 +1001,37 @@ function delCat(i){
   confirmDo("Delete "+c.name,"The category disappears from the storefront.","Delete",()=>{
     DB.cats.splice(i,1);log("cms.category.delete",c.name,"");toast("Category deleted");});
 }
-function moveCat(i,d){
-  const j=i+d; if(j<0||j>=DB.cats.length)return;
-  const [x]=DB.cats.splice(i,1); DB.cats.splice(j,0,x); render();
-}
-function toggleCat(i){
-  DB.cats[i].visible=!DB.cats[i].visible;
+function moveCat(i,d){const j=i+d;if(j<0||j>=DB.cats.length)return;
+  const [x]=DB.cats.splice(i,1);DB.cats.splice(j,0,x);render();}
+function toggleCat(i){DB.cats[i].visible=!DB.cats[i].visible;
   log("cms.category.visibility",DB.cats[i].name,DB.cats[i].visible?"shown":"hidden");
-  toast(DB.cats[i].name+(DB.cats[i].visible?" shown":" hidden"));render();
-}
+  toast(DB.cats[i].name+(DB.cats[i].visible?" shown":" hidden"));render();}
 
-/* ══ Brands ══ */
+/* ══ BRANDS ══ */
 function vBrands(){
-  return `<div class="head"><div class="grow"><p>${DB.brands.length} brands.
-    Visible brands appear in the storefront carousel.</p></div>
+  return `<div class="head"><div class="grow"><p>${DB.brands.length} brands. Visible brands
+    appear in the storefront carousel.</p></div>
     <button class="btn sm" onclick="newBrand()">+ New brand</button></div>
   <div class="mobs">${DB.brands.map((b,i)=>`<div class="pm">
-    <div style="aspect-ratio:1;display:grid;place-items:center;background:var(--surf2);
-      font-family:Georgia,serif;font-style:italic;font-size:20px;color:var(--lime)">
-      ${e(b.name[0])}</div>
+    <img src="${b.img}" alt="">
     <div class="b"><b>${e(b.name)}</b>
       <span style="font-size:10.5px;color:var(--muted)">${b.visible?"Visible":"Hidden"}</span>
-      <div class="act" style="margin-top:8px">
-        <button class="ib" onclick="editBrand(${i})">✎</button>
-        <button class="sw ${b.visible?"on":""}" style="margin-left:auto"
-          onclick="toggleBrand(${i})"></button>
-        <button class="ib danger" onclick="delBrand(${i})">×</button></div>
-    </div></div>`).join("")}</div>`;
+      <div class="row" style="margin-top:8px;gap:5px">
+        <button class="mini" onclick="editBrand(${i})">✎</button>
+        <button class="mini" onclick="delBrand(${i})">×</button>
+        <div class="sw ${b.visible?"on":""}" style="margin-left:auto"
+          onclick="toggleBrand(${i})"></div></div></div></div>`).join("")}</div>`;
 }
 function newBrand(){
   form("New brand","Adds a brand to the storefront carousel.",[{k:"name",label:"Name",value:""}],
-    "Create brand",v=>{ if(!v.name.trim())return;
-    DB.brands.push({id:"b"+Date.now(),name:v.name,visible:true});
+    "Create brand",v=>{if(!v.name.trim())return;
+    DB.brands.push({id:"b"+Date.now(),name:v.name,visible:true,
+      img:MEDIA+BRANDIMG[DB.brands.length%BRANDIMG.length]});
     log("cms.brand.create",v.name,"");toast("Brand created");});
 }
-function editBrand(i){
-  const b=DB.brands[i];
+function editBrand(i){const b=DB.brands[i];
   form("Rename brand",b.name,[{k:"name",label:"Name",value:b.name}],"Save",v=>{
-    if(!v.name.trim())return;log("cms.brand.update",b.name,v.name);b.name=v.name;toast("Saved");});
-}
+    if(!v.name.trim())return;log("cms.brand.update",b.name,v.name);b.name=v.name;toast("Saved");});}
 function toggleBrand(i){const b=DB.brands[i];b.visible=!b.visible;
   log("cms.brand.visibility",b.name,b.visible?"shown":"hidden");
   toast(b.name+(b.visible?" shown":" hidden"));render();}
@@ -875,7 +1039,7 @@ function delBrand(i){const b=DB.brands[i];
   confirmDo("Delete "+b.name,"It disappears from the storefront carousel.","Delete",()=>{
     DB.brands.splice(i,1);log("cms.brand.delete",b.name,"");toast("Brand deleted");});}
 
-/* ══ Inventory ══ */
+/* ══ INVENTORY ══ */
 function vInventory(){
   let list=DB.products.slice().sort((a,b)=>a.stock-b.stock);
   if(S.inv==="low") list=list.filter(p=>p.stock<=10&&p.stock>0);
@@ -886,7 +1050,9 @@ function vInventory(){
     .map(([k,l])=>`<button class="chip ${S.inv===k?"on":""}" data-inv="${k}">${l}</button>`).join("")}</div>
   <div class="card">${list.length?tbl([["Product"],["On hand"],["Threshold"],["State"],[""]],
     list.map(p=>`<tr>
-      <td><div class="nm">${e(p.title)}</div><div class="sub">${p.sku}</div></td>
+      <td><div class="row" style="flex-wrap:nowrap;gap:11px">
+        <img src="${p.img}" width="38" height="38" style="border-radius:10px;object-fit:cover;flex:none" alt="">
+        <div><div class="nm">${e(p.title)}</div><div class="sub">${p.sku}</div></div></div></td>
       <td><b>${p.stock}</b></td><td class="sub">10</td>
       <td>${p.stock===0?tag("bad","Out"):p.stock<=10?tag("warn","Low"):tag("ok","In stock")}</td>
       <td style="text-align:right"><button class="btn ghost sm"
@@ -899,34 +1065,34 @@ function adjustStock(id){
   form("Adjust stock",p.title+" · now "+p.stock,[
     {k:"d",label:"Change (+10 or -3)",value:""},{k:"why",label:"Reason",value:"",type:"area"}
   ],"Apply",v=>{
-    const d=parseInt(v.d,10); if(isNaN(d)){toast("Enter a number");return;}
+    const d=parseInt(v.d,10);if(isNaN(d)){toast("Enter a number");return;}
     p.stock=Math.max(0,p.stock+d);
     log("inventory.adjust",p.title,(d>0?"+":"")+d+" → "+p.stock+(v.why?" · "+v.why:""));
     toast(p.title+" now "+p.stock);});
 }
 
-/* ══ Pages + editor (CMS) ══ */
+/* ══ PAGES ══ */
 function vPages(){
-  return `<div class="head"><div class="grow"><p>${DB.docs.length} pages control every screen of the
-    storefront.</p></div>
+  return `<div class="head"><div class="grow"><p>${DB.docs.length} pages control every screen of
+    the storefront. Open one to edit its sections.</p></div>
     <button class="btn sm" onclick="newPage()">+ New page</button></div>
-  <div class="card">${tbl([["Page"],["Address","hsm"],["Sections"],["State"],[""]],
-    DB.docs.map(d=>`<tr>
-      <td class="nm">${e(d.title)}</td><td class="hsm sub">${e(d.path)}</td>
-      <td>${d.sections.length}</td>
-      <td>${tag(d.status==="published"?"ok":"mut",d.status)}</td>
-      <td style="text-align:right;white-space:nowrap">
-        <button class="ib" onclick="editPage('${d.id}')">✎</button>
-        <button class="ib" onclick="dupPage('${d.id}')">⧉</button>
-        <button class="ib" onclick="togglePublish('${d.id}')">${d.status==="published"?"◌":"◉"}</button>
-      </td></tr>`).join(""))}</div>`;
+  <div class="feed">${DB.docs.map((d,i)=>`<div class="frow" onclick="editPage('${d.id}')">
+    <img src="${MEDIA+BANNER[i%BANNER.length]}" alt="">
+    <div class="t"><b>${e(d.title)}</b>
+      <span>${e(d.path)} · ${d.sections.length} section${d.sections.length===1?"":"s"}</span></div>
+    <div class="r">${tag(d.status==="published"?"ok":"mut",d.status)}</div>
+    <div class="row" style="gap:4px;flex:none" onclick="event.stopPropagation()">
+      <button class="mini" onclick="dupPage('${d.id}')">⧉</button>
+      <button class="mini" onclick="togglePublish('${d.id}')">
+        ${d.status==="published"?"◌":"◉"}</button></div>
+  </div>`).join("")}</div>`;
 }
 function newPage(){
-  form("New page","A new document you can fill with sections.",[
+  form("New page","A new document you fill with sections.",[
     {k:"title",label:"Title",value:""},{k:"path",label:"Address",value:"/",ph:"/new-page"}
-  ],"Create page",v=>{ if(!v.title.trim())return;
-    const d={id:"doc"+Date.now(),title:v.title,path:v.path||"/",status:"draft",sections:[]};
-    DB.docs.push(d);log("cms.page.create",d.title,d.path);toast("Page created");});
+  ],"Create page",v=>{if(!v.title.trim())return;
+    DB.docs.push({id:"doc"+Date.now(),title:v.title,path:v.path||"/",status:"draft",sections:[]});
+    log("cms.page.create",v.title,v.path);toast("Page created");});
 }
 function dupPage(id){
   const d=DB.docs.find(x=>x.id===id);
@@ -940,148 +1106,203 @@ function togglePublish(id){
   log("cms.page.publish",d.title,d.status);toast(d.title+" → "+d.status);render();
 }
 function editPage(id){
-  S.doc=DB.docs.find(x=>x.id===id);
-  S.sec=S.doc.sections[0]||null; S.ptab=0; go("pages-edit");
+  const d=DB.docs.find(x=>x.id===id);
+  if(!d){toast("That page no longer exists");return;}
+  S.doc=d;S.sec=d.sections[0]||null;S.ptab=0;go("pages-edit");
 }
+
+/* ══ PAGE EDITOR — sections left, preview centre and pinned, properties right ══ */
 function vPageEditor(){
-  const d=S.doc||DB.docs[0]; S.doc=d;
+  const d=S.doc||DB.docs[0];S.doc=d;
   const secs=d.sections;
-  if(!S.sec||!secs.find(s=>s.id===S.sec.id)) S.sec=secs[0]||null;
+  if(!S.sec||!secs.find(s=>s.id===S.sec.id))S.sec=secs[0]||null;
   const sel=S.sec;
   return `<div class="head"><div class="grow">
-      <p>${e(d.path)} · ${secs.length} sections · ${e(d.status)} — publish changes the live storefront</p></div>
+      <p>${e(d.path)} · ${secs.length} section${secs.length===1?"":"s"} · ${e(d.status)} —
+      the preview shows exactly what the storefront will render</p></div>
     <button class="btn ghost sm" onclick="go('pages')">← All pages</button>
     <button class="btn ghost sm" onclick="addSection()">+ Section</button>
     <button class="btn sm" onclick="publishPage()">Publish</button></div>
   <div class="editor">
     <div class="pane"><div class="ph"><span class="up">Sections</span>
       <span style="font-size:10px;color:var(--dim)">${secs.length}</span></div>
-      <div class="seclist">${secs.length?secs.map((s,i)=>`<div class="sec ${sel&&s.id===sel.id?"on":""}"
-        data-sec="${s.id}"><span class="g">⠿</span>
-        <div class="t"><b>${e(s.name)}</b><span>${e(s.type)}</span></div>
-        <button class="ib" style="width:24px;height:24px;font-size:10px"
-          onclick="event.stopPropagation();moveSec('${s.id}',-1)">↑</button>
-        <button class="ib" style="width:24px;height:24px;font-size:10px"
-          onclick="event.stopPropagation();moveSec('${s.id}',1)">↓</button>
+      <div class="seclist">${secs.length?secs.map((s,i)=>`<div class="sec ${s.id===(sel&&sel.id)?"on":""}
+        ${s.visible?"":"off"}" data-sec="${s.id}">
+        <span class="n">${i+1}</span>
+        <div class="t"><b>${e(SECTION_SPEC[s.type]?SECTION_SPEC[s.type].name:s.type)}</b>
+          <span>${e(s.type)}</span></div>
+        <button class="mini" onclick="event.stopPropagation();moveSec('${s.id}',-1)">↑</button>
+        <button class="mini" onclick="event.stopPropagation();moveSec('${s.id}',1)">↓</button>
         <span class="eye" onclick="event.stopPropagation();toggleSec('${s.id}')">
           ${s.visible?"◉":"◌"}</span></div>`).join("")
-        :`<div class="blank" style="padding:26px 14px"><div class="b" style="font-size:12px">
-          No sections yet</div><p style="font-size:11px">Add one to start building this page.</p></div>`}</div></div>
+        :`<div class="blank" style="padding:28px 14px"><div class="b" style="font-size:12px">
+          No sections yet</div><p style="font-size:11px">Add one — the preview builds itself from
+          what you add.</p></div>`}</div></div>
 
     <div class="pane"><div class="ph"><span class="up">Live preview</span>
-      <span style="font-size:10px;color:var(--dim)">built from these sections</span></div>
-      <div class="canvas"><div class="frame"><div class="fr-top"><i></i></div>
-        <div class="fr-body">${renderPreview(secs)}</div></div></div></div>
+      <span style="font-size:10px;color:var(--dim)">tap a section to select it</span></div>
+      <div class="stage"><div class="viewport"><div class="vp-top"><i></i></div>
+        <div class="vp-body">${renderPreview(secs,sel)}</div></div></div></div>
 
     <div class="pane"><div class="ptabs">${["Content","Layout","Products","Schedule"]
         .map((t,i)=>`<button class="ptab ${S.ptab===i?"on":""}" data-ptab2="${i}">${t}</button>`).join("")}</div>
-      <div class="props">${sel?propsFor(sel):`<p style="font-size:11.5px;color:var(--muted)">
-        Add a section to edit its properties.</p>`}
-      </div></div>
+      <div class="props">${sel?propsFor(sel):`<p style="font-size:11.5px;color:var(--muted);
+        line-height:1.65">Select a section, or add one, to edit its properties.</p>`}</div></div>
   </div>`;
 }
-function renderPreview(secs){
+
+/* each section renders the way the storefront's own renderer draws it */
+function renderPreview(secs,sel){
   const vis=secs.filter(s=>s.visible);
-  if(!vis.length) return `<div style="padding:24px 10px;text-align:center;color:#5d6152;font-size:9px">
-    This page is empty. Sections you add appear here.</div>`;
-  return vis.slice(0,7).map(s=>{
+  if(!vis.length) return `<div class="s-empty">Nothing to show yet.<br>
+    Add a section, or switch one back on, and it appears here.</div>`;
+  return vis.map(s=>{
+    const on=sel&&s.id===sel.id?" sel":"";
+    const label=`<span class="lbl">${e(SECTION_SPEC[s.type]?SECTION_SPEC[s.type].name:s.type)}</span>`;
     if(s.type==="hero_banner"||s.type==="hero_slim")
-      return `<div class="fr-hero"><b>${e(s.heading||s.name)}</b><span>${e(s.body||"")}</span></div>`;
+      return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+        <div class="s-hero"><img src="${s.image||MEDIA+BANNER[0]}" alt=""><div class="sc"></div>
+        <b>${e(s.heading||"Untitled")}</b><span>${e(s.body||"")}</span></div></div>`;
     if(s.type==="promo_strip")
-      return `<div class="fr-strip">${e(s.heading||"free delivery over $120")}</div>`;
+      return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+        <div class="s-strip">${e(s.heading||"Announcement")}</div></div>`;
     if(s.type==="category_grid")
-      return `<div class="fr-h"><b>${e(s.heading||"Departments")}</b><span>see all</span></div>
-        <div class="fr-grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
-    if(s.type==="product_grid"||s.type==="product_carousel")
-      return `<div class="fr-h"><b>${e(s.heading||"Products")}</b><span>${e(s.body||"automatic")}</span></div>
-        <div class="fr-prod"><div><i></i><b>WH-1000XM5</b><span>$379</span></div>
-        <div><i></i><b>Galaxy Tab S9</b><span>$649</span></div></div>`;
+      return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+        <div class="s-h"><b>${e(s.heading||"Departments")}</b><span>see all</span></div>
+        <div class="s-cats">${DB.cats.filter(c=>c.visible).slice(0,6).map(c=>
+        `<div data-n="${e(c.name)}"><img src="${c.img}" alt=""></div>`).join("")}</div></div>`;
+    if(s.type==="product_grid"||s.type==="product_carousel"){
+      const pool=s.source==="newest_arrivals"?DB.products.slice().reverse():DB.products;
+      return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+        <div class="s-h"><b>${e(s.heading||"Products")}</b><span>${e(s.source||"feed")}</span></div>
+        <div class="s-prods">${pool.slice(0,Number(s.limit)||4).map(p=>
+        `<div><img src="${p.img}" alt=""><b>${e(p.title)}</b><span>${m(p.price)}</span></div>`).join("")}
+        </div></div>`;
+    }
     if(s.type==="brand_carousel")
-      return `<div class="fr-h"><b>${e(s.heading||"Brands")}</b><span>8 verified</span></div>
-        <div class="fr-circle"><i></i><i></i><i></i><i></i></div>`;
-    return `<div class="fr-h"><b>${e(s.heading||s.name)}</b><span>${e(s.type)}</span></div>
-      <div class="fr-line" style="width:64%"></div>`;
+      return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+        <div class="s-h"><b>${e(s.heading||"Brands")}</b><span>${DB.brands.filter(b=>b.visible).length} verified</span></div>
+        <div class="s-brands">${DB.brands.filter(b=>b.visible).slice(0,4).map(b=>
+        `<div><img src="${b.img}" alt=""></div>`).join("")}</div></div>`;
+    if(s.type==="featured_stores")
+      return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+        <div class="s-h"><b>${e(s.heading||"Featured stores")}</b><span>seller</span></div>
+        <div class="s-hero" style="height:74px"><img src="${MEDIA+"ferixas-store-1600x700.jpg"}" alt="">
+        <div class="sc"></div><b>Ferixas Official</b><span>12 products</span></div></div>`;
+    return `<div class="vp-sec${on}" data-sec="${s.id}">${label}
+      <div class="s-h"><b>${e(s.heading||SECTION_SPEC[s.type]?.name||s.type)}</b>
+        <span>${e(s.type)}</span></div><div class="s-slot">promo slot</div></div>`;
   }).join("");
 }
+
 function propsFor(sel){
-  if(S.ptab===0) return `<div class="up" style="margin-bottom:9px">${e(sel.type)}</div>
-    <div class="fld"><label class="lab">Label</label>
-      <input class="inp" id="s_name" value="${e(sel.name)}"></div>
-    <div class="fld"><label class="lab">Heading</label>
-      <input class="inp" id="s_head" value="${e(sel.heading)}"></div>
-    <div class="fld"><label class="lab">Body</label>
-      <textarea id="s_body">${e(sel.body)}</textarea></div>
-    <button class="btn full" onclick="saveSec('${sel.id}')">Save section</button>
-    <button class="btn ghost full" style="margin-top:8px;border-color:#5c2b24;color:#f08a72"
-      onclick="delSec('${sel.id}')">Delete section</button>`;
-  if(S.ptab===1) return `<div class="fld"><label class="lab">Width</label>
-      <select class="inp" id="s_w"><option>Full width</option><option>Contained</option></select></div>
-    <div class="fld"><label class="lab">Background</label>
-      <select class="inp" id="s_bg"><option>Surface</option><option>Dark</option><option>Lime</option></select></div>
-    <div class="row" style="margin-top:6px"><div class="grow"><div class="l">Visible</div>
+  const spec=SECTION_SPEC[sel.type]||{name:sel.type,render:"—",fields:[],desc:""};
+  if(S.ptab===0){
+    return `<div class="up" style="margin-bottom:4px">${e(spec.name)}</div>
+      <p style="font-size:11px;color:var(--muted);margin:0 0 12px;line-height:1.6">${e(spec.desc)}</p>
+      <div class="fieldlist">${spec.fields.map(([k,l])=>
+        `<div><i>${e(k)}</i><span style="color:var(--muted)">${e(l)}</span></div>`).join("")}</div>
+      ${spec.fields.map(([k,l])=>{
+        const v=sel[k]??"";
+        if(k==="source") return `<div class="fld"><label class="lab">${e(l)}</label>
+          <select class="inp" id="s_source">${FEEDS.map(f=>
+          `<option ${f===v?"selected":""}>${f}</option>`).join("")}</select></div>`;
+        if(k==="image") return `<div class="fld"><label class="lab">${e(l)}</label>
+          <select class="inp" id="s_image">${BANNER.concat([SLIM]).map(f=>
+          `<option value="${MEDIA+f}" ${MEDIA+f===v?"selected":""}>${f}</option>`).join("")}</select></div>`;
+        if(k==="body") return `<div class="fld"><label class="lab">${e(l)}</label>
+          <textarea id="s_body">${e(v)}</textarea></div>`;
+        return `<div class="fld"><label class="lab">${e(l)}</label>
+          <input class="inp" id="s_${k}" value="${e(v)}"></div>`;
+      }).join("")}
+      <button class="btn full" onclick="saveSec('${sel.id}')">Save section</button>
+      <button class="btn ghost full" style="margin-top:8px;border-color:#5c2b24;color:#fb7185"
+        onclick="delSec('${sel.id}')">Delete section</button>`;
+  }
+  if(S.ptab===1) return `<div class="up" style="margin-bottom:9px">Renders with</div>
+    <div class="pick"><span>${e(spec.render)}</span></div>
+    <p style="font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 14px">
+      Layout belongs to the storefront component. You can hide the section or reorder it,
+      but its shape is not editable here.</p>
+    <div class="row"><div class="grow"><div class="l">Visible</div>
       <div class="d">Hidden sections keep their settings but do not render.</div></div>
       <div class="sw ${sel.visible?"on":""}" onclick="toggleSec('${sel.id}')"></div></div>`;
-  if(S.ptab===2) return `<div class="up" style="margin-bottom:8px">Source</div>
-    <div class="pick"><i></i><span>Automatic · best sellers</span></div>
-    <div class="pick"><i></i><span>Automatic · newest arrivals</span></div>
-    <div class="pick"><i></i><span>Manual selection</span></div>
-    <div class="up" style="margin:14px 0 8px">Included now</div>
-    ${DB.products.slice(0,3).map(p=>`<div class="pick"><img src="${p.img}" width="24" height="24"
-      style="border-radius:6px;object-fit:cover" alt=""><span>${e(p.title)}</span></div>`).join("")}`;
+  if(S.ptab===2){
+    const has=spec.fields.some(f=>f[0]==="source");
+    if(!has) return `<p style="font-size:11.5px;color:var(--muted);line-height:1.7">
+      This section has no product feed. Its content comes from the live
+      ${sel.type==="category_grid"?"category":sel.type==="brand_carousel"?"brand":"store"} list.</p>`;
+    return `<div class="up" style="margin-bottom:8px">Feed</div>
+      <div class="pick"><span>${e(sel.source||"best_sellers")}</span></div>
+      <div class="up" style="margin:14px 0 8px">Showing ${Number(sel.limit)||4}</div>
+      ${DB.products.slice(0,Number(sel.limit)||4).map(p=>
+      `<div class="pick"><img src="${p.img}" alt=""><span>${e(p.title)}</span></div>`).join("")}`;
+  }
   return `<div class="fld"><label class="lab">Starts</label><input class="inp" value="Always"></div>
     <div class="fld"><label class="lab">Ends</label><input class="inp" value="Never"></div>
-    <p style="font-size:11px;color:var(--muted);line-height:1.6">Scheduled sections render only
-    inside this window.</p>`;
+    <p style="font-size:11px;color:var(--muted);line-height:1.65">Scheduled sections render only
+    inside this window. Not wired yet — the storefront has no schedule support.</p>`;
 }
+
 function addSection(){
   const d=S.doc;
-  form("Add section","Pick a type — you set its content next.",[
-    {k:"type",label:"Type",value:"hero_banner",type:"select",options:SECTION_TYPES}
+  form("Add section","Pick a type. The preview shows it straight away.",[
+    {k:"type",label:"Type",value:"hero_banner",type:"select",
+      options:SECTION_TYPES.map(t=>t+" — "+SECTION_SPEC[t].name)}
   ],"Add section",v=>{
-    const s={id:"s"+Math.random().toString(36).slice(2,8),type:v.type,name:SECTION_NAMES[v.type],
-      heading:"",body:"",visible:true};
-    d.sections.push(s); S.sec=s; S.ptab=0;
-    log("cms.section.create",d.title,v.type); toast("Section added");});
+    const type=v.type.split(" — ")[0];
+    const s={id:"s"+Math.random().toString(36).slice(2,8),type,visible:true,
+      position:d.sections.length,heading:"",body:"",
+      ctaLabel:"Shop now",ctaHref:"/browse",
+      image:MEDIA+BANNER[d.sections.length%BANNER.length],
+      source:"best_sellers",limit:"4"};
+    d.sections.push(s);S.sec=s;S.ptab=0;
+    log("cms.section.create",d.title,type);toast("Section added — fill its content on the right");});
 }
 function saveSec(id){
   const s=S.doc.sections.find(x=>x.id===id);
-  s.name=$("#s_name").value; s.heading=$("#s_head").value; s.body=$("#s_body").value;
-  log("cms.section.update",S.doc.title,s.type); toast("Section saved"); render();
+  const spec=SECTION_SPEC[s.type]||{fields:[]};
+  spec.fields.forEach(([k])=>{
+    const el=$("#s_"+k); if(el) s[k]=el.value;
+  });
+  log("cms.section.update",S.doc.title,s.type);toast("Section saved");render();
 }
 function delSec(id){
   const d=S.doc,s=d.sections.find(x=>x.id===id);
-  confirmDo("Delete section","It is removed from this page and stops rendering.","Delete",()=>{
-    d.sections=d.sections.filter(x=>x.id!==id); S.sec=d.sections[0]||null;
-    log("cms.section.delete",d.title,s.type); toast("Section deleted");});
+  confirmDo("Delete section","It is removed from this page and stops rendering. You can add it again.",
+    "Delete",()=>{d.sections=d.sections.filter(x=>x.id!==id);S.sec=d.sections[0]||null;
+      log("cms.section.delete",d.title,s.type);toast("Section deleted");});
 }
 function moveSec(id,dir){
-  const d=S.doc, i=d.sections.findIndex(x=>x.id===id), j=i+dir;
+  const d=S.doc,i=d.sections.findIndex(x=>x.id===id),j=i+dir;
   if(j<0||j>=d.sections.length)return;
-  const [x]=d.sections.splice(i,1); d.sections.splice(j,0,x);
-  log("cms.section.reorder",d.title,dir<0?"up":"down"); render();
+  const [x]=d.sections.splice(i,1);d.sections.splice(j,0,x);
+  log("cms.section.reorder",d.title,dir<0?"up":"down");render();
 }
 function toggleSec(id){
   const s=S.doc.sections.find(x=>x.id===id);
-  s.visible=!s.visible; log("cms.section.visibility",S.doc.title,s.visible?"shown":"hidden");
-  toast(s.name+(s.visible?" shown":" hidden")); render();
+  s.visible=!s.visible;log("cms.section.visibility",S.doc.title,s.visible?"shown":"hidden");
+  toast((SECTION_SPEC[s.type]?.name||s.type)+(s.visible?" shown":" hidden"));render();
 }
 function publishPage(){
-  const d=S.doc; d.status="published";
-  log("cms.page.publish",d.title,"published"); toast("Published — storefront updated"); render();
+  const d=S.doc;d.status="published";
+  log("cms.page.publish",d.title,"published");toast("Published — the storefront now shows this");render();
 }
 
-/* ══ Media ══ */
+/* ══ MEDIA ══ */
 function vMedia(){
+  const q=S.q.toLowerCase();
+  const list=DB.media.filter(x=>!q||x.name.toLowerCase().includes(q));
   return `<div class="head"><div class="grow"><p>${DB.media.length} files, stored locally and
     served from the site.</p></div>
     <button class="btn sm" onclick="uploadMedia()">Upload</button></div>
   <div class="search">🔍<input id="q3" placeholder="Search filename" value="${e(S.q)}"></div>
-  <div class="mobs">${DB.media.filter(x=>!S.q||x.name.toLowerCase().includes(S.q.toLowerCase()))
-    .map((f,i)=>`<div class="pm"><img src="${f.url}" alt="">
+  <div class="mobs">${list.map(f=>`<div class="pm">
+    <img src="${f.url}" alt="">
     <div class="b"><b style="min-height:auto;font-size:10px">${e(f.name)}</b>
-      <div class="act" style="margin-top:7px">
-        <button class="ib" onclick="toast('Copied')">⧉</button>
-        <button class="ib danger" onclick="delMedia('${f.id}')">×</button></div></div></div>`).join("")}</div>`;
+      <div class="row" style="margin-top:7px;gap:5px">
+        <button class="mini" onclick="toast('Address copied')">⧉</button>
+        <button class="mini" onclick="delMedia('${f.id}')">×</button></div></div></div>`).join("")}</div>`;
 }
 function uploadMedia(){
   form("Upload media","In this prototype a file is added to the library.",[
@@ -1091,24 +1312,23 @@ function uploadMedia(){
     log("media.upload",v.name,"");toast("File added");});
 }
 function delMedia(id){
-  const f=DB.media.find(x=>x.id===id);
-  if(!f)return;
-  confirmDo("Delete "+f.name,"Anything using this file will show nothing until it is replaced.",
+  const f=DB.media.find(x=>x.id===id);if(!f)return;
+  confirmDo("Delete "+f.name,"Anything using this file shows nothing until it is replaced.",
     "Delete",()=>{DB.media=DB.media.filter(x=>x.id!==id);log("media.delete",f.name,"");
     toast("File deleted");});
 }
 
-/* ══ Campaigns ══ */
+/* ══ CAMPAIGNS ══ */
 function vCampaigns(){
   return `<div class="head"><div class="grow"><p>Flash sales and scheduled promotions.</p></div>
     <button class="btn sm" onclick="newCampaign()">+ New campaign</button></div>
   ${DB.campaigns.length?`<div class="card">${tbl([["Campaign"],["Window"],["Discount"],["State"],[""]],
     DB.campaigns.map(c=>`<tr><td class="nm">${e(c.name)}</td><td class="sub">${e(c.window)}</td>
       <td><b>${c.discount}%</b></td>
-      <td>${c.live?tag("ok","Live"):tag("mut","Scheduled")}</td>
-      <td style="text-align:right"><div class="act">
-        <button class="sw ${c.live?"on":""}" onclick="toggleCampaign('${c.id}')"></button>
-        <button class="ib danger" onclick="delCampaign('${c.id}')">×</button></div></td></tr>`).join(""))}</div>`
+      <td>${c.live?tag("ok","Live"):tag("mut","Paused")}</td>
+      <td style="text-align:right"><div class="row" style="gap:6px;justify-content:flex-end">
+        <div class="sw ${c.live?"on":""}" onclick="toggleCampaign('${c.id}')"></div>
+        <button class="mini" onclick="delCampaign('${c.id}')">×</button></div></td></tr>`).join(""))}</div>`
   :`<div class="card">${none("No campaign running",
     "Create a flash sale to show a countdown and campaign prices on the storefront.",
     `<button class="btn sm" onclick="newCampaign()">Create campaign</button>`)}</div>`}`;
@@ -1117,36 +1337,34 @@ function newCampaign(){
   form("New campaign","Runs in the window you pick.",[
     {k:"name",label:"Name",value:""},{k:"discount",label:"Discount %",value:"10"},
     {k:"window",label:"Window",value:"Today → 7 days"}
-  ],"Create",v=>{ if(!v.name.trim())return;
-    DB.campaigns.push({id:"c"+Date.now(),name:v.name,discount:v.discount,
-      window:v.window,live:false});
+  ],"Create",v=>{if(!v.name.trim())return;
+    DB.campaigns.push({id:"c"+Date.now(),name:v.name,discount:v.discount,window:v.window,live:false});
     log("promotions.create",v.name,v.discount+"%");toast("Campaign created");});
 }
-function toggleCampaign(id){
-  const c=DB.campaigns.find(x=>x.id===id); c.live=!c.live;
+function toggleCampaign(id){const c=DB.campaigns.find(x=>x.id===id);c.live=!c.live;
   log("promotions.state",c.name,c.live?"live":"paused");
-  toast(c.name+(c.live?" is live":" paused"));render();
-}
-function delCampaign(id){
-  const c=DB.campaigns.find(x=>x.id===id);
+  toast(c.name+(c.live?" is live":" paused"));render();}
+function delCampaign(id){const c=DB.campaigns.find(x=>x.id===id);
   confirmDo("Delete "+c.name,"It stops applying to the storefront.","Delete",()=>{
     DB.campaigns=DB.campaigns.filter(x=>x.id!==id);log("promotions.delete",c.name,"");
-    toast("Campaign deleted");});
-}
+    toast("Campaign deleted");});}
 
-/* ══ Orders ══ */
-const FUL=["processing","shipped","delivered","cancelled"];
+/* ══ ORDERS ══ */
 function vOrders(){
+  const q=S.q.toLowerCase();
+  const list=DB.orders.filter(o=>!q||o.id.toLowerCase().includes(q)||o.email.toLowerCase().includes(q));
   return `<div class="head"><div class="grow"><p>${DB.orders.length} orders ·
     ${m(DB.orders.reduce((s,o)=>s+o.total,0))} total</p></div></div>
   <div class="search">🔍<input id="q4" placeholder="Search order or email" value="${e(S.q)}"></div>
-  <div class="card">${tbl([["Order"],["Customer","hsm"],["Total"],["Payment"],["Fulfilment","hsm"]],
-    DB.orders.filter(o=>!S.q||o.id.toLowerCase().includes(S.q.toLowerCase())
-      ||o.email.toLowerCase().includes(S.q.toLowerCase()))
-    .map(o=>`<tr data-order="${o.id}"><td class="nm">${e(o.id)}</td>
-      <td class="hsm sub">${e(o.cust)}</td><td><b>${m(o.total)}</b></td>
-      <td>${tag(o.pay==="paid"?"ok":o.pay==="refunded"?"warn":"warn",o.pay)}</td>
-      <td class="hsm">${tag("mut",o.ful)}</td></tr>`).join(""))}</div>`;
+  <div class="feed">${list.map(o=>{
+    const img=o.items[0]?MEDIA+IMG[Math.max(0,DB.products.findIndex(p=>p.title===o.items[0][0]))%IMG.length]
+      :MEDIA+IMG[0];
+    return `<div class="frow" onclick="openOrder('${o.id}')">
+      <img src="${img}" alt="">
+      <div class="t"><b>${e(o.id)} · ${e(o.cust)}</b>
+        <span>${e(o.date)} · ${o.items.length} item${o.items.length>1?"s":""} · ${e(o.ful)}</span></div>
+      <div class="r"><b>${m(o.total)}</b>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</div></div>`;
+  }).join("")}</div>`;
 }
 function openOrder(id){
   const o=DB.orders.find(x=>x.id===id);
@@ -1154,39 +1372,39 @@ function openOrder(id){
   $("#dTitle").textContent=o.id;$("#dSub").textContent=o.cust+" · "+o.date;
   $("#dBody").innerHTML=`<div class="row" style="margin-bottom:13px">
       ${tag(o.pay==="paid"?"ok":"warn",o.pay)}${tag("mut",o.ful)}</div>
-    ${o.items.map(i=>kv(i[0]+" ×"+i[2],m(i[1]))).join("")}
+    ${o.items.map(i=>`<div class="kv"><span class="k">${e(i[0])} ×${i[2]}</span>
+      <span class="v">${m(i[1])}</span></div>`).join("")}
     ${kv("Delivery","Free")}${kv("Total",m(o.total),true)}
     <div class="up" style="margin:16px 0 8px">Timeline</div>
     ${o.log.map(([t,w])=>`<div class="trow"><div class="grow"><div class="l">${e(t)}</div>
       <div class="d">${e(w)}</div></div></div>`).join("")}
     <div class="up" style="margin:16px 0 8px">Actions</div>
     <div style="display:grid;gap:8px">
-      ${o.ful==="processing"?`<button class="btn ghost" onclick="advance('${o.id}','shipped')">
-        Mark shipped</button>`:""}
-      ${o.ful==="shipped"?`<button class="btn ghost" onclick="advance('${o.id}','delivered')">
-        Mark delivered</button>`:""}
+      ${o.ful==="processing"?`<button class="btn ghost"
+        onclick="advance('${o.id}','shipped')">Mark shipped</button>`:""}
+      ${o.ful==="shipped"?`<button class="btn ghost"
+        onclick="advance('${o.id}','delivered')">Mark delivered</button>`:""}
       ${o.pay==="paid"?`<button class="btn ghost" onclick="refundFor('${o.id}')">
         ↩ Refund this order</button>`:""}
       ${o.ful!=="cancelled"&&o.pay!=="refunded"?`<button class="btn ghost"
-        style="border-color:#5c2b24;color:#f08a72" onclick="cancelOrder('${o.id}')">
+        style="border-color:#5c2b24;color:#fb7185" onclick="cancelOrder('${o.id}')">
         Cancel order</button>`:""}
-      <button class="btn ghost" onclick="toast('Confirmation sent to '+${JSON.stringify(o.email)})">
-        Resend confirmation</button>
+      <button class="btn ghost"
+        onclick="toast('Confirmation sent to '+${JSON.stringify(o.email)})">Resend confirmation</button>
     </div>`;
   $("#dFoot").innerHTML=`<button class="btn ghost full" onclick="closeDrawer()">Close</button>`;
   openDrawer();
 }
 function advance(id,to){
-  const o=DB.orders.find(x=>x.id===id); o.ful=to;
+  const o=DB.orders.find(x=>x.id===id);o.ful=to;
   o.log.push([to[0].toUpperCase()+to.slice(1),"just now"]);
-  log("order."+to,o.id,""); toast("Order "+to); closeDrawer(); render();
+  log("order."+to,o.id,"");toast("Order "+to);closeDrawer();render();
 }
 function cancelOrder(id){
-  const o=DB.orders.find(x=>x.id===id);
-  if(!o)return;
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
   confirmDo("Cancel "+o.id,"The order is cancelled and the customer is told.","Cancel order",()=>{
-    o.ful="cancelled"; o.log.push(["Cancelled","just now"]);
-    log("order.cancel",o.id,""); toast("Order cancelled");});
+    o.ful="cancelled";o.log.push(["Cancelled","just now"]);log("order.cancel",o.id,"");
+    toast("Order cancelled");});
 }
 function refundFor(id){
   const o=DB.orders.find(x=>x.id===id);
@@ -1195,50 +1413,47 @@ function refundFor(id){
   const already=DB.refunds.filter(r=>r.order===o.id).reduce((s,r)=>s+r.amt,0);
   const left=Math.round((o.total-already)*100)/100;
   form("Refund "+o.id,m(o.total)+" paid · "+m(left)+" refundable",[
-    {k:"amt",label:"Amount",value:String(left)},{k:"why",label:"Reason",value:"Arrived damaged",
-      type:"area"}
+    {k:"amt",label:"Amount",value:String(left)},
+    {k:"why",label:"Reason",value:"Arrived damaged",type:"area"}
   ],"Record refund",v=>{
     const amt=Number(v.amt)||0;
     if(amt<=0){toast("Enter an amount above zero");return;}
     if(amt>left+0.001){toast("That is more than is left to refund");return;}
     DB.refunds.unshift({id:"rfd_"+Date.now(),order:o.id,cust:o.cust,amt,why:v.why,
       state:"recorded",by:"asaphis.org@gmail.com",at:"just now"});
-    const tot=already+amt;
-    if(tot>=o.total-0.001){o.pay="refunded";o.ful="cancelled";o.log.push(["Refunded","just now"]);}
+    if(already+amt>=o.total-0.001){o.pay="refunded";o.ful="cancelled";
+      o.log.push(["Refunded","just now"]);}
     log("order.refund",o.id,m(amt)+" · "+(v.why||""));
-    toast("Refund recorded — no money moved");
-  });
+    toast("Refund recorded — no money moved");});
 }
 
-/* ══ Payments ══ */
+/* ══ PAYMENTS ══ */
 function anyProvider(){return Object.entries(DB.providers).find(([,p])=>p.connected);}
 function vPayments(){
   const paid=DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);
   const prov=anyProvider();
-  return `<div class="stats">
-    <div class="stat lime"><div class="k">Paid</div><div class="v">${m(paid)}</div></div>
-    <div class="stat"><div class="k">Commission</div><div class="v">${m(paid*.1)}</div>
-      <div class="d">10% of paid</div></div>
-    <div class="stat"><div class="k">Refunded</div>
-      <div class="v">${m(DB.refunds.reduce((s,r)=>s+r.amt,0))}</div></div>
-    <div class="stat"><div class="k">Provider</div>
-      <div class="v" style="font-size:15px">${prov?prov[0]: "None"}</div>
-      <div class="d">${prov?prov[1].mode+" mode":"checkout refused"}</div></div></div>
-  <div class="card"><div class="cb" style="padding:17px">
-    ${prov?`${tag("ok",prov[0]+" connected")}
-      <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:10px 0 14px">
-        Checkout can collect payment in ${e(prov[1].mode)} mode.</p>
-      <button class="btn ghost" onclick="disconnect('${prov[0]}')">Disconnect</button>`
-    :`${tag("warn","No provider")}
-      <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:10px 0 14px">
-        No payment provider is connected, so checkout is refused and no money can be collected.</p>
-      <button class="btn" onclick="S.stab='payments';go('settings')">Connect a provider</button>`}
-  </div></div>
-  <div class="card"><div class="ch"><h2>Transactions</h2></div>
-    ${tbl([["Order"],["Customer","hsm"],["Amount"],["State"]],
-      DB.orders.map(o=>`<tr data-order="${o.id}"><td class="nm">${e(o.id)}</td>
-        <td class="hsm sub">${e(o.cust)}</td><td><b>${m(o.total)}</b></td>
-        <td>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</td></tr>`).join(""))}</div>`;
+  return `<div class="hero" style="min-height:170px">
+    <img src="${MEDIA+BANNER[3]}" alt=""><div class="scrim"></div>
+    <div class="in">
+      <div class="pulse">${prov?prov[0]+" connected · "+prov[1].mode+" mode":"No provider connected"}</div>
+      <h2>${m(paid)} <em>collected</em></h2>
+      <p>${prov?"Checkout can take payment."
+        :"Checkout is refused until a provider is connected. Nothing can be collected."}</p>
+      <div class="acts">
+        <button class="btn" onclick="S.stab='payments';go('settings')">
+          ${prov?"Manage providers":"Connect a provider"}</button>
+        ${prov?`<button class="btn ghost" onclick="disconnect('${prov[0]}')">Disconnect</button>`:""}
+      </div>
+    </div></div>
+  <div class="rule"><b>Transactions</b><span>${DB.orders.length} orders</span></div>
+  <div class="feed">${DB.orders.map(o=>{
+    const img=o.items[0]?MEDIA+IMG[Math.max(0,DB.products.findIndex(p=>p.title===o.items[0][0]))%IMG.length]
+      :MEDIA+IMG[0];
+    return `<div class="frow" onclick="openOrder('${o.id}')">
+      <img src="${img}" alt="">
+      <div class="t"><b>${e(o.id)}</b><span>${e(o.cust)} · ${e(o.date)}</span></div>
+      <div class="r"><b>${m(o.total)}</b>${tag(o.pay==="paid"?"ok":"warn",o.pay)}</div></div>`;
+  }).join("")}</div>`;
 }
 function disconnect(name){
   confirmDo("Disconnect "+name,"Checkout will be refused until a provider is connected again.",
@@ -1246,19 +1461,19 @@ function disconnect(name){
     log("payments.disconnect",name,"");toast(name+" disconnected");});
 }
 
-/* ══ Refunds ══ */
+/* ══ REFUNDS ══ */
 function vRefunds(){
   const total=DB.refunds.reduce((s,r)=>s+r.amt,0);
   return `<div class="head"><div class="grow"><p>${DB.refunds.length} refunds · ${m(total)}</p></div>
     <button class="btn sm" onclick="pickRefundOrder()">+ Issue refund</button></div>
-  <div class="card">${DB.refunds.length?tbl([["Order"],["Customer","hsm"],["Amount"],["State"],["By","hsm"]],
-    DB.refunds.map(r=>`<tr><td class="nm">${e(r.order)}</td><td class="hsm sub">${e(r.cust)}</td>
-      <td><b>${m(r.amt)}</b></td><td>${tag("warn",r.state)}</td>
-      <td class="hsm sub">${e(r.by)}</td></tr>`).join(""))
-    :none("No refunds yet","Refund a paid order and it appears here.","")}</div>
-  <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:12px">
-    Refunds are recorded. No money moves until a payment provider is connected and
-    configured in Settings.</p>`;
+  ${DB.refunds.length?`<div class="feed">${DB.refunds.map(r=>`<div class="frow">
+    <img src="${MEDIA+IMG[4]}" alt="">
+    <div class="t"><b>${e(r.order)} · ${e(r.cust)}</b>
+      <span>${e(r.why||"no reason")} · by ${e(r.by)}</span></div>
+    <div class="r"><b>${m(r.amt)}</b>${tag("warn",r.state)}</div></div>`).join("")}</div>`
+  :`<div class="card">${none("No refunds yet","Refund a paid order and it appears here.","")}</div>`}
+  <p style="font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:14px">
+    Refunds are recorded. No money moves until a payment provider is connected.</p>`;
 }
 function pickRefundOrder(){
   const paid=DB.orders.filter(o=>o.pay==="paid");
@@ -1268,23 +1483,24 @@ function pickRefundOrder(){
   ],"Continue",v=>refundFor(v.id));
 }
 
-/* ══ Payouts ══ */
+/* ══ PAYOUTS ══ */
 function vPayouts(){
   const paid=DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0);
   const out=DB.payouts.reduce((s,p)=>s+p.amt,0);
-  return `<div class="stats">
-    <div class="stat"><div class="k">Collected</div><div class="v">${m(paid)}</div></div>
-    <div class="stat"><div class="k">Paid out</div><div class="v">${m(out)}</div></div>
-    <div class="stat lime"><div class="k">Balance</div><div class="v">${m(paid-out)}</div>
-      <div class="d">available to transfer</div></div>
-    <div class="stat"><div class="k">Cadence</div><div class="v" style="font-size:15px">Monthly</div></div></div>
-  <div class="card"><div class="ch"><h2>Payout history</h2>
-    <button class="btn ghost sm" onclick="newPayout()">Record payout</button></div>
-    ${DB.payouts.length?tbl([["Reference"],["Amount"],["Method"],["Date"]],
-      DB.payouts.map(p=>`<tr><td class="nm">${e(p.ref)}</td><td><b>${m(p.amt)}</b></td>
-        <td class="sub">${e(p.method)}</td><td class="sub">${e(p.at)}</td></tr>`).join(""))
-    :`<div class="cb"><p style="font-size:12px;color:var(--muted);padding:10px 0;line-height:1.7">
-      No payout recorded. Payouts to a bank account require a connected provider.</p></div>`}</div>`;
+  return `<div class="hero" style="min-height:160px">
+    <img src="${MEDIA+BANNER[5]}" alt=""><div class="scrim"></div>
+    <div class="in"><div class="pulse">Balance available</div>
+      <h2>${m(paid-out)}</h2>
+      <p>${m(paid)} collected · ${m(out)} paid out · monthly cadence</p>
+      <div class="acts"><button class="btn" onclick="newPayout()">Record payout</button></div>
+    </div></div>
+  <div class="rule"><b>Payout history</b><span>${DB.payouts.length} recorded</span></div>
+  ${DB.payouts.length?`<div class="feed">${DB.payouts.map(p=>`<div class="frow">
+    <img src="${MEDIA+IMG[9]}" alt="">
+    <div class="t"><b>${e(p.ref)}</b><span>${e(p.method)} · ${e(p.at)}</span></div>
+    <div class="r"><b>${m(p.amt)}</b></div></div>`).join("")}</div>`
+  :`<div class="card">${none("No payout recorded",
+    "Payouts to a bank account need a connected provider before they can be made.","")}</div>`}`;
 }
 function newPayout(){
   const balance=DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0)
@@ -1303,19 +1519,16 @@ function newPayout(){
     toast("Payout recorded");});
 }
 
-/* ══ Errors ══ */
+/* ══ ERRORS ══ */
 function vErrors(){
   return `<div class="head"><div class="grow"><p>${DB.errors.length} recorded, with the account
     that triggered each.</p></div></div>
-  <div class="card">${DB.errors.length?tbl([["When","hsm"],["What"],["Account"],["Code"],[""]],
-    DB.errors.map(x=>`<tr data-err="${x.id}">
-      <td class="hsm sub nowrap">${e(x.at)}</td>
-      <td><div class="nm">${e(x.msg)}</div><div class="sub">${e(x.route)}</div></td>
-      <td class="sub" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;
-        white-space:nowrap">${e(x.who)}</td>
-      <td>${tag("bad",x.code)}</td>
-      <td style="text-align:right"><span class="ib">›</span></td></tr>`).join(""))
-    :none("No errors recorded","Anything that fails appears here with the account behind it.","")}</div>`;
+  ${DB.errors.length?`<div class="feed">${DB.errors.map(x=>`<div class="frow" onclick="openError('${x.id}')">
+    <img src="${MEDIA+BANNER[2]}" alt="">
+    <div class="t"><b>${e(x.msg)}</b><span>${e(x.route)} · ${e(x.who)}</span></div>
+    <div class="r">${tag("bad",x.code)}<span>${e(x.at)}</span></div></div>`).join("")}</div>`
+  :`<div class="card">${none("No errors recorded",
+    "Anything that fails appears here with the account behind it.","")}</div>`}`;
 }
 function openError(id){
   const x=DB.errors.find(v=>v.id===id);
@@ -1323,8 +1536,8 @@ function openError(id){
   $("#dTitle").textContent=x.msg;$("#dSub").textContent=x.route+" · "+x.at;
   $("#dBody").innerHTML=`${kv("Status",x.code)}${kv("Route",x.route)}${kv("Triggered by",x.who)}
     <div class="up" style="margin:16px 0 8px">Stack</div>
-    <pre style="background:#0f100e;border:1px solid var(--line);border-radius:10px;padding:12px;
-      font-size:10.5px;line-height:1.6;overflow:auto;color:#b9c39c;margin:0">${e(x.trace)}</pre>`;
+    <pre style="background:#0b0c13;border:1px solid var(--line);border-radius:12px;padding:13px;
+      font-size:10.5px;line-height:1.7;overflow:auto;color:#b9c39c;margin:0">${e(x.trace)}</pre>`;
   $("#dFoot").innerHTML=`<button class="btn ghost" onclick="closeDrawer()">Close</button>
     <button class="btn" onclick="resolveError('${x.id}')">Mark resolved</button>`;
   openDrawer();
@@ -1332,34 +1545,34 @@ function openError(id){
 function resolveError(id){
   const x=DB.errors.find(v=>v.id===id);
   DB.errors=DB.errors.filter(v=>v.id!==id);
-  log("error.resolve",x.route,x.msg); toast("Error marked resolved"); closeDrawer(); render();
+  log("error.resolve",x.route,x.msg);toast("Error marked resolved");closeDrawer();render();
 }
 
-/* ══ Settings ══ */
+/* ══ SETTINGS ══ */
 function vSettings(){
   const tabs=[["general","General"],["locale","Locale & currency"],["tax","Tax & shipping"],
     ["payments","Payment providers"],["email","Email"],["switches","Switches"],["team","Team"],
     ["audit","Audit"]];
-  const st=DB.settings; let b="";
+  const st=DB.settings;let b="";
   if(S.stab==="general") b=`<div class="card"><div class="cb" style="padding:17px">
     ${kv("Platform name",st.name)}${kv("Support email",st.support)}${kv("Environment","Preview")}
     <button class="btn ghost full" style="margin-top:14px" onclick="editGeneral()">Edit</button></div></div>`;
   if(S.stab==="locale") b=`<div class="card"><div class="cb" style="padding:17px">
     ${kv("Currency",st.currency)}${kv("Locale",st.locale)}${kv("Price format",m(1299))}
     <button class="btn ghost full" style="margin-top:14px" onclick="editLocale()">Edit</button>
-    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:12px 0 0">
+    <p style="font-size:11.5px;color:var(--muted);line-height:1.75;margin:12px 0 0">
     These drive every price on the storefront when a request is made.</p></div></div>`;
   if(S.stab==="tax") b=`<div class="card"><div class="cb" style="padding:17px">
     ${kv("Tax rate",st.tax+"%")}${kv("Free delivery over",m(st.freeOver))}
     ${kv("Standard delivery",m(st.standard))}${kv("Express delivery",m(st.express))}
     <button class="btn ghost full" style="margin-top:14px" onclick="editTax()">Edit</button></div></div>`;
   if(S.stab==="payments") b=`<div class="card"><div class="cb" style="padding:17px">
-    <p style="font-size:12.5px;line-height:1.7;color:#c6cab8;margin:0 0 8px">
+    <p style="font-size:12.5px;line-height:1.75;color:#c8c9da;margin:0 0 8px">
       Keys are stored encrypted and never shown again after saving.</p>
     ${Object.entries(DB.providers).map(([name,p])=>`<div class="trow">
       <div class="grow"><div class="l">${name[0].toUpperCase()+name.slice(1)}</div>
-        <div class="d">${p.connected?"Connected · "+p.mode+" mode · key •••• "
-          +p.key.slice(-4):"Public key · secret key · webhook secret"}</div></div>
+        <div class="d">${p.connected?"Connected · "+p.mode+" mode · key •••• "+p.key.slice(-4)
+          :"Public key · secret key · webhook secret"}</div></div>
       ${p.connected?tag("ok","Connected"):tag("mut","Off")}
       <button class="btn ghost sm" onclick="connectProvider('${name}')">
         ${p.connected?"Update":"Connect"}</button></div>`).join("")}</div></div>`;
@@ -1370,17 +1583,15 @@ function vSettings(){
   if(S.stab==="switches") b=`<div class="card"><div class="cb">
     ${TOGGLEDEFS.map(([k,l,d])=>`<div class="trow"><div class="grow"><div class="l">${e(l)}</div>
       <div class="d">${e(d)}</div></div>
-      <div class="sw ${DB.toggles[k]?"on":""}" data-sw="${k}"></div></div>`).join("")}
-    </div></div>`;
+      <div class="sw ${DB.toggles[k]?"on":""}" data-sw="${k}"></div></div>`).join("")}</div></div>`;
   if(S.stab==="team") b=`<div class="card"><div class="ch"><h2>Team</h2>
     <button class="btn ghost sm" onclick="inviteStaff()">+ Invite</button></div>
     <div class="cb">${DB.team.map(t=>`<div class="trow">
       <div class="grow"><div class="l">${e(t.email)}</div>
         <div class="d">${e(t.role)}${t.protected?" · protected":""}</div></div>
       ${t.protected?tag("ok","Undeletable"):tag("mut",t.role)}
-      ${t.protected?"":`<button class="ib danger" onclick="removeStaff('${t.id}')">×</button>`}
-      </div>`).join("")}
-    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:12px 0 0">
+      ${t.protected?"":`<button class="mini" onclick="removeStaff('${t.id}')">×</button>`}</div>`).join("")}
+    <p style="font-size:11.5px;color:var(--muted);line-height:1.75;margin:12px 0 0">
     The owner account cannot be deleted or downgraded from this console. Only SQL can remove it.</p>
     </div></div>`;
   if(S.stab==="audit") b=`<div class="card">${tbl([["When","hsm"],["Action"],["Target"],["By","hsm"]],
@@ -1400,7 +1611,7 @@ function editGeneral(){
 }
 function editLocale(){
   const st=DB.settings;
-  form("Locale & currency","Changes prices on the storefront.",[
+  form("Locale & currency","Changes prices across the storefront.",[
     {k:"currency",label:"Currency",value:st.currency,type:"select",
       options:["USD","NGN","GBP","EUR","GHS","KES"]},
     {k:"locale",label:"Locale",value:st.locale,type:"select",
@@ -1422,8 +1633,9 @@ function editTax(){
 function editEmail(){
   const st=DB.settings;
   form("Email","",[{k:"provider",label:"Provider",value:st.emailProvider,type:"select",
-    options:["Resend","SES","Postmark"]},{k:"sender",label:"Sender",value:st.sender,
-    ph:"orders@ferixas.com"}],"Save",v=>{st.emailProvider=v.provider;st.sender=v.sender;
+    options:["Resend","SES","Postmark"]},
+    {k:"sender",label:"Sender",value:st.sender,ph:"orders@ferixas.com"}],"Save",v=>{
+    st.emailProvider=v.provider;st.sender=v.sender;
     log("settings.email",v.provider,v.sender);toast("Saved");});
 }
 function connectProvider(name){
@@ -1440,7 +1652,7 @@ function connectProvider(name){
 function inviteStaff(){
   form("Invite operator","",[{k:"email",label:"Email",value:""},
     {k:"role",label:"Role",value:"ops",type:"select",options:["admin","content","ops"]}],
-    "Send invite",v=>{ if(!v.email.trim())return;
+    "Send invite",v=>{if(!v.email.trim())return;
     DB.team.push({id:"t"+Date.now(),email:v.email,role:v.role,protected:false});
     log("team.invite",v.email,v.role);toast("Invite sent to "+v.email);});
 }
@@ -1451,7 +1663,7 @@ function removeStaff(id){
     DB.team=DB.team.filter(x=>x.id!==id);log("team.remove",t.email,"");toast("Removed");});
 }
 
-/* ══ render ══ */
+/* ══ render + events ══ */
 const VIEWS={overview:vOverview,customers:vCustomers,catalog:vCatalog,categories:vCategories,
   brands:vBrands,inventory:vInventory,pages:vPages,"pages-edit":vPageEditor,media:vMedia,
   campaigns:vCampaigns,orders:vOrders,payments:vPayments,refunds:vRefunds,payouts:vPayouts,
@@ -1461,58 +1673,46 @@ function render(){
   $("#view").innerHTML=(VIEWS[S.route]||vOverview)();
   $("#title").textContent=TITLE[S.route]||"Overview";
   $("#crumb").textContent=CRUMB[S.route]||"Platform";
-
-  $("#side").innerHTML=`<div class="logo" style="margin-bottom:22px;padding:0 6px">
+  $("#side").innerHTML=`<div class="logo" style="margin-bottom:24px;padding:0 8px">
       <div class="logo-mark">F</div><div class="logo-txt">Ferixas</div></div>
     ${NAV.map(([g,items])=>`<div class="ngroup"><span class="up">${g}</span>
       ${items.map(([id,l,ic])=>`<div class="nitem ${S.route===id?"on":""}" data-go="${id}">
         <span class="ic">${ic}</span><span>${l}</span></div>`).join("")}</div>`).join("")}
     <button class="btn ghost full" style="margin-top:6px;height:38px;font-size:11.5px"
       onclick="location.reload()">Sign out</button>`;
-
   $("#tabs").innerHTML=[["overview","Home","◉"],["customers","People","◍"],
     ["catalog","Catalogue","▤"],["pages","Content","▢"],["orders","Orders","▭"],
     ["settings","Settings","⚙"]].map(([id,l,ic])=>`<button class="tab ${S.route===id?"on":""}"
       data-go="${id}"><i>${ic}</i>${l}</button>`).join("");
-
   ["q1","q2","q3","q4"].forEach(id=>{
     const el=$("#"+id);
     if(el) el.oninput=ev=>{const v=ev.target.value,p=ev.target.selectionStart;
-      S.q=v;render();const n=$("#"+id);if(n){n.focus();n.setSelectionRange(p,p);}};
-  });
-
+      S.q=v;render();const n=$("#"+id);if(n){n.focus();n.setSelectionRange(p,p);}};});
   $("#vbar").innerHTML=S.viewAs?`<div class="vbar">Viewing as ${e(S.viewAs.name)} — read only
     <button onclick="S.viewAs=null;render()">Stop viewing</button></div>`:"";
 }
 
-/* ══ events ══ */
 document.addEventListener("click",ev=>{
   const t=ev.target;
-  const goEl=t.closest("[data-go]"); if(goEl){go(goEl.dataset.go);return;}
-  const seg=t.closest("[data-seg]"); if(seg){S.seg=seg.dataset.seg;render();return;}
-  const pf=t.closest("[data-pf]"); if(pf){S.filter=pf.dataset.pf;render();return;}
-  const inv=t.closest("[data-inv]"); if(inv){S.inv=inv.dataset.inv;render();return;}
-  const stab=t.closest("[data-stab]"); if(stab){S.stab=stab.dataset.stab;render();return;}
-  const pt=t.closest("[data-ptab]"); if(pt){S.tab=Number(pt.dataset.ptab);renderProduct();return;}
-  const pt2=t.closest("[data-ptab2]"); if(pt2){S.ptab=Number(pt2.dataset.ptab2);render();return;}
-  const sec=t.closest("[data-sec]"); if(sec){S.sec=S.doc.sections.find(s=>s.id===sec.dataset.sec);
-    S.ptab=0;render();return;}
-  const cu=t.closest("[data-cust]"); if(cu){openCustomer(cu.dataset.cust);return;}
-  const pr=t.closest("[data-prod]"); if(pr){openProduct(pr.dataset.prod);return;}
-  const or=t.closest("[data-order]"); if(or){openOrder(or.dataset.order);return;}
-  const er=t.closest("[data-err]"); if(er){openError(er.dataset.err);return;}
-  const sw=t.closest("[data-sw]"); if(sw){const k=sw.dataset.sw;DB.toggles[k]=!DB.toggles[k];
+  const g=t.closest("[data-go]");if(g){go(g.dataset.go);return;}
+  const sg=t.closest("[data-seg]");if(sg){S.seg=sg.dataset.seg;render();return;}
+  const pf=t.closest("[data-pf]");if(pf){S.filter=pf.dataset.pf;render();return;}
+  const inv=t.closest("[data-inv]");if(inv){S.inv=inv.dataset.inv;render();return;}
+  const sb=t.closest("[data-stab]");if(sb){S.stab=sb.dataset.stab;render();return;}
+  const pt=t.closest("[data-ptab]");if(pt){S.tab=Number(pt.dataset.ptab);renderProduct();return;}
+  const p2=t.closest("[data-ptab2]");if(p2){S.ptab=Number(p2.dataset.ptab2);render();return;}
+  const se=t.closest("[data-sec]");
+  if(se&&S.doc){S.sec=S.doc.sections.find(s=>s.id===se.dataset.sec)||S.sec;S.ptab=0;render();return;}
+  const cu=t.closest("[data-cust]");if(cu){openCustomer(cu.dataset.cust);return;}
+  const pr=t.closest("[data-prod]");if(pr){openProduct(pr.dataset.prod);return;}
+  const er=t.closest("[data-err]");if(er){openError(er.dataset.err);return;}
+  const sw=t.closest("[data-sw]");
+  if(sw){const k=sw.dataset.sw;DB.toggles[k]=!DB.toggles[k];
     log("toggle.set",k,DB.toggles[k]?"on":"off");
     sw.classList.toggle("on",DB.toggles[k]);
     toast(TOGGLEDEFS.find(x=>x[0]===k)[1]+(DB.toggles[k]?" on":" off"));return;}
+  const pb=t.closest("#p_pub");if(pb){pb.classList.toggle("on");return;}
 });
-
-/* publishing must reflect in the status toggle inside the product drawer */
-document.addEventListener("click",ev=>{
-  const s=ev.target.closest("#p_pub");
-  if(s){ s.classList.toggle("on"); }
-});
-
 $("#dClose").onclick=closeDrawer;
 $("#scrim").onclick=closeDrawer;
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeDrawer();});
