@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f3f5f0" />
+<title>Ferixas Console — full prototype</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f3f5f0; --card:#fff; --line:#e4e8dd; --line2:#eef1e9;
+  --ink:#111310; --muted:#6d7466; --dim:#9aa294;
+  --mint:#22c98a; --mint2:#0fae74; --soft:#e9f9f0; --soft2:#f6fdf9;
+  --dark:#14100d; --amber:#f5a623;
+  --r:20px; --rs:14px; --pill:999px;
+  --sh:0 1px 2px rgba(17,19,16,.04),0 8px 24px rgba(17,19,16,.05);
+}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(180deg,#f6f8f3,#eff2ec 60%,#eef1eb);color:var(--ink);
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+img{display:block}
+
+/* top bar */
+.topbar{height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:14px;letter-spacing:-.01em}
+.brand .mark{width:27px;height:27px;border-radius:9px;background:#111;color:#fff;display:grid;
+  place-items:center;font-weight:800;font-size:12.5px}
+.brand .sep{color:#c7cec0;font-weight:400}
+.brand .crumb{color:var(--muted);font-weight:600;font-size:13px}
+.pagechip{font-size:12px;font-weight:700;padding:5px 11px;border-radius:var(--pill);
+  background:var(--soft);color:#0b7a52;display:flex;align-items:center;gap:6px}
+.pagechip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint2)}
+.topactions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;display:grid;
+  place-items:center;font-size:11px;font-weight:800}
+
+.btn{height:38px;padding:0 16px;border-radius:var(--pill);font-size:13px;font-weight:650;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;
+  transition:.16s cubic-bezier(.22,.7,.2,1);white-space:nowrap}
+.btn.dark{background:#111;color:#fff}
+.btn.dark:hover{background:#000;transform:translateY(-1px);box-shadow:0 8px 18px rgba(17,19,16,.18)}
+.btn.ghost{background:#fff;border-color:var(--line);color:#2a2f26}
+.btn.ghost:hover{border-color:#c6d2be}
+.btn.full{width:100%}
+.btn.sm{height:33px;font-size:12.5px;padding:0 13px}
+
+/* layout */
+.app{display:grid;grid-template-columns:292px minmax(0,1fr) 372px;gap:16px;
+  padding:16px;max-width:1720px;margin:0 auto;align-items:start}
+
+/* left rail */
+.rail{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;
+  box-shadow:var(--sh);position:sticky;top:76px}
+.rail h3{margin:0 0 3px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--dim);font-weight:800}
+.hint{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.55}
+.sec-list{display:flex;flex-direction:column;gap:4px}
+.sec-item{display:flex;align-items:center;gap:10px;padding:7px;border-radius:13px;
+  border:1px solid transparent;cursor:pointer;transition:.15s}
+.sec-item:hover{background:#f7f9f5}
+.sec-item.on{background:var(--soft2);border-color:#cdeedd;box-shadow:inset 3px 0 0 var(--mint)}
+.sec-item .th{width:42px;height:42px;border-radius:11px;object-fit:cover;flex:none;background:#eceee8}
+.sec-item .txt{flex:1;min-width:0}
+.sec-item .nm{font-size:12.8px;font-weight:670;line-height:1.25}
+.sec-item .mt{font-size:10.8px;color:var(--muted);margin-top:2px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.sec-item.dim{opacity:.45}
+.iconbtn{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  background:#f4f6f1;color:#8b9384;font-size:10px;flex:none;transition:.15s}
+.iconbtn:hover{background:#e6f6ed;color:#0e8a5d}
+.addbtn{width:100%;height:42px;border-radius:13px;border:1.5px dashed #cfdac7;color:#3d4638;
+  font-weight:700;font-size:12.5px;background:#fafcf8;display:flex;align-items:center;
+  justify-content:center;gap:7px;transition:.15s}
+.addbtn:hover{border-color:var(--mint);background:var(--soft2);color:#0b7a52}
+
+/* stage */
+.stage{position:sticky;top:76px;min-width:0}
+.stage-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.sh-title{font-size:13.5px;font-weight:750}
+.sh-sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.devices{margin-left:auto;display:flex;gap:3px;background:#fff;border:1px solid var(--line);
+  border-radius:var(--pill);padding:3px}
+.devices button{height:28px;padding:0 12px;border-radius:var(--pill);font-size:11.5px;
+  font-weight:700;color:var(--muted)}
+.devices button.on{background:#111;color:#fff}
+.preview-wrap{background:linear-gradient(170deg,#eef2ea,#e4e9e0);border:1px solid var(--line);
+  border-radius:22px;padding:20px;display:grid;place-items:center;min-height:540px}
+.phone{width:342px;max-width:100%;background:var(--dark);border-radius:28px;overflow:hidden;
+  border:6px solid #1b1713;box-shadow:0 26px 56px rgba(20,16,13,.3)}
+.notch{height:17px;display:grid;place-items:center;border-bottom:1px solid #241f1a}
+.notch i{width:50px;height:4px;border-radius:99px;background:#302a24}
+.pv-body{padding:10px;display:flex;flex-direction:column;gap:13px;max-height:64vh;overflow:auto}
+.preview-wrap.desktop .phone{width:100%;border-radius:14px}
+.preview-wrap.desktop .notch{height:12px}
+.preview-wrap.desktop .pv-body{max-height:60vh}
+
+/* preview sections */
+.pv-sec{position:relative;border-radius:13px;transition:outline .15s;cursor:pointer}
+.pv-sec.sel{outline:2px solid var(--mint);outline-offset:3px}
+.pv-sec .badge{position:absolute;top:-8px;left:9px;background:var(--mint);color:#06281c;
+  font-size:8.5px;font-weight:850;padding:2px 8px;border-radius:99px;letter-spacing:.07em;
+  text-transform:uppercase;display:none;z-index:5}
+.pv-sec.sel .badge{display:block}
+.pv-hero{position:relative;border-radius:13px;overflow:hidden;min-height:158px;display:flex;
+  align-items:flex-end;padding:13px;background:#241c16}
+.pv-hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-hero .scrim{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(20,16,13,.1),rgba(20,16,13,.9))}
+.pv-hero-in{position:relative;z-index:2;width:100%}
+.pv-h{font-weight:750;letter-spacing:-.02em;line-height:1.18;color:#fff}
+.pv-p{color:#cfc6bc;line-height:1.5;margin:5px 0 0}
+.pv-btn{display:inline-block;margin-top:9px;background:var(--amber);color:#231704;font-size:9.5px;
+  font-weight:850;padding:6px 13px;border-radius:var(--pill)}
+.fs-s{font-size:11px}.fs-m{font-size:14px}.fs-l{font-size:18.5px}
+.pv-stack .pv-h,.pv-stack .pv-p{color:#f3ede6}
+.pv-stack .pv-p{color:#a99f94}
+.pv-inner{padding:2px 1px}
+.pv-img{border-radius:9px;width:100%;object-fit:cover;aspect-ratio:16/9}
+.pv-img.half{width:calc(50% - 4px)}
+.gal{display:grid;gap:5px}
+.gal.c2{grid-template-columns:repeat(2,1fr)}
+.gal.c3{grid-template-columns:repeat(3,1fr)}
+.gal.c4{grid-template-columns:repeat(4,1fr)}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.pv-prods{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:7px}
+.prod{background:#1d1814;border-radius:9px;overflow:hidden}
+.prod img{width:100%;aspect-ratio:1;object-fit:cover}
+.prod b{display:block;font-size:7.6px;color:#f3ede6;padding:4px 5px 0;font-weight:650;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod span{display:block;font-size:8.6px;color:var(--amber);font-weight:850;padding:1px 5px 6px}
+.pv-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
+.pv-cats div{position:relative;border-radius:9px;overflow:hidden;aspect-ratio:1}
+.pv-cats img{width:100%;height:100%;object-fit:cover}
+.pv-cats span{position:absolute;left:5px;bottom:4px;font-size:7.4px;color:#fff;font-weight:800;
+  text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.pv-brands{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
+.pv-brands div{width:34px;height:34px;border-radius:50%;overflow:hidden;border:1px solid #302822}
+.pv-brands img{width:100%;height:100%;object-fit:cover}
+.pv-empty{border:1.5px dashed #40382f;border-radius:13px;padding:22px 14px;text-align:center;
+  color:#8d8378;font-size:10.5px;line-height:1.6}
+
+/* right panel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh);position:sticky;top:76px;max-height:calc(100vh - 92px);
+  overflow:auto;display:flex;flex-direction:column}
+.panel-head{padding:15px 16px 12px;border-bottom:1px solid var(--line2);position:sticky;top:0;
+  background:#fff;z-index:3;border-radius:var(--r) var(--r) 0 0}
+.secname{font-size:16px;font-weight:750;letter-spacing:-.01em;border:0;background:transparent;
+  width:100%;padding:2px 0;border-bottom:1px dashed transparent;margin:0}
+.secname:focus{outline:0;border-bottom-color:#cfe0d3}
+.pmeta{font-size:11.5px;color:var(--muted);margin-top:5px}
+.panel-body{padding:14px 16px 20px}
+.lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);
+  font-weight:800;margin:16px 0 8px;display:block}
+.lbl:first-child{margin-top:0}
+
+.blk{border:1px solid var(--line);border-radius:14px;padding:9px;margin-bottom:8px;
+  background:#fff;transition:.15s}
+.blk:hover{border-color:#cfdac7;box-shadow:0 2px 10px rgba(17,19,16,.04)}
+.blk .top{display:flex;align-items:center;gap:10px}
+.blk .thumb{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;
+  background:#f2f4ef;display:grid;place-items:center;color:#9aa294;overflow:hidden}
+.blk .thumb img{width:100%;height:100%;object-fit:cover}
+.blk .info{flex:1;min-width:0}
+.blk .info b{display:block;font-size:12.6px;font-weight:700}
+.blk .info span{font-size:11px;color:var(--muted);display:block;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.blk .ctl{display:flex;gap:3px;flex:none}
+.sizebar{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.sizebar button{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:var(--pill);
+  border:1px solid var(--line);color:#7b8275;background:#fff;transition:.14s}
+.sizebar button:hover{border-color:#bfcdb6}
+.sizebar button.on{background:#111;color:#fff;border-color:#111}
+.blk input,.blk textarea{width:100%;border:1px solid var(--line);border-radius:9px;
+  padding:7px 9px;font-size:12.3px;margin-top:8px;background:#fcfdfa;resize:vertical;line-height:1.5}
+.blk input:focus,.blk textarea:focus{outline:0;border-color:var(--mint);background:#fff}
+
+.rowline{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}
+.rowline .l{font-size:12.5px;font-weight:650}
+.rowline .d{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.45}
+.switch{width:42px;height:24px;border-radius:99px;background:#d9ded6;position:relative;
+  flex:none;transition:.18s;cursor:pointer;margin-left:auto}
+.switch.on{background:linear-gradient(135deg,#9ff0b9,#25c78c)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on::after{transform:translateX(18px)}
+.orderbtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(17,19,16,.44);display:none;place-items:center;
+  padding:18px;z-index:60;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.sheet{background:#fff;border-radius:22px;width:100%;max-width:580px;max-height:84vh;
+  overflow:auto;padding:18px;box-shadow:0 40px 90px rgba(0,0,0,.28)}
+.sheet-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.sheet h3{margin:0;font-size:16px;font-weight:760;letter-spacing:-.015em}
+.sheet .s{margin:3px 0 0;font-size:12.3px;color:var(--muted);line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:11px;text-align:left;background:#fff;
+  transition:.15s}
+.tile:hover{border-color:var(--mint);background:var(--soft2);transform:translateY(-1px)}
+.tile .wf{height:44px;border-radius:9px;background:#f6f8f3;border:1px solid #eef1e9;
+  display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:8px;
+  padding:0 6px;overflow:hidden}
+.tile b{font-size:12.6px;font-weight:700;display:block}
+.tile span{font-size:11px;color:var(--muted);line-height:1.42;display:block;margin-top:2px}
+.photogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.photogrid button{border-radius:11px;overflow:hidden;border:2px solid transparent;
+  aspect-ratio:1;background:#f2f4ef}
+.photogrid button:hover{border-color:var(--mint)}
+.photogrid img{width:100%;height:100%;object-fit:cover}
+
+/* tiny wireframes for the add-content tiles */
+
+
+.wf-img{background:linear-gradient(135deg,#c9d4c1,#a8b6a0);flex:none}
+.wf-pill{background:#8e9b86;border-radius:99px;flex:none}
+.wf-bar{background:#b9c4b2;border-radius:2px;flex:none}
+.wf-circle{background:#b9c4b2;border-radius:50%;flex:none}
+.wf-col{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.wf-outline{border:1px dashed #c8d2c0;border-radius:4px;flex:none}
+
+/* how-to strip */
+.howto{display:flex;align-items:center;gap:16px;padding:9px 18px;background:var(--soft2);
+  border-bottom:1px solid #d7efe3;font-size:12.3px;color:#2b5c45;flex-wrap:wrap}
+.howto b{color:#0b7a52;font-weight:800;font-size:11px;text-transform:uppercase;
+  letter-spacing:.1em}
+.howto span{display:flex;align-items:center;gap:6px}
+.howto span::before{content:"";width:4px;height:4px;border-radius:50%;background:#9ed3b8}
+.howto button{margin-left:auto;font-size:11.5px;font-weight:750;color:#0b7a52;
+  background:#fff;border:1px solid #cdeedd;border-radius:99px;padding:4px 11px}
+
+/* toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#111;color:#fff;
+  border-radius:var(--pill);padding:11px 20px;font-size:12.5px;font-weight:650;z-index:80;
+  display:none;box-shadow:0 12px 30px rgba(0,0,0,.28);max-width:calc(100% - 32px);text-align:center}
+.toast.on{display:block}
+.mobonly{display:none}
+
+/* responsive */
+@media(max-width:1320px){.app{grid-template-columns:264px minmax(0,1fr) 350px}}
+
+/* ══ phones and small tablets: a real app shell, not a shrunken desktop ══
+   The grid rows on desktop size to content, which is why position:sticky on
+   the preview could never travel here. So the shell is fixed to the viewport
+   and the preview is given its own height: it stays on screen because nothing
+   below it can push it away, and the editor scrolls in its own panel. */
+@media(max-width:1080px){
+  html.editor-open,html.editor-open body{height:100%;overflow:hidden}
+  body{overscroll-behavior:none}
+  .topbar{height:56px;padding:0 12px;gap:8px}
+  .brand .sep,.brand .crumb{display:none}
+  #viewSite{display:none}
+  .howto{display:none}
+  .app{display:flex;flex-direction:column;height:calc(100dvh - 56px);
+    padding:10px;gap:8px;max-width:none;align-items:stretch}
+
+  .stage{order:1;flex:0 0 auto;position:static;min-width:0}
+  .stage-head{margin-bottom:6px;align-items:center}
+  .sh-title{font-size:12.5px}
+  .sh-sub{display:none}
+  .devices button{height:30px;padding:0 12px;font-size:11px}
+  .preview-wrap{padding:8px;border-radius:16px;min-height:0}
+  .phone{width:100%;height:34dvh;border-radius:20px;border-width:4px;
+    display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(20,16,13,.28)}
+  .notch{height:9px;flex:none}
+  .pv-body{flex:1;min-height:0;max-height:none;overflow:auto;padding:8px;gap:10px;
+    overscroll-behavior:contain}
+
+  .rail{order:2;flex:0 0 auto;position:static;display:flex;align-items:center;gap:8px;
+    padding:8px 10px;border-radius:16px;overflow:hidden}
+  .rail h3,.rail .hint{display:none}
+  .sec-list{flex:1;min-width:0;flex-direction:row;overflow-x:auto;gap:7px;padding:0;
+    scrollbar-width:none;overscroll-behavior-x:contain}
+  .sec-list::-webkit-scrollbar{display:none}
+  .sec-item{flex:0 0 auto;width:auto;min-width:0;flex-direction:row;gap:7px;
+    padding:5px 7px;position:relative}
+  .sec-item .th{width:28px;height:28px;border-radius:8px}
+  .sec-item .txt{max-width:118px}
+  .sec-item .nm{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sec-item .mt{display:none}
+  .sec-item .iconbtn{display:none}
+  .rail .addbtn{width:34px;height:34px;min-width:34px;margin:0;padding:0;
+    font-size:17px;font-weight:700}
+  .rail .ab-text{display:none}
+
+  .panel{order:3;flex:1 1 auto;min-height:0;position:static;max-height:none;
+    overflow:auto;border-radius:16px;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch}
+  .panel-head{padding:11px 13px 9px}
+  .secname{font-size:15px}
+  .pmeta{font-size:11px;margin-top:3px}
+  .panel-body{padding:12px 13px 26px}
+  .blk{padding:8px;margin-bottom:7px}
+  .blk .thumb{width:36px;height:36px}
+  .iconbtn{width:30px;height:30px;font-size:11px}
+  .btn{min-height:36px}
+  .sizebar button{min-height:32px;padding:0 12px;font-size:11.5px}
+  .rowline{padding:9px 0}
+  .switch{width:46px;height:27px}
+  .switch::after{width:21px;height:21px}
+  .switch.on::after{transform:translateX(19px)}
+  .orderbtns .btn{min-height:40px}
+  .modal{padding:10px}
+  .sheet{max-height:88dvh;padding:14px;border-radius:18px}
+  .photogrid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .toast{bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px}
+}
+@media(max-width:560px){
+  .tiles{grid-template-columns:1fr 1fr;gap:7px}
+  .tile{padding:8px}
+  .tile .wf{height:38px;margin-bottom:6px}
+  .tile b{font-size:11.8px}
+  .tile span{font-size:10.4px;line-height:1.35}
+  .topbar .pagechip{display:none}
+  .brand{font-size:13px}
+  .pv-body{gap:9px}
+}
+
+/* ══ a phone held sideways has almost no height: put the page beside the
+   editor instead of stacking them, or the editor becomes a 50px sliver ══ */
+@media(max-width:1080px) and (max-height:560px){
+  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 56px);gap:8px}
+  .stage{grid-column:1;grid-row:1 / span 2;display:flex;flex-direction:column;min-height:0}
+  .stage-head{flex:none}
+  .preview-wrap{flex:1;min-height:0}
+  .phone{height:100%;width:100%}
+  .rail{grid-column:2;grid-row:1;min-width:0}
+  .panel{grid-column:2;grid-row:2;min-height:0}
+}
+
+html.editor-open .sh-bottom,html.editor-open .sh-banner{display:none}
+/* ═══ shell: the admin around every page ═══ */
+.cms-root{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#f6f8f3,#eff2ec);
+  overflow:auto}
+.sh-bar{position:sticky;top:0;z-index:40;height:60px;display:flex;align-items:center;gap:10px;
+  padding:0 16px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.sh-logo{width:28px;height:28px;border-radius:9px;background:#111;color:#fff;display:grid;
+  place-items:center;font-weight:800;font-size:12.5px;flex:none}
+.sh-name{font-weight:750;font-size:14px;letter-spacing:-.01em}
+.sh-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sh-av{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:grid;
+  place-items:center;font-size:10.5px;font-weight:800;flex:none}
+.sh-shell{display:grid;grid-template-columns:1fr;max-width:1500px;margin:0 auto}
+@media(min-width:901px){.sh-shell{grid-template-columns:236px minmax(0,1fr)}}
+.sh-side{display:none}
+@media(min-width:901px){
+  .sh-side{display:block;padding:14px 12px;position:sticky;top:60px;
+    height:calc(100dvh - 60px);overflow:auto;border-right:1px solid var(--line)}
+}
+.sh-grp{margin-bottom:16px}
+.sh-grp b{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--dim);font-weight:800;padding:0 10px;margin-bottom:6px}
+.sh-nav{display:flex;align-items:center;gap:9px;height:36px;padding:0 10px;border-radius:11px;
+  font-size:12.8px;font-weight:640;color:#5c6357;cursor:pointer;transition:.14s}
+.sh-nav:hover{background:#eef4ec;color:#111}
+.sh-nav.on{background:#111;color:#fff}
+.sh-nav .n{margin-left:auto;font-size:10.5px;font-weight:800;opacity:.6}
+.sh-main{min-width:0;padding:16px 18px 30px}
+@media(max-width:900px){.sh-main{padding:12px 12px 96px}}
+
+.sh-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sh-head h1{margin:0;font-size:22px;letter-spacing:-.025em;font-weight:800}
+.sh-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted);max-width:60ch}
+@media(max-width:900px){.sh-head h1{font-size:19px}.sh-head p{font-size:12px}}
+
+.sh-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);
+  overflow:hidden}
+.sh-card + .sh-card{margin-top:12px}
+.sh-ch{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line2)}
+.sh-ch h2{margin:0;font-size:13.5px;font-weight:750;flex:1}
+.sh-cb{padding:14px 15px}
+.sh-cb.tight{padding:4px 0}
+
+.sh-hero{position:relative;border-radius:20px;overflow:hidden;padding:18px;margin-bottom:14px;
+  background:linear-gradient(135deg,#0e2b20,#154732 55%,#0c3524);color:#fff;
+  box-shadow:0 16px 36px rgba(12,52,36,.22)}
+.sh-hero h2{margin:0 0 5px;font-size:21px;letter-spacing:-.02em;font-weight:800}
+.sh-hero h2 em{font-style:normal;color:#7ff0b4}
+.sh-hero p{margin:0 0 13px;font-size:12.5px;color:#bfe3ce;max-width:560px;line-height:1.55}
+.sh-hero .acts{display:flex;gap:8px;flex-wrap:wrap}
+.sh-hero .sh-btn.ghost{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
+
+.sh-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:760px){.sh-stats{grid-template-columns:repeat(4,1fr)}}
+.sh-stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 13px;
+  cursor:pointer;transition:.15s;box-shadow:var(--sh)}
+.sh-stat:hover{border-color:var(--mint);transform:translateY(-2px)}
+.sh-stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  font-weight:800}
+.sh-stat .v{font-size:22px;font-weight:820;letter-spacing:-.03em;margin-top:4px;line-height:1.1}
+.sh-stat .d{font-size:10.8px;color:var(--muted);margin-top:3px}
+
+.sh-row{display:flex;align-items:center;gap:11px;padding:11px 15px;
+  border-bottom:1px solid var(--line2);cursor:pointer;transition:.12s}
+.sh-row:last-child{border-bottom:0}
+.sh-row:hover{background:#f8faf6}
+.sh-row img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none;background:#eef1e9}
+.sh-row .t{flex:1;min-width:0}
+.sh-row .t b{display:block;font-size:12.6px;font-weight:700;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.sh-row .t span{font-size:11px;color:var(--muted);display:block;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.sh-row .r{text-align:right;flex:none;font-size:12.4px;font-weight:750}
+.sh-row .r small{display:block;font-size:10px;color:var(--dim);font-weight:600;margin-top:2px}
+@media(max-width:900px){.sh-row{padding:10px 12px;gap:9px}
+  .sh-row img{width:34px;height:34px}}
+
+.sh-badge{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:99px;
+  font-size:9.5px;font-weight:820;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.sh-badge.ok{background:#e7f9ef;color:#0b7a52}
+.sh-badge.warn{background:#fdf3e0;color:#8f5c09}
+.sh-badge.bad{background:#fdeaea;color:#a8332a}
+.sh-badge.mut{background:#f1f3ee;color:#6d7466}
+.sh-badge.info{background:#eaf2ff;color:#2a5aa8}
+
+.sh-search{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
+  border-radius:99px;height:42px;padding:0 15px;margin-bottom:10px}
+.sh-search input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:13px}
+.sh-search input::placeholder{color:var(--dim)}
+.sh-seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:11px;scrollbar-width:none}
+.sh-seg::-webkit-scrollbar{display:none}
+.sh-seg button{flex:none;height:31px;padding:0 13px;border-radius:99px;border:1px solid var(--line);
+  background:#fff;font-size:12px;font-weight:700;color:#5c6357}
+.sh-seg button.on{background:#111;border-color:#111;color:#fff}
+
+.sh-btn{height:36px;padding:0 14px;border-radius:99px;font-size:12.5px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid transparent;transition:.14s;white-space:nowrap}
+.sh-btn.dark{background:#111;color:#fff}
+.sh-btn.dark:hover{background:#000}
+.sh-btn.ghost{background:#fff;border-color:var(--line);color:#2a2f26}
+.sh-btn.ghost:hover{border-color:#c6d2be}
+.sh-btn.sm{height:30px;padding:0 11px;font-size:11.5px}
+.sh-btn.danger{background:#fff;border-color:#f0cfcc;color:#a8332a}
+.sh-mini{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  background:#f4f6f1;color:#8b9384;font-size:11px;flex:none;transition:.14s}
+.sh-mini:hover{background:#e6f6ed;color:#0e8a5d}
+
+.sh-tog{width:44px;height:26px;border-radius:99px;background:#d9ded6;position:relative;flex:none;
+  cursor:pointer;transition:.18s}
+.sh-tog.on{background:linear-gradient(135deg,#9ff0b9,#25c78c)}
+.sh-tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;
+  border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.sh-tog.on::after{transform:translateX(18px)}
+
+.sh-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:14px;
+  overflow-x:auto;scrollbar-width:none}
+.sh-tabs::-webkit-scrollbar{display:none}
+.sh-tab{height:36px;padding:0 12px;font-size:12px;font-weight:700;color:var(--muted);
+  border-bottom:2px solid transparent;white-space:nowrap}
+.sh-tab.on{color:#0b7a52;border-bottom-color:var(--mint)}
+
+.sh-empty{padding:38px 20px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+.sh-empty b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:5px}
+
+.sh-drawer{position:fixed;top:0;right:0;bottom:0;width:100%;max-width:430px;background:#fff;
+  z-index:70;display:none;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.18)}
+.sh-drawer.on{display:flex}
+.sh-drawer header{padding:14px 15px;border-bottom:1px solid var(--line2);display:flex;gap:10px;
+  align-items:flex-start}
+.sh-drawer .body{flex:1;overflow:auto;padding:14px 15px}
+.sh-drawer footer{padding:12px 15px;border-top:1px solid var(--line2);display:flex;gap:8px;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(max-width:900px){
+  .sh-drawer{max-width:none;top:auto;height:88dvh;border-radius:20px 20px 0 0}
+}
+.sh-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+  border-bottom:1px dashed #edf0e8;font-size:12.5px}
+.sh-kv:last-child{border-bottom:0}
+.sh-kv .k{color:var(--muted)}
+.sh-kv .v{font-weight:700;text-align:right}
+.sh-kv.tot{border-top:1px solid var(--line);border-bottom:0;padding-top:11px;margin-top:2px}
+.sh-kv.tot .v{font-size:14.5px}
+
+.sh-bottom{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:45;display:flex;background:rgba(255,255,255,.96);border:1px solid var(--line);
+  border-radius:99px;padding:5px;box-shadow:0 12px 30px rgba(17,19,16,.14);
+  backdrop-filter:blur(14px)}
+.sh-bottom button{flex:1;height:44px;border-radius:99px;display:grid;place-items:center;gap:1px;
+  font-size:8.8px;font-weight:800;color:#7b8275;text-transform:uppercase;letter-spacing:.05em}
+.sh-bottom button.on{background:#111;color:#fff}
+.sh-bottom i{font-style:normal;font-size:14px;line-height:1}
+@media(min-width:901px){.sh-bottom{display:none}}
+
+.sh-banner{background:#111;color:#fff;padding:9px 16px;font-size:12px;font-weight:700;
+  display:flex;align-items:center;gap:10px}
+.sh-banner button{margin-left:auto;background:rgba(255,255,255,.16);border-radius:99px;
+  padding:5px 12px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+
+.sh-scrim{position:fixed;inset:0;background:rgba(17,19,16,.4);z-index:65;display:none}
+.sh-scrim.on{display:block}
+
+.sh-grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:1000px){.sh-grid2{grid-template-columns:1.4fr .95fr;align-items:start}}
+
+.sh-pair{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.sh-pair{grid-template-columns:1fr 1fr}}
+
+.sh-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.sh-tiles{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.sh-tiles{grid-template-columns:repeat(4,1fr)}}
+.sh-tile{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:var(--sh);cursor:pointer;transition:.15s}
+.sh-tile:hover{transform:translateY(-2px);border-color:var(--mint)}
+.sh-tile img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eef1e9}
+.sh-tile .b{padding:9px 10px}
+.sh-tile .b b{display:block;font-size:12px;font-weight:700;line-height:1.3}
+.sh-tile .b span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.sh-tile .ctl{display:flex;gap:5px;padding:0 10px 10px}
+
+.sh-field{margin-bottom:11px}
+.sh-field label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--dim);font-weight:800;margin-bottom:6px}
+.sh-field input,.sh-field textarea,.sh-field select{width:100%;height:42px;border-radius:11px;
+  border:1px solid var(--line);background:#fcfdfa;padding:0 12px;font-size:13px;outline:0}
+.sh-field textarea{height:auto;min-height:70px;padding:9px 12px;line-height:1.55;resize:vertical}
+.sh-field input:focus,.sh-field textarea:focus,.sh-field select:focus{border-color:var(--mint);
+  background:#fff}
+.sh-prov{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.sh-prov:last-child{border-bottom:0}
+
+.sh-ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font-weight:800;font-size:13px;flex:none;background:#fdeaea;color:#a8332a}
+@media(max-width:900px){.sh-ico{width:34px;height:34px;border-radius:9px}}
+</style>
+</head>
+<body>
+
+<div id="shell"></div>
+
+<div class="sh-scrim" id="dwScrim"></div>
+<div class="sh-drawer" id="drawer">
+  <header>
+    <div style="flex:1;min-width:0">
+      <div id="dwTitle" style="font-weight:800;font-size:15px;letter-spacing:-.01em"></div>
+      <div id="dwSub" style="font-size:11.5px;color:var(--muted);margin-top:2px"></div>
+    </div>
+    <button class="sh-mini" onclick="closeDrawer()">✕</button>
+  </header>
+  <div class="body" id="dwBody"></div>
+  <footer id="dwFoot"></footer>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   Every name in this file that a shopkeeper sees is plain English.
+   Nothing technical is shown in the interface on purpose.
+   ══════════════════════════════════════════════════════════════ */
+const MEDIA = "../media/demo/";   // relative, so it works on disk and when served
+
+const SCENES = ["hero-main-1600x700.jpg","home-refresh-1600x700.jpg","tech-desk-1600x700.jpg",
+  "value-picks-1600x700.jpg","new-season-1600x700.jpg","hero-two-1600x700.jpg",
+  "hero-three-1600x700.jpg","ferixas-store-1600x700.jpg","hero-slim-1600x300.jpg"];
+
+const CATS = [
+  {n:"Electronics", img:"phones-tablets-900x900.jpg"},
+  {n:"Home & Living", img:"sofa-interior-900x900.jpg"},
+  {n:"Fashion", img:"clothing-rack-900x900.jpg"},
+  {n:"Beauty & Care", img:"cosmetics-bottles-900x900.jpg"},
+  {n:"Sports & Outdoor", img:"running-track-900x900.jpg"},
+  {n:"Groceries", img:"market-produce-900x900.jpg"}
+];
+
+const BRANDS = [
+  {n:"Nike", img:"brand-nike-900x900.jpg"},{n:"Adidas", img:"brand-adidas-900x900.jpg"},
+  {n:"Sony", img:"brand-sony-900x900.jpg"},{n:"Samsung", img:"brand-samsung-900x900.jpg"},
+  {n:"LG", img:"brand-lg-900x900.jpg"},{n:"Bosch", img:"brand-bosch-900x900.jpg"},
+  {n:"Philips", img:"brand-philips-900x900.jpg"},{n:"Nivea", img:"brand-nivea-900x900.jpg"}
+];
+
+const PRODUCTS = [
+  {n:"Wireless Headphones", p:379, img:"headphones-1-900x900.jpg"},
+  {n:"Tablet S9 11-inch", p:649, img:"tablet-1-900x900.jpg"},
+  {n:"AirFryer XXL", p:219, img:"airfryer-1-900x900.jpg"},
+  {n:"Linen Bedding Set", p:149, img:"bedding-1-900x900.jpg"},
+  {n:"Running Shoes", p:139, img:"runningshoe-1-900x900.jpg"},
+  {n:"Lifestyle Sneaker", p:189, img:"sneaker-1-900x900.jpg"},
+  {n:"OLED Television 55", p:1299, img:"television-1-900x900.jpg"},
+  {n:"Face Serum 30ml", p:29, img:"serum-1-900x900.jpg"},
+  {n:"Cordless Drill 18V", p:129, img:"drill-1-900x900.jpg"},
+  {n:"Cotton Tee", p:34, img:"tshirt-1-900x900.jpg"},
+  {n:"Smart Watch S9", p:429, img:"smartwatch-1-900x900.jpg"},
+  {n:"Pour-Over Set", p:59, img:"coffee-1-900x900.jpg"}
+];
+
+const ALLPHOTOS = [...SCENES,
+  ...PRODUCTS.map(p => p.img),
+  ...CATS.map(c => c.img),
+  ...BRANDS.map(b => b.img),
+  "ferixas-logo-900x900.jpg"];
+
+const u = f => MEDIA + f;
+
+/* ── the page being edited ─────────────────────────────────── */
+let seq = 0;
+const nid = p => p + (++seq);
+
+let PAGE = {
+  title: "Homepage",
+  path: "/",
+  status: "Live",
+  sections: [
+    {id:nid("s"), name:"Top banner", layout:"cover", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"photo", src:u("hero-main-1600x700.jpg"), size:"full"},
+      {id:nid("b"), kind:"heading", text:"Everything you need, from people you trust", size:"l"},
+      {id:nid("b"), kind:"paragraph",
+        text:"Shop our own catalogue alongside verified independent stores.", size:"s"},
+      {id:nid("b"), kind:"button", text:"Shop the sale", href:"/browse", size:"s"}
+    ]},
+    {id:nid("s"), name:"Announcement bar", layout:"stack", visible:true, pad:"none", blocks:[
+      {id:nid("b"), kind:"heading", text:"Free delivery on orders over $120", size:"s"}
+    ]},
+    {id:nid("s"), name:"Shop by department", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"heading", text:"Shop by department", size:"m"},
+      {id:nid("b"), kind:"paragraph", text:"Six departments, one basket.", size:"s"},
+      {id:nid("b"), kind:"departments", count:6}
+    ]},
+    {id:nid("s"), name:"Ferixas picks", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"heading", text:"Ferixas picks", size:"m"},
+      {id:nid("b"), kind:"products", pick:"best", count:4}
+    ]},
+    {id:nid("s"), name:"Wide banner", layout:"cover", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"photo", src:u("hero-slim-1600x300.jpg"), size:"full"},
+      {id:nid("b"), kind:"heading", text:"Refresh the home", size:"m"},
+      {id:nid("b"), kind:"paragraph", text:"New season, new prices.", size:"s"}
+    ]},
+    {id:nid("s"), name:"Just arrived", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"heading", text:"Just arrived", size:"m"},
+      {id:nid("b"), kind:"products", pick:"new", count:4}
+    ]},
+    {id:nid("s"), name:"Brands we carry", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"heading", text:"Brands we carry", size:"m"},
+      {id:nid("b"), kind:"brands", count:4}
+    ]},
+    {id:nid("s"), name:"Featured shop", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"photo", src:u("ferixas-store-1600x700.jpg"), size:"full"},
+      {id:nid("b"), kind:"heading", text:"Ferixas Official", size:"m"},
+      {id:nid("b"), kind:"paragraph", text:"Our own store, 12 products.", size:"s"}
+    ]},
+    {id:nid("s"), name:"Two pictures side by side", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:nid("b"), kind:"heading", text:"More to explore", size:"m"},
+      {id:nid("b"), kind:"gallery", cols:2,
+        srcs:[u("home-refresh-1600x700.jpg"), u("new-season-1600x700.jpg")]}
+    ]}
+  ]
+};
+
+/* ── what a person can add ─────────────────────────────────── */
+const KINDS = {
+  photo:      {name:"Photo",        about:"One picture, on its own."},
+  gallery:    {name:"Photo gallery",about:"Several pictures in a row."},
+  heading:    {name:"Heading",      about:"A title line, big or small."},
+  paragraph:  {name:"Text",         about:"A few lines of writing."},
+  button:     {name:"Button",       about:"A link people can tap."},
+  products:   {name:"Product row",  about:"Products straight from your catalogue."},
+  departments:{name:"Department cards", about:"Your categories, as pictures."},
+  brands:     {name:"Brand logos",  about:"Brands you carry, as circles."}
+};
+
+const SECTIONS_ADD = [
+  {name:"Blank section", about:"An empty space you fill yourself.", layout:"stack"},
+  {name:"Banner with photo", about:"A big picture with words on top.", layout:"cover"},
+  {name:"Heading and text", about:"A title with a paragraph under it.", layout:"stack"},
+  {name:"Product row", about:"A grid of products from the catalogue.", layout:"stack"},
+  {name:"Photo gallery", about:"A wall of pictures.", layout:"stack"},
+  {name:"Department cards", about:"Your categories as pictures.", layout:"stack"}
+];
+
+/* ── state ─────────────────────────────────────────────────── */
+const CS = { sel: PAGE.sections[0].id, dev:"phone", pickFor:null };
+
+/* ── helpers ───────────────────────────────────────────────── */
+const esc = s => String(s == null ? "" : s)
+  .replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = n => "$" + Number(n).toLocaleString("en-US");
+const sec = id => PAGE.sections.find(s => s.id === id) || null;
+const blk = id => { for(const s of PAGE.sections){ const b = s.blocks.find(x=>x.id===id); if(b) return b; } return null; };
+const cur = () => sec(CS.sel) || PAGE.sections[0];
+
+function summary(s){
+  const pics = s.blocks.reduce((n,b) => n + (b.kind==="photo"?1:0) +
+    (b.kind==="gallery"?b.srcs.length:0), 0);
+  const texts = s.blocks.filter(b => b.kind==="heading" || b.kind==="paragraph").length;
+  const feeds = s.blocks.filter(b => ["products","departments","brands"].includes(b.kind)).length;
+  const bits = [];
+  if(pics) bits.push(pics + (pics>1?" photos":" photo"));
+  if(texts) bits.push(texts + (texts>1?" texts":" text"));
+  if(feeds) bits.push(feeds + (feeds>1?" lists":" list"));
+  if(s.blocks.some(b=>b.kind==="button")) bits.push("button");
+  return bits.length ? bits.join(" · ") : "empty";
+}
+function thumb(s){
+  const p = s.blocks.find(b => b.kind==="photo");
+  if(p) return p.src;
+  const g = s.blocks.find(b => b.kind==="gallery");
+  if(g && g.srcs.length) return g.srcs[0];
+  const d = s.blocks.find(b => b.kind==="departments");
+  if(d) return u(CATS[0].img);
+  const br = s.blocks.find(b => b.kind==="brands");
+  if(br) return u(BRANDS[0].img);
+  return u("hero-slim-1600x300.jpg");
+}
+const padFor = p => p==="none" ? "0px" : p==="large" ? "18px 0" : "11px 0";
+
+/* ══ left: the sections on this page ══ */
+function railHTML(){
+  const shown = PAGE.sections.filter(s => s.visible).length;
+  return `<h3>Sections on this page</h3>
+    <p class="hint">Top to bottom, exactly as visitors see it. Tap one to change what's inside.</p>
+    <div class="sec-list">${PAGE.sections.map(s => `
+      <div class="sec-item ${s.id===CS.sel?"on":""} ${s.visible?"":"dim"}" data-sel="${s.id}">
+        <img class="th" src="${thumb(s)}" alt="">
+        <div class="txt">
+          <div class="nm">${esc(s.name)}</div>
+          <div class="mt">${esc(summary(s))}</div>
+        </div>
+        <button class="iconbtn" data-hide="${s.id}"
+          title="${s.visible?"Hide from the site":"Show on the site"}">${s.visible?"◉":"◌"}</button>
+      </div>`).join("")}</div>
+    <button class="addbtn" style="margin-top:12px" data-addsection>
+      <span class="ab-plus">+</span><span class="ab-text">Add a section</span></button>
+    <p class="hint" style="margin:12px 0 0">${shown} of ${PAGE.sections.length} showing on the site.</p>`;
+}
+
+/* ══ middle: the page itself ══ */
+function stageHTML(){
+  const live = PAGE.sections.filter(s => s.visible);
+  return `<div class="stage-head">
+      <div><div class="sh-title">Live preview</div>
+        <div class="sh-sub">Tap any part of the page to edit it.</div></div>
+      <div class="devices">
+        <button data-dev="phone" class="${CS.dev==="phone"?"on":""}">Phone</button>
+        <button data-dev="desktop" class="${CS.dev==="desktop"?"on":""}">Desktop</button>
+      </div>
+    </div>
+    <div class="preview-wrap ${CS.dev}">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="pv-body">${live.length ? live.map(pvSection).join("")
+          : `<div class="pv-empty">Nothing is showing yet.<br>Add a section, or switch one back on.</div>`}</div>
+      </div>
+    </div>`;
+}
+
+function pvSection(s){
+  const on = s.id === CS.sel ? " sel" : "";
+  const badge = `<span class="badge">Editing</span>`;
+  if(s.layout === "cover"){
+    const bg = s.blocks.find(b => b.kind === "photo");
+    const rest = s.blocks.filter(b => b !== bg && b.kind !== "photo");
+    return `<div class="pv-sec${on}" data-psel="${s.id}">${badge}
+      <div class="pv-hero">
+        ${bg?`<img class="bgimg" src="${bg.src}" alt="">`:""}
+        <div class="scrim"></div>
+        <div class="pv-hero-in">${rest.map(pvBlock).join("")}</div>
+      </div></div>`;
+  }
+  return `<div class="pv-sec pv-stack${on}" data-psel="${s.id}">${badge}
+    <div class="pv-inner" style="padding:${padFor(s.pad)}">${s.blocks.map(pvBlock).join("") ||
+      `<div class="pv-empty">This section is empty.<br>Add something to it.</div>`}</div></div>`;
+}
+
+function pvBlock(b){
+  if(b.kind === "photo") return `<img class="pv-img ${b.size==="half"?"half":""}" src="${b.src}" alt="">`;
+  if(b.kind === "gallery")
+    return `<div class="gal c${b.cols}">${b.srcs.map(x=>`<img src="${x}" alt="">`).join("")}</div>`;
+  if(b.kind === "heading") return `<div class="pv-h fs-${b.size}">${esc(b.text)}</div>`;
+  if(b.kind === "paragraph") return `<p class="pv-p fs-${b.size}">${esc(b.text)}</p>`;
+  if(b.kind === "button") return `<div><span class="pv-btn">${esc(b.text||"Button")}</span></div>`;
+  if(b.kind === "products"){
+    const list = b.pick === "new" ? [...PRODUCTS].reverse() : PRODUCTS;
+    return `<div class="pv-prods">${list.slice(0, b.count).map(p => `
+      <div class="prod"><img src="${u(p.img)}" alt=""><b>${esc(p.n)}</b><span>${money(p.p)}</span></div>`).join("")}</div>`;
+  }
+  if(b.kind === "departments")
+    return `<div class="pv-cats">${CATS.slice(0, b.count).map(c => `
+      <div><img src="${u(c.img)}" alt=""><span>${esc(c.n)}</span></div>`).join("")}</div>`;
+  if(b.kind === "brands")
+    return `<div class="pv-brands">${BRANDS.slice(0, b.count).map(x => `
+      <div><img src="${u(x.img)}" alt=""></div>`).join("")}</div>`;
+  return "";
+}
+
+/* ══ right: what's inside the chosen section ══ */
+function sizeOptions(b){
+  if(b.kind === "heading" || b.kind === "paragraph")
+    return [{v:"s",l:"Small"},{v:"m",l:"Medium"},{v:"l",l:"Large"}].map(o=>
+      ({...o, on: b.size === o.v}));
+  if(b.kind === "photo")
+    return [{v:"full",l:"Full width"},{v:"half",l:"Half width"}].map(o=>({...o, on: b.size === o.v}));
+  if(b.kind === "gallery")
+    return [2,3,4].map(n=>({v:n, l:n+" across", on: b.cols === n}));
+  if(b.kind === "button")
+    return [{v:"s",l:"Normal"},{v:"m",l:"Large"}].map(o=>({...o, on: (b.size||"s") === o.v}));
+  if(b.kind === "products")
+    return [{v:4,l:"4 products"},{v:8,l:"8 products"},{v:12,l:"12 products"}]
+      .map(o=>({...o, on: b.count === o.v}));
+  if(b.kind === "departments")
+    return [{v:3,l:"3 cards"},{v:6,l:"6 cards"}].map(o=>({...o, on: b.count === o.v}));
+  if(b.kind === "brands")
+    return [{v:4,l:"4 logos"},{v:8,l:"8 logos"}].map(o=>({...o, on: b.count === o.v}));
+  return [];
+}
+
+function blockLine(b){
+  if(b.kind === "photo") return "One picture";
+  if(b.kind === "gallery") return b.srcs.length + " pictures";
+  if(b.kind === "products") return (b.pick === "new" ? "Newest products" : "Best sellers") + " · " + b.count;
+  if(b.kind === "departments") return b.count + " department cards";
+  if(b.kind === "brands") return b.count + " brand logos";
+  return b.text || "empty — type something";
+}
+
+function blockIcon(b){
+  if(b.kind === "heading") return `<b style="font-size:15px;color:#7b8275">H</b>`;
+  if(b.kind === "paragraph") return `<span style="font-size:9px;line-height:1.1;color:#7b8275">≡</span>`;
+  if(b.kind === "button") return `<span style="width:18px;height:8px;border-radius:99px;background:#b9c4b2;display:block"></span>`;
+  if(b.kind === "products") return `<span style="font-size:9px;color:#7b8275">▦</span>`;
+  if(b.kind === "departments") return `<span style="font-size:9px;color:#7b8275">▩</span>`;
+  if(b.kind === "brands") return `<span style="font-size:9px;color:#7b8275">◎</span>`;
+  return `<span style="font-size:9px;color:#7b8275">▣</span>`;
+}
+
+function blkHTML(b, i, total){
+  const k = KINDS[b.kind] || {name:b.kind};
+  const isPic = (b.kind === "photo" || b.kind === "gallery");
+  const thumbCell = isPic
+    ? `<img src="${b.kind==="photo" ? b.src : (b.srcs[0]||"")}" alt="">`
+    : blockIcon(b);
+  let editor = "";
+  if(b.kind === "heading")
+    editor = `<input data-text="${b.id}" value="${esc(b.text)}" placeholder="Type your heading">`;
+  if(b.kind === "paragraph")
+    editor = `<textarea data-text="${b.id}" rows="2" placeholder="Type your text">${esc(b.text)}</textarea>`;
+  if(b.kind === "button") editor = `<input data-text="${b.id}" value="${esc(b.text)}" placeholder="Button label">
+    <input data-href="${b.id}" value="${esc(b.href||"")}" placeholder="Where it goes, e.g. /browse">`;
+  if(b.kind === "photo")
+    editor = `<button class="btn ghost sm" style="margin-top:8px" data-photo="${b.id}">Change picture</button>`;
+  if(b.kind === "gallery")
+    editor = `<div class="sizebar">${b.srcs.map((src,gi) => `
+      <button style="padding:0;border:2px solid #e4e8dd;border-radius:9px;overflow:hidden;width:40px;height:40px"
+        data-gpic="${b.id}:${gi}"><img src="${src}" style="width:100%;height:100%;object-fit:cover"></button>`).join("")}
+      <button class="btn ghost sm" style="height:40px" data-gpic="${b.id}:new">+ Add</button></div>`;
+  if(b.kind === "products")
+    editor = `<div class="sizebar">
+      <button class="${b.pick==="best"?"on":""}" data-pick2="${b.id}:best">Best sellers</button>
+      <button class="${b.pick==="new"?"on":""}" data-pick2="${b.id}:new">Newest</button></div>`;
+  return `<div class="blk">
+    <div class="top">
+      <div class="thumb">${thumbCell}</div>
+      <div class="info"><b>${k.name}</b><span>${esc(blockLine(b))}</span></div>
+      <div class="ctl">
+        <button class="iconbtn" data-move="${b.id}:-1" ${i===0?"disabled style=opacity:.3":""}>↑</button>
+        <button class="iconbtn" data-move="${b.id}:1" ${i===total-1?"disabled style=opacity:.3":""}>↓</button>
+        <button class="iconbtn" data-del="${b.id}">✕</button>
+      </div>
+    </div>
+    ${editor}
+    ${(cur().layout === "cover" && b.kind === "photo") ? "" :
+      `<div class="sizebar">${sizeOptions(b).map(o => `
+      <button class="${o.on?"on":""}" data-size="${b.id}:${o.v}">${o.l}</button>`).join("")}</div>`}
+  </div>`;
+}
+
+function panelHTML(){
+  const s = cur();
+  if(!s) return `<div class="panel-body"><p style="font-size:12.5px;color:var(--muted)">
+    This page has no sections yet. Add one on the left to begin.</p></div>`;
+  const idx = PAGE.sections.indexOf(s);
+  return `<div class="panel-head">
+      <input class="secname" id="secname" value="${esc(s.name)}" placeholder="Name this section">
+      <div class="pmeta">Section ${idx+1} of ${PAGE.sections.length} ·
+        ${s.visible?"showing on the site":"hidden from the site"}</div>
+    </div>
+    <div class="panel-body">
+      <span class="lbl">What's inside this section</span>
+      ${s.blocks.map((b,i) => blkHTML(b, i, s.blocks.length)).join("") ||
+        `<p style="font-size:12px;color:var(--muted);margin:0 0 10px">
+          Nothing yet. Add a photo, some words, or a product row.</p>`}
+      <button class="addbtn" data-addcontent>+ Add content to this section</button>
+
+      <span class="lbl">Section settings</span>
+      <div class="rowline">
+        <div><div class="l">Show on the site</div>
+          <div class="d">Switch off to hide it without deleting anything.</div></div>
+        <div class="switch ${s.visible?"on":""}" data-hide="${s.id}"></div>
+      </div>
+      <div class="rowline">
+        <div><div class="l">Space above and below</div>
+          <div class="d">How much air this section gets.</div></div>
+      </div>
+      <div class="sizebar" style="margin:-4px 0 4px">
+        ${[["none","Tight"],["medium","Normal"],["large","Roomy"]].map(([v,l]) =>
+          `<button class="${s.pad===v?"on":""}" data-pad="${s.id}:${v}">${l}</button>`).join("")}
+      </div>
+      <div class="rowline" style="border-top:0">
+        <div><div class="l">Order on the page</div>
+          <div class="d">Move it up or down the page.</div></div>
+      </div>
+      <div class="orderbtns">
+        <button class="btn ghost sm" data-secmove="${s.id}:-1">↑ Move up</button>
+        <button class="btn ghost sm" data-secmove="${s.id}:1">↓ Move down</button>
+        <button class="btn ghost sm" data-secdup="${s.id}">Duplicate</button>
+        <button class="btn ghost sm" data-secdel="${s.id}"
+          style="color:#b4453a">Delete section</button>
+      </div>
+    </div>`;
+}
+
+function cmsRender(){
+  if(!document.getElementById('rail')) return;
+  document.getElementById("rail").innerHTML = railHTML();
+  document.getElementById("stage").innerHTML = stageHTML();
+  document.getElementById("panel").innerHTML = panelHTML();
+  const chip = document.getElementById("pagechip");
+  if(chip) chip.textContent = PAGE.title + " · " + PAGE.status;
+}
+function refreshPreview(){
+  const body = document.querySelector(".pv-body");
+  const live = PAGE.sections.filter(s => s.visible);
+  if(body) body.innerHTML = live.length ? live.map(pvSection).join("")
+    : `<div class="pv-empty">Nothing is showing yet.</div>`;
+}
+
+
+/* ══ sheets ══ */
+const modal = () => document.getElementById("modal");
+const sheetBox = () => document.getElementById("sheet");
+
+function closeSheet(){ modal().classList.remove("on"); CS.pickFor = null; }
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 2400);
+}
+
+function wire(kind){
+  const box = (w,h,r=3) => `<span class="wf-img" style="width:${w}px;height:${h}px;border-radius:${r}px"></span>`;
+  const bar = (w,h) => `<span class="wf-bar" style="width:${w}px;height:${h}px"></span>`;
+  const dot = n => `<span class="wf-circle" style="width:${n}px;height:${n}px"></span>`;
+  const col = inner => `<span class="wf-col">${inner}</span>`;
+  const outline = (w,h) => `<span class="wf-outline" style="width:${w}px;height:${h}px"></span>`;
+  switch(kind){
+    case "photo":       return box(58,26,4);
+    case "gallery":     return box(18,26,3) + box(18,26,3) + box(18,26,3);
+    case "heading":     return bar(42,8);
+    case "paragraph":   return col(bar(50,4) + bar(42,4) + bar(30,4));
+    case "button":      return `<span class="wf-pill" style="width:28px;height:9px"></span>`;
+    case "products":    return box(17,22,3) + box(17,22,3) + box(17,22,3);
+    case "departments": return box(19,19,4) + box(19,19,4) + box(19,19,4);
+    case "brands":      return dot(14) + dot(14) + dot(14);
+    case "blank":       return outline(56,24);
+    case "banner":      return box(60,26,4) + col(bar(34,5) + bar(24,4));
+    case "text":        return col(bar(36,7) + bar(50,4) + bar(38,4));
+    default:            return bar(40,6);
+  }
+}
+
+function openAddContent(){
+  const s = cur();
+  sheetBox().innerHTML = `
+    <div class="sheet-head"><div style="flex:1">
+      <h3>What would you like to add?</h3>
+      <p class="s">Pick one. It drops into "${esc(s.name)}" and you can change it straight away.</p>
+    </div><button class="iconbtn" data-close>✕</button></div>
+    <div class="tiles">${Object.keys(KINDS).map(k => `
+      <button class="tile" data-kind="${k}">
+        <span class="wf">${wire(k)}</span>
+        <b>${KINDS[k].name}</b><span>${KINDS[k].about}</span>
+      </button>`).join("")}</div>`;
+  modal().classList.add("on");
+}
+
+function openAddSection(){
+  sheetBox().innerHTML = `
+    <div class="sheet-head"><div style="flex:1">
+      <h3>Add a section</h3>
+      <p class="s">A section is one band of the page. Pick a starting point — you can change everything after.</p>
+    </div><button class="iconbtn" data-close>✕</button></div>
+    <div class="tiles">${SECTIONS_ADD.map((x,i) => `
+      <button class="tile" data-newsection="${i}">
+        <span class="wf">${wire(i===0?"blank":i===1?"banner":i===2?"text":i===3?"products":i===4?"gallery":"departments")}</span>
+        <b>${x.name}</b><span>${x.about}</span>
+      </button>`).join("")}</div>`;
+  modal().classList.add("on");
+}
+
+function openPhotoPicker(target){
+  CS.pickFor = target;
+  const isGallery = target.indexOf("g:") === 0;
+  sheetBox().innerHTML = `
+    <div class="sheet-head"><div style="flex:1">
+      <h3>Choose a picture</h3>
+      <p class="s">${isGallery?"This adds one more picture to the gallery.":"This replaces the picture in the section."}
+      Hit one to use it.</p>
+    </div><button class="iconbtn" data-close>✕</button></div>
+    <div class="photogrid">${ALLPHOTOS.map(f => `
+      <button data-img="${f}"><img src="${u(f)}" alt=""></button>`).join("")}</div>`;
+  modal().classList.add("on");
+}
+
+/* ══ actions ══ */
+function selectSection(id){ CS.sel = id; cmsRender(); }
+
+function toggleVisible(id){
+  const s = sec(id); if(!s) return;
+  s.visible = !s.visible;
+  toast(s.name + (s.visible ? " is showing again" : " is hidden from the site"));
+  cmsRender();
+}
+
+function moveSection(id, dir){
+  const i = PAGE.sections.findIndex(x => x.id === id), j = i + dir;
+  if(i < 0 || j < 0 || j >= PAGE.sections.length) return;
+  const [x] = PAGE.sections.splice(i, 1);
+  PAGE.sections.splice(j, 0, x);
+  toast("Moved " + (dir < 0 ? "up" : "down"));
+  cmsRender();
+}
+
+function duplicateSection(id){
+  const s = sec(id); if(!s) return;
+  const copy = {...s, id:nid("s"), name:s.name + " (copy)",
+    blocks:s.blocks.map(b => ({...b, id:nid("b"),
+      srcs:b.srcs ? [...b.srcs] : undefined}))};
+  const i = PAGE.sections.indexOf(s);
+  PAGE.sections.splice(i + 1, 0, copy);
+  CS.sel = copy.id;
+  toast("Duplicated — the copy is right below");
+  cmsRender();
+}
+
+function deleteSection(id){
+  const s = sec(id); if(!s) return;
+  if(!confirm('Delete the section "' + s.name + '"? Everything inside it goes too.')) return;
+  const i = PAGE.sections.indexOf(s);
+  PAGE.sections.splice(i, 1);
+  CS.sel = (PAGE.sections[Math.min(i, PAGE.sections.length-1)] || {}).id;
+  toast("Section deleted");
+  cmsRender();
+}
+
+function addSection(index){
+  const spec = SECTIONS_ADD[index];
+  const fresh = {id:nid("s"), name:spec.name, layout:spec.layout, visible:true,
+    pad:"medium", blocks:[]};
+  if(index === 1){
+    fresh.name = "Banner";
+    fresh.blocks = [
+      {id:nid("b"), kind:"photo", src:u("home-refresh-1600x700.jpg"), size:"full"},
+      {id:nid("b"), kind:"heading", text:"A headline goes here", size:"l"},
+      {id:nid("b"), kind:"button", text:"Shop now", href:"/browse", size:"s"}
+    ];
+  }
+  if(index === 2){
+    fresh.name = "Heading and text";
+    fresh.blocks = [
+      {id:nid("b"), kind:"heading", text:"A heading goes here", size:"m"},
+      {id:nid("b"), kind:"paragraph", text:"A sentence or two about what you're showing.", size:"s"}
+    ];
+  }
+  if(index === 3){
+    fresh.name = "Product row";
+    fresh.blocks = [
+      {id:nid("b"), kind:"heading", text:"Our products", size:"m"},
+      {id:nid("b"), kind:"products", pick:"best", count:4}
+    ];
+  }
+  if(index === 4){
+    fresh.name = "Photo gallery";
+    fresh.blocks = [
+      {id:nid("b"), kind:"heading", text:"Gallery", size:"m"},
+      {id:nid("b"), kind:"gallery", cols:3,
+        srcs:[u("tech-desk-1600x700.jpg"), u("value-picks-1600x700.jpg"), u("new-season-1600x700.jpg")]}
+    ];
+  }
+  if(index === 5){
+    fresh.name = "Shop by department";
+    fresh.blocks = [
+      {id:nid("b"), kind:"heading", text:"Shop by department", size:"m"},
+      {id:nid("b"), kind:"departments", count:6}
+    ];
+  }
+  const after = PAGE.sections.indexOf(cur());
+  PAGE.sections.splice(after + 1, 0, fresh);
+  CS.sel = fresh.id;
+  closeSheet();
+  toast("Section added — it's right below the one you were on");
+  cmsRender();
+}
+
+function addContent(kind){
+  const s = cur(); if(!s) return;
+  const b = {id:nid("b"), kind};
+  if(kind === "photo"){ b.src = u("tech-desk-1600x700.jpg"); b.size = "full"; }
+  if(kind === "gallery"){ b.cols = 3; b.srcs = [u("value-picks-1600x700.jpg"),
+    u("home-refresh-1600x700.jpg"), u("new-season-1600x700.jpg")]; }
+  if(kind === "heading"){ b.text = "Your heading"; b.size = "m"; }
+  if(kind === "paragraph"){ b.text = "Your text goes here. Write what you want people to read."; b.size = "s"; }
+  if(kind === "button"){ b.text = "Shop now"; b.href = "/browse"; b.size = "s"; }
+  if(kind === "products"){ b.pick = "best"; b.count = 4; }
+  if(kind === "departments"){ b.count = 6; }
+  if(kind === "brands"){ b.count = 4; }
+  s.blocks.push(b);
+  closeSheet();
+  toast(KINDS[kind].name + " added to " + s.name);
+  cmsRender();
+}
+
+function moveBlock(id, dir){
+  const s = cur(), i = s.blocks.findIndex(b => b.id === id), j = i + dir;
+  if(i < 0 || j < 0 || j >= s.blocks.length) return;
+  const [x] = s.blocks.splice(i, 1);
+  s.blocks.splice(j, 0, x);
+  cmsRender();
+}
+
+function deleteBlock(id){
+  const s = cur();
+  s.blocks = s.blocks.filter(b => b.id !== id);
+  toast("Removed");
+  cmsRender();
+}
+
+function setSize(id, val){
+  const b = blk(id); if(!b) return;
+  if(b.kind === "gallery") b.cols = Number(val);
+  else if(b.kind === "products" || b.kind === "departments" || b.kind === "brands")
+    b.count = Number(val);
+  else b.size = val;
+  cmsRender();
+}
+
+function assignPhoto(file){
+  const t = CS.pickFor;
+  if(!t) return;
+  if(t.indexOf("g:") === 0){
+    const [id, i] = t.slice(2).split(":");
+    const b = blk(id);
+    if(b){ if(i === "new") b.srcs.push(u(file)); else b.srcs[Number(i)] = u(file); }
+  } else {
+    const b = blk(t);
+    if(b) b.src = u(file);
+  }
+  closeSheet();
+  toast("Picture updated");
+  cmsRender();
+}
+
+/* ══ events ══ */
+document.addEventListener("click", ev => {
+  const hit = sel => ev.target.closest(sel);
+
+  if(ev.target.closest("[data-close]") || ev.target === modal()){ closeSheet(); return; }
+
+  const go = hit("[data-sel]") || hit("[data-psel]");
+  if(go){ selectSection(go.dataset.sel || go.dataset.psel); return; }
+
+  const dev = hit("[data-dev]");
+  if(dev){ CS.dev = dev.dataset.dev; cmsRender(); return; }
+
+  if(hit("[data-addsection]")){ openAddSection(); return; }
+  if(hit("[data-addcontent]")){ openAddContent(); return; }
+
+  const ns = hit("[data-newsection]");
+  if(ns){ addSection(Number(ns.dataset.newsection)); return; }
+
+  const kind = hit("[data-kind]");
+  if(kind){ addContent(kind.dataset.kind); return; }
+
+  const hide = hit("[data-hide]");
+  if(hide){ toggleVisible(hide.dataset.hide); return; }
+
+  const mv = hit("[data-move]");
+  if(mv){ const [id, d] = mv.dataset.move.split(":"); moveBlock(id, Number(d)); return; }
+
+  const del = hit("[data-del]");
+  if(del){ deleteBlock(del.dataset.del); return; }
+
+  const sz = hit("[data-size]");
+  if(sz){ const [id, v] = sz.dataset.size.split(":"); setSize(id, v); return; }
+
+  const p2 = hit("[data-pick2]");
+  if(p2){ const [id, v] = p2.dataset.pick2.split(":"); const b = blk(id);
+    if(b){ b.pick = v; cmsRender(); } return; }
+
+  const ph = hit("[data-photo]");
+  if(ph){ openPhotoPicker(ph.dataset.photo); return; }
+
+  const gp = hit("[data-gpic]");
+  if(gp){ openPhotoPicker("g:" + gp.dataset.gpic); return; }
+
+  const im = hit("[data-img]");
+  if(im){ assignPhoto(im.dataset.img); return; }
+
+  const pad = hit("[data-pad]");
+  if(pad){ const [id, v] = pad.dataset.pad.split(":"); const s = sec(id);
+    if(s){ s.pad = v; cmsRender(); } return; }
+
+  const sm = hit("[data-secmove]");
+  if(sm){ const [id, d] = sm.dataset.secmove.split(":"); moveSection(id, Number(d)); return; }
+
+  const sd = hit("[data-secdup]");
+  if(sd){ duplicateSection(sd.dataset.secdup); return; }
+
+  const sdel = hit("[data-secdel]");
+  if(sdel){ deleteSection(sdel.dataset.secdel); return; }
+
+  if(hit("#cmsPublish")){
+    PAGE.status = "Live";
+    toast("Published — your changes are on the site now");
+    cmsRender(); return;
+  }
+  if(hit("#viewSite")){ toast("Opening the storefront in a new tab"); return; }
+  if(hit("[data-closehowto]")){ const b = document.getElementById("howto");
+    if(b) b.style.display = "none"; return; }
+});
+
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if(t.id === "secname"){
+    const s = cur(); if(!s) return;
+    s.name = t.value || "Untitled section";
+    document.getElementById("rail").innerHTML = railHTML();
+    return;
+  }
+  if(t.dataset.text){
+    const b = blk(t.dataset.text); if(!b) return;
+    b.text = t.value;
+    refreshPreview();
+    return;
+  }
+  if(t.dataset.href){
+    const b = blk(t.dataset.href); if(!b) return;
+    b.href = t.value;
+  }
+});
+
+document.addEventListener("keydown", ev => { if(ev.key === "Escape") closeSheet(); });
+
+cmsRender();
+
+/* ═══ the shop's data — shared by every page ═══ */
+const money2 = n => "$" + Number(n).toLocaleString("en-US", {maximumFractionDigits:2});
+
+const DB = {
+  products: PRODUCTS.map((p,i) => ({
+    id: "p"+i, title: p.n, price: p.p, img: u(p.img), was: null,
+    cat: ["Electronics","Electronics","Home & Living","Home & Living","Sports & Outdoor",
+          "Sports & Outdoor","Electronics","Beauty & Care","Home & Living","Fashion",
+          "Electronics","Home & Living"][i],
+    sku: "FX-"+(1010+i), stock: [42,18,26,31,54,37,7,120,23,88,15,3][i],
+    status: i === 11 ? "draft" : "published",
+    desc: "From the Ferixas catalogue."
+  })),
+  users: [
+    {id:"u1", name:"Asaphis", email:"asaphis.org@gmail.com", joined:"25 Dec 2026",
+     last:"a few minutes ago", plan:"business", orders:2, spent:1546, blocked:false,
+     phone:"+234 801 234 5678", notes:[]},
+    {id:"u2", name:"Hussenitolani", email:"hussenitolani5@gmail.com", joined:"25 Dec 2026",
+     last:"yesterday", plan:"free", orders:0, spent:0, blocked:false, phone:"", notes:[]},
+    {id:"u3", name:"Ada Lovelace", email:"ada@example.com", joined:"18 Dec 2026",
+     last:"3 days ago", plan:"plus", orders:2, spent:438, blocked:false, phone:"", notes:[]},
+    {id:"u4", name:"Grace Hopper", email:"grace@example.com", joined:"12 Dec 2026",
+     last:"1 week ago", plan:"free", orders:1, spent:149, blocked:false, phone:"", notes:[]},
+    {id:"u5", name:"Chinedu Okafor", email:"chinedu@example.com", joined:"2 Nov 2026",
+     last:"2 weeks ago", plan:"free", orders:0, spent:0, blocked:true,
+     phone:"+234 809 111 2233", notes:["Chargeback on a previous order."]}
+  ],
+  orders: [
+    {id:"FX-1004", cust:"Ada Lovelace", email:"ada@example.com", date:"25 Dec", total:59,
+     pay:"pending", ful:"processing", items:[["Pour-Over Set",59,1]], log:[["Order placed","25 Dec"]]},
+    {id:"FX-1003", cust:"Grace Hopper", email:"grace@example.com", date:"24 Dec", total:149,
+     pay:"paid", ful:"processing", items:[["Linen Bedding Set",149,1]],
+     log:[["Order placed","24 Dec"],["Payment received","24 Dec"]]},
+    {id:"FX-1002", cust:"Asaphis", email:"asaphis.org@gmail.com", date:"23 Dec", total:868,
+     pay:"paid", ful:"shipped", items:[["Tablet S9 11-inch",649,1],["AirFryer XXL",219,1]],
+     log:[["Order placed","23 Dec"],["Payment received","23 Dec"],["Handed to courier","24 Dec"]]},
+    {id:"FX-1001", cust:"Ada Lovelace", email:"ada@example.com", date:"22 Dec", total:379,
+     pay:"paid", ful:"delivered", items:[["Wireless Headphones",379,1]],
+     log:[["Order placed","22 Dec"],["Payment received","22 Dec"],["Delivered","24 Dec"]]}
+  ],
+  refunds: [
+    {id:"rfd_1", order:"FX-0998", cust:"Ada Lovelace", amt:120, why:"Arrived damaged",
+     state:"recorded", by:"asaphis.org@gmail.com", at:"20 Dec"}
+  ],
+  payouts: [],
+  errors: [
+    {id:"e1", at:"25 Dec 14:02", route:"Product list", code:500, msg:"Catalogue took too long",
+     who:"hussenitolani5@gmail.com", trace:"TimeoutError: catalogue feed exceeded 8s\n  at catalog.list()"},
+    {id:"e2", at:"24 Dec 09:11", route:"Checkout", code:503, msg:"No payment provider connected",
+     who:"ada@example.com", trace:"CheckoutError: no payment provider configured"},
+    {id:"e3", at:"23 Dec 18:40", route:"Photo upload", code:500, msg:"That image type is not supported",
+     who:"asaphis.org@gmail.com", trace:"ValueError: unsupported image type 'image/heic'"}
+  ],
+  audit: [
+    {at:"25 Dec 14:20", act:"Blocked a customer", target:"chinedu@example.com", by:"asaphis"},
+    {at:"25 Dec 14:05", act:"Refunded an order", target:"FX-0998 · $120", by:"asaphis"},
+    {at:"24 Dec 16:32", act:"Turned bank transfer off", target:"Payment methods", by:"asaphis"},
+    {at:"24 Dec 11:02", act:"Changed a price", target:"OLED Television 55", by:"asaphis"},
+    {at:"23 Dec 09:15", act:"Viewed as customer", target:"ada@example.com", by:"asaphis"}
+  ],
+  campaigns: [],
+  providers: {
+    paystack:   {connected:false, mode:"test", key:""},
+    flutterwave:{connected:false, mode:"test", key:""},
+    stripe:     {connected:false, mode:"test", key:""}
+  },
+  settings: {
+    name:"Ferixas", support:"help@ferixas.com", currency:"USD", locale:"en-US",
+    tax:7.5, freeOver:120, standard:6.5, express:14,
+    emailProvider:"Resend", sender:"orders@ferixas.com"
+  },
+  team: [{id:"t1", email:"asaphis.org@gmail.com", role:"Owner", protected:true}],
+  toggles: {
+    checkout:true, promotions:true, "payments.card":true, "payments.transfer":false,
+    reviews:true, "signups.open":true
+  }
+};
+
+const TOGGLE_INFO = [
+  ["checkout", "Checkout", "Let customers place orders. Off refuses checkout with a clear message."],
+  ["promotions", "Promotions", "Show sales and campaign prices on the shop."],
+  ["payments.card", "Card payments", "Offer card at checkout."],
+  ["payments.transfer", "Bank transfer", "Offer bank transfer at checkout."],
+  ["reviews", "Product reviews", "Let customers read and write reviews."],
+  ["signups.open", "New sign-ups", "Allow new customers to create an account."]
+];
+
+/* ═══ shell state ═══ */
+const ST = {route:"home", id:null, viewAs:null, settingsTab:"shop", tab:{}, seg:{}, q:""};
+
+/* ═══ small helpers ═══ */
+const badge = (kind, text) => `<span class="sh-badge ${kind}">${esc(text)}</span>`;
+const kv = (k, v, tot) => `<div class="sh-kv${tot?" tot":""}"><span class="k">${esc(k)}</span>
+  <span class="v">${esc(v)}</span></div>`;
+function orderImg(o){
+  const first = o.items[0] ? o.items[0][0] : "";
+  const p = DB.products.find(x => x.title === first) ||
+            DB.products.find(x => first && x.title.includes(first.split(" ")[0]));
+  return p ? p.img : u(PRODUCTS[0].img);
+}
+const payTag = p => badge(p === "paid" ? "ok" : p === "refunded" ? "mut" : "warn",
+  p === "refunded" ? "refunded" : p);
+const fulTag = f => badge(f === "delivered" ? "ok" : f === "shipped" ? "info"
+  : f === "cancelled" ? "bad" : "mut", f);
+
+function logIt(what, target){
+  const d = new Date();
+  DB.audit.unshift({at:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}) + " " +
+    d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),
+    act:what, target:target||"", by:"asaphis"});
+}
+
+/* a form inside the shared sheet */
+function askForm(title, sub, fields, cta, onSave){
+  sheetBox().innerHTML = `
+    <div class="sheet-head"><div style="flex:1">
+      <h3>${esc(title)}</h3>${sub?`<p class="s">${esc(sub)}</p>`:""}
+    </div><button class="sh-mini" data-close>✕</button></div>
+    ${fields.map(f => `<div class="sh-field"><label>${esc(f.label)}</label>
+      ${f.type === "area"
+        ? `<textarea id="ff_${f.k}" placeholder="${esc(f.ph||"")}">${esc(f.value||"")}</textarea>`
+        : f.type === "select"
+        ? `<select id="ff_${f.k}">${f.options.map(o =>
+            `<option ${o === f.value ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+        : `<input id="ff_${f.k}" value="${esc(f.value||"")}" placeholder="${esc(f.ph||"")}">`}
+      </div>`).join("")}
+    <button class="sh-btn dark" style="width:100%;margin-top:6px" id="ffSave">${esc(cta)}</button>`;
+  modal().classList.add("on");
+  document.getElementById("ffSave").onclick = () => {
+    const v = {};
+    fields.forEach(f => { const el = document.getElementById("ff_" + f.k); v[f.k] = el ? el.value : ""; });
+    closeSheet(); onSave(v);
+  };
+}
+
+/* a detail panel that slides in from the right (a sheet from below on a phone) */
+function openDrawer(title, sub, body, foot){
+  document.getElementById("dwTitle").textContent = title;
+  document.getElementById("dwSub").textContent = sub || "";
+  document.getElementById("dwBody").innerHTML = body;
+  document.getElementById("dwFoot").innerHTML = foot ||
+    `<button class="sh-btn ghost" style="flex:1" data-closedrawer>Close</button>`;
+  document.getElementById("drawer").classList.add("on");
+  document.getElementById("dwScrim").classList.add("on");
+}
+function closeDrawer(){
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("dwScrim").classList.remove("on");
+}
+
+/* ═══ Home ═══ */
+function pgHome(){
+  const paid = DB.orders.filter(o => o.pay === "paid");
+  const rev = paid.reduce((s,o) => s + o.total, 0);
+  const low = DB.products.filter(p => p.stock <= 10);
+  const unpaid = DB.orders.filter(o => o.pay === "pending");
+  const things = unpaid.length + low.length + DB.errors.length;
+
+  return `
+  <div class="sh-hero">
+    <h2>Good day, Asaphis — the shop is <em>open</em></h2>
+    <p>${paid.length} paid order${paid.length===1?"":"s"} worth ${money2(rev)}.
+      ${unpaid.length ? unpaid.length + " waiting on payment. " : ""}
+      ${low.length ? low.length + " product" + (low.length===1?" is":"s are") + " low on stock. " : ""}
+      ${DB.errors.length ? DB.errors.length + " thing" + (DB.errors.length===1?"":"s") + " went wrong." : "Nothing is broken."}</p>
+    <div class="acts">
+      <button class="sh-btn dark" data-nav="website">Edit the shop</button>
+      <button class="sh-btn ghost" data-nav="orders">See orders</button>
+    </div>
+  </div>
+
+  <div class="sh-stats">
+    <div class="sh-stat" data-nav="orders">
+      <div class="k">Money in</div><div class="v">${money2(rev)}</div>
+      <div class="d">${paid.length} paid order${paid.length===1?"":"s"}</div></div>
+    <div class="sh-stat" data-nav="orders">
+      <div class="k">Orders</div><div class="v">${DB.orders.length}</div>
+      <div class="d">${unpaid.length} unpaid</div></div>
+    <div class="sh-stat" data-nav="customers">
+      <div class="k">Customers</div><div class="v">${DB.users.length}</div>
+      <div class="d">${DB.users.filter(u=>u.blocked).length} blocked</div></div>
+    <div class="sh-stat" data-nav="inventory">
+      <div class="k">Low on stock</div><div class="v">${low.length}</div>
+      <div class="d">of ${DB.products.length} products</div></div>
+  </div>
+
+  <div class="sh-grid2">
+    <div>
+      <div class="sh-card">
+        <div class="sh-ch"><h2>Needs you</h2>
+          <span style="font-size:11.5px;color:var(--muted)">${things} thing${things===1?"":"s"}</span></div>
+        <div class="sh-cb tight">
+          ${DB.errors.map(e => `<div class="sh-row" data-open="error:${e.id}">
+            <span class="sh-ico">!</span>
+            <div class="t"><b>${esc(e.msg)}</b><span>${esc(e.route)} · ${esc(e.who)}</span></div>
+            <div class="r">${badge("bad", e.code)}</div></div>`).join("")}
+          ${unpaid.map(o => `<div class="sh-row" data-open="order:${o.id}">
+            <img src="${orderImg(o)}" alt="">
+            <div class="t"><b>${esc(o.id)} · ${esc(o.cust)}</b><span>Waiting on payment</span></div>
+            <div class="r">${money2(o.total)}</div></div>`).join("")}
+          ${low.slice(0,3).map(p => `<div class="sh-row" data-act="stock:${p.id}">
+            <img src="${p.img}" alt="">
+            <div class="t"><b>${esc(p.title)}</b><span>${esc(p.sku)} · low on stock</span></div>
+            <div class="r">${p.stock}<small>left</small></div></div>`).join("")}
+          ${things === 0 ? `<div class="sh-empty"><b>All clear</b>
+            Orders, stock and errors are fine.</div>` : ""}
+        </div>
+      </div>
+
+      <div class="sh-card">
+        <div class="sh-ch"><h2>Latest orders</h2>
+          <button class="sh-btn ghost sm" data-nav="orders">See all</button></div>
+        <div class="sh-cb tight">
+          ${DB.orders.slice(0,3).map(o => `<div class="sh-row" data-open="order:${o.id}">
+            <img src="${orderImg(o)}" alt="">
+            <div class="t"><b>${esc(o.id)} · ${esc(o.cust)}</b>
+              <span>${esc(o.date)} · ${o.items.length} item${o.items.length===1?"":"s"}</span></div>
+            <div class="r">${money2(o.total)}<small>${esc(o.pay)}</small></div></div>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sh-card">
+        <div class="sh-ch"><h2>Your shop's pages</h2></div>
+        <div class="sh-cb tight">
+          ${DOCS.slice(0,6).map(d => `<div class="sh-row" data-page="${d.id}">
+            <img src="${thumb(d.sections[0] || {blocks:[]})}" alt="">
+            <div class="t"><b>${esc(d.title)}</b><span>${esc(d.path)} · ${d.sections.length} section${d.sections.length===1?"":"s"}</span></div>
+            <div class="r">›</div></div>`).join("")}
+        </div>
+        <div style="padding:0 15px 14px">
+          <button class="sh-btn ghost" style="width:100%" data-nav="website">All pages</button></div>
+      </div>
+
+      <div class="sh-card">
+        <div class="sh-ch"><h2>What changed lately</h2></div>
+        <div class="sh-cb tight">
+          ${DB.audit.slice(0,5).map(a => `<div class="sh-row" style="cursor:default">
+            <div class="t" style="padding-left:4px"><b>${esc(a.act)}</b>
+              <span>${esc(a.target)} · ${esc(a.at)}</span></div></div>`).join("")}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ═══ Orders ═══ */
+function pgOrders(){
+  const q = (ST.q || "").toLowerCase();
+  const seg = ST.seg.orders || "all";
+  let list = DB.orders.filter(o => !q || o.id.toLowerCase().includes(q) ||
+    o.email.toLowerCase().includes(q) || o.cust.toLowerCase().includes(q));
+  if(seg === "unpaid") list = list.filter(o => o.pay === "pending");
+  if(seg === "paid") list = list.filter(o => o.pay === "paid");
+  if(seg === "refunded") list = list.filter(o => o.pay === "refunded");
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Orders</h1>
+    <p>${DB.orders.length} orders · ${money2(DB.orders.reduce((s,o)=>s+o.total,0))} in total.
+      Tap one to see it and move it along.</p></div></div>
+  <div class="sh-search"><span>⌕</span>
+    <input id="q" placeholder="Search an order number, name or email" value="${esc(ST.q)}"></div>
+  <div class="sh-seg">${[["all","All"],["unpaid","Waiting on payment"],["paid","Paid"],
+    ["refunded","Refunded"]].map(([k,l]) =>
+    `<button data-seg="orders:${k}" class="${seg===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="sh-card"><div class="sh-cb tight">
+    ${list.length ? list.map(o => `<div class="sh-row" data-open="order:${o.id}">
+      <img src="${orderImg(o)}" alt="">
+      <div class="t"><b>${esc(o.id)} · ${esc(o.cust)}</b>
+        <span>${esc(o.date)} · ${o.items.length} item${o.items.length===1?"":"s"} · ${esc(o.ful)}</span></div>
+      <div class="r">${money2(o.total)}<small>${o.pay === "paid" ? "paid" : o.pay}</small></div>
+    </div>`).join("")
+    : `<div class="sh-empty"><b>Nothing here</b>No order matches that.</div>`}
+  </div></div>`;
+}
+
+function openOrder(id){
+  const o = DB.orders.find(x => x.id === id);
+  if(!o) return toast("That order is gone");
+  const body = `
+    <div style="display:flex;gap:7px;margin-bottom:12px">${payTag(o.pay)}${fulTag(o.ful)}</div>
+    ${o.items.map(i => kv(i[0] + " ×" + i[2], money2(i[1] * i[2]))).join("")}
+    ${kv("Delivery", "Free")}${kv("Total", money2(o.total), true)}
+    <div style="margin:14px 0 6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:800">What happened</div>
+    ${o.log.map(([w,t]) => `<div style="padding:7px 0;border-bottom:1px dashed #edf0e8;font-size:12.3px">
+      <b>${esc(w)}</b><span style="color:var(--muted)"> · ${esc(t)}</span></div>`).join("")}
+    ${kv("Customer", o.cust)}${kv("Email", o.email)}`;
+  const foot = `
+    ${o.ful === "processing" ? `<button class="sh-btn ghost" data-act="ship:${o.id}">Mark shipped</button>` : ""}
+    ${o.ful === "shipped" ? `<button class="sh-btn ghost" data-act="deliver:${o.id}">Mark delivered</button>` : ""}
+    ${o.pay === "paid" ? `<button class="sh-btn ghost" data-act="refund:${o.id}">Refund</button>` : ""}
+    ${o.ful !== "cancelled" && o.pay !== "refunded"
+      ? `<button class="sh-btn danger" data-act="cancelorder:${o.id}">Cancel</button>` : ""}
+    <button class="sh-btn ghost" data-closedrawer>Close</button>`;
+  openDrawer(o.id, o.cust + " · " + o.date, body, foot);
+}
+
+/* ═══ Products ═══ */
+function pgProducts(){
+  const q = (ST.q || "").toLowerCase();
+  const seg = ST.seg.products || "all";
+  let list = DB.products.filter(p => !q || p.title.toLowerCase().includes(q) ||
+    p.sku.toLowerCase().includes(q));
+  if(seg === "published") list = list.filter(p => p.status === "published");
+  if(seg === "draft") list = list.filter(p => p.status !== "published");
+  if(seg === "low") list = list.filter(p => p.stock <= 10);
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Products</h1>
+    <p>${DB.products.length} products. This is your own catalogue — what the shop sells.</p></div>
+    <button class="sh-btn dark" data-act="newproduct">+ Add a product</button></div>
+  <div class="sh-search"><span>⌕</span>
+    <input id="q" placeholder="Search a product or its code" value="${esc(ST.q)}"></div>
+  <div class="sh-seg">${[["all","All"],["published","On the shop"],["draft","Not showing"],
+    ["low","Low on stock"]].map(([k,l]) =>
+    `<button data-seg="products:${k}" class="${seg===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="sh-card"><div class="sh-cb tight">
+    ${list.length ? list.map(p => `<div class="sh-row" data-open="product:${p.id}">
+      <img src="${p.img}" alt="">
+      <div class="t"><b>${esc(p.title)}</b><span>${esc(p.cat)} · ${esc(p.sku)}</span></div>
+      <div class="r">${money2(p.price)}<small>${p.stock === 0 ? "out of stock"
+        : p.stock <= 10 ? p.stock + " left" : p.stock + " in stock"}</small></div>
+    </div>`).join("")
+    : `<div class="sh-empty"><b>Nothing matches</b>Try a different word or filter.</div>`}
+  </div></div>`;
+}
+
+function openProduct(id){
+  const p = DB.products.find(x => x.id === id);
+  if(!p) return toast("That product is gone");
+  ST.prodId = id;
+  const tab = ST.tab.product || 0;
+  const body = `
+    <div class="sh-tabs">${["Details","Price & stock","Photo","Where it shows"]
+      .map((t,i) => `<button class="sh-tab ${tab===i?"on":""}" data-tab="product:${i}">${t}</button>`).join("")}</div>
+    ${tab === 0 ? `
+      <div class="sh-field"><label>Name</label><input id="p_title" value="${esc(p.title)}"></div>
+      <div class="sh-field"><label>Department</label><select id="p_cat">
+        ${CATS.map(c => `<option ${c.n===p.cat?"selected":""}>${esc(c.n)}</option>`).join("")}</select></div>
+      <div class="sh-field"><label>Description</label>
+        <textarea id="p_desc">${esc(p.desc)}</textarea></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+        <div style="flex:1"><b style="font-size:12.5px">Showing on the shop</b>
+          <div style="font-size:11px;color:var(--muted)">Off keeps it hidden but saved.</div></div>
+        <div class="sh-tog ${p.status==="published"?"on":""}" data-tog="publish:${p.id}"></div></div>` : ""}
+    ${tab === 1 ? `
+      <div class="sh-field"><label>Price</label><input id="p_price" value="${p.price}"></div>
+      <div class="sh-field"><label>Was (optional)</label>
+        <input id="p_was" value="${p.was||""}" placeholder="Leave empty for no crossed-out price"></div>
+      <div class="sh-field"><label>How many you have</label><input id="p_stock" value="${p.stock}"></div>
+      ${kv("Product code", p.sku)}` : ""}
+    ${tab === 2 ? `
+      <img src="${p.img}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px" alt="">
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.6;margin:10px 0 0">
+        Pictures are stored with the site, so they keep working when the shop moves.</p>
+      <button class="sh-btn ghost" style="margin-top:10px" data-act="changephoto:${p.id}">Choose another picture</button>` : ""}
+    ${tab === 3 ? `
+      <p style="font-size:12.3px;color:var(--muted);line-height:1.65;margin:0 0 10px">
+        This product appears wherever a page section uses the catalogue.</p>
+      ${DOCS.flatMap(d => d.sections.filter(s => s.blocks.some(b => b.kind==="products"))
+        .map(s => `<div class="sh-row" style="cursor:default"><div class="t">
+          <b>${esc(d.title)}</b><span>${esc(s.name)}</span></div></div>`)).join("") ||
+        `<div class="sh-empty">No section uses products yet.</div>`}` : ""}`;
+  openDrawer(p.title, p.sku, body,
+    `<button class="sh-btn dark" style="flex:1" data-act="saveproduct:${p.id}">Save changes</button>
+     <button class="sh-btn danger" data-act="delproduct:${p.id}">Delete</button>`);
+}
+
+/* ═══ Categories & Brands ═══ */
+function pgCategories(){
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Departments</h1>
+    <p>How the catalogue is grouped. Order here is the order customers see.</p></div>
+    <button class="sh-btn dark" data-act="newcat">+ New department</button></div>
+  <div class="sh-tiles">${CATS.map((c,i) => {
+    const n = DB.products.filter(p => p.cat === c.n).length;
+    return `<div class="sh-tile">
+      <img src="${u(c.img)}" alt="">
+      <div class="b"><b>${esc(c.n)}</b><span>${n} product${n===1?"":"s"}</span></div>
+      <div class="ctl">
+        <button class="sh-mini" data-act="catup:${i}">↑</button>
+        <button class="sh-mini" data-act="catdown:${i}">↓</button>
+        <button class="sh-mini" data-act="catrename:${i}">✎</button>
+        <div class="sh-tog ${c.on!==false?"on":""}" style="margin-left:auto"
+          data-act="cattoggle:${i}"></div>
+      </div></div>`; }).join("")}</div>
+  <p style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.6">
+    Switching one off hides it from the shop without deleting its products.</p>`;
+}
+
+function pgBrands(){
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Brands</h1>
+    <p>The brands you carry. These are the circles on the shop.</p></div>
+    <button class="sh-btn dark" data-act="newbrand">+ New brand</button></div>
+  <div class="sh-tiles">${BRANDS.map((b,i) => `<div class="sh-tile">
+      <img src="${u(b.img)}" alt="">
+      <div class="b"><b>${esc(b.n)}</b><span>Showing</span></div>
+      <div class="ctl">
+        <button class="sh-mini" data-act="brandrename:${i}">✎</button>
+        <button class="sh-mini" data-act="branddel:${i}">✕</button>
+        <div class="sh-tog on" style="margin-left:auto" data-act="brandtoggle:${i}"></div>
+      </div></div>`).join("")}</div>`;
+}
+
+/* ═══ Inventory ═══ */
+function pgInventory(){
+  const seg = ST.seg.inventory || "low";
+  let list = DB.products.slice().sort((a,b) => a.stock - b.stock);
+  if(seg === "low") list = list.filter(p => p.stock > 0 && p.stock <= 10);
+  if(seg === "out") list = list.filter(p => p.stock === 0);
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Stock</h1>
+    <p>Anything at 10 or below is marked low. Adjust as deliveries arrive.</p></div></div>
+  <div class="sh-seg">${[["low","Low on stock"],["out","Out of stock"],["all","Everything"]]
+    .map(([k,l]) => `<button data-seg="inventory:${k}" class="${seg===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="sh-card"><div class="sh-cb tight">
+    ${list.length ? list.map(p => `<div class="sh-row" data-act="stock:${p.id}">
+      <img src="${p.img}" alt="">
+      <div class="t"><b>${esc(p.title)}</b><span>${esc(p.sku)}</span></div>
+      <div class="r">${p.stock}<small>${p.stock === 0 ? "out" : p.stock <= 10 ? "low" : "in stock"}</small></div>
+    </div>`).join("")
+    : `<div class="sh-empty"><b>All good</b>Nothing is running low.</div>`}
+  </div></div>`;
+}
+
+/* ═══ Customers ═══ */
+function pgCustomers(){
+  const q = (ST.q || "").toLowerCase();
+  const seg = ST.seg.customers || "all";
+  let list = DB.users.filter(u => !q || u.name.toLowerCase().includes(q) ||
+    u.email.toLowerCase().includes(q) || (u.phone||"").includes(q));
+  if(seg === "blocked") list = list.filter(u => u.blocked);
+  if(seg === "never") list = list.filter(u => u.orders === 0);
+  if(seg === "spent") list = list.filter(u => u.spent > 400);
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Customers</h1>
+    <p>${DB.users.length} accounts. Open one to help them — every action is recorded.</p></div></div>
+  <div class="sh-search"><span>⌕</span>
+    <input id="q" placeholder="Search a name, email or phone" value="${esc(ST.q)}"></div>
+  <div class="sh-seg">${[["all","Everyone"],["never","Never ordered"],["spent","Best customers"],
+    ["blocked","Blocked"]].map(([k,l]) =>
+    `<button data-seg="customers:${k}" class="${seg===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="sh-card"><div class="sh-cb tight">
+    ${list.length ? list.map(u => `<div class="sh-row" data-open="customer:${u.id}">
+      <img src="${MEDIA + CATS[DB.users.indexOf(u) % CATS.length].img}" alt="">
+      <div class="t"><b>${esc(u.name)}</b><span>${esc(u.email)}</span></div>
+      <div class="r">${u.blocked ? badge("bad","blocked") : esc(u.plan)}
+        <small>${esc(u.last)}</small></div>
+    </div>`).join("")
+    : `<div class="sh-empty"><b>Nobody here</b>Try another word or filter.</div>`}
+  </div></div>`;
+}
+
+function openCustomer(id){
+  const u = DB.users.find(x => x.id === id);
+  if(!u) return toast("That customer is gone");
+  const body = `
+    <div style="display:flex;gap:7px;margin-bottom:12px">
+      ${u.blocked ? badge("bad","blocked") : badge("ok","active")}
+      ${badge("mut", u.plan)}</div>
+    ${kv("Signed up", u.joined)}${kv("Last seen", u.last)}${kv("Phone", u.phone || "—")}
+    ${kv("Orders", u.orders)}${kv("Spent with you", money2(u.spent))}
+    <div style="margin:14px 0 8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--dim);font-weight:800">Help this customer</div>
+    <div style="display:grid;gap:7px">
+      <button class="sh-btn ghost" data-act="viewas:${u.id}">Look at the shop as them — read only</button>
+      <button class="sh-btn ghost" data-act="resetpw:${u.id}">Send a password reset</button>
+      <button class="sh-btn ghost" data-act="plan:${u.id}">Change their plan — now ${esc(u.plan)}</button>
+      <button class="sh-btn ghost" data-act="note:${u.id}">Add a private note</button>
+      <button class="sh-btn ${u.blocked ? "ghost" : "danger"}" data-act="block:${u.id}">
+        ${u.blocked ? "Let them back in" : "Block this account"}</button>
+    </div>
+    ${u.notes.length ? `<div style="margin:14px 0 6px;font-size:10.5px;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--dim);font-weight:800">Notes</div>
+      ${u.notes.map(n => `<div style="padding:8px 10px;background:#f7f9f5;border-radius:9px;
+        font-size:12px;margin-bottom:5px">${esc(n)}</div>`).join("")}` : ""}
+    ${DB.orders.filter(o => o.email === u.email).length ? `
+      <div style="margin:14px 0 6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+        color:var(--dim);font-weight:800">Their orders</div>
+      ${DB.orders.filter(o => o.email === u.email).map(o =>
+        `<div class="sh-row" style="padding-left:0" data-open="order:${o.id}">
+          <div class="t"><b>${esc(o.id)}</b><span>${esc(o.date)}</span></div>
+          <div class="r">${money2(o.total)}</div></div>`).join("")}` : ""}`;
+  openDrawer(u.name, u.email, body);
+}
+
+/* ═══ Website: the pages ═══ */
+function pgWebsite(){
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>The shop's pages</h1>
+    <p>Every screen a visitor can reach. Open one to change what is on it.</p></div>
+    <button class="sh-btn dark" data-act="newpage">+ New page</button></div>
+  <div class="sh-card"><div class="sh-cb tight">
+    ${DOCS.map(d => `<div class="sh-row" data-page="${d.id}">
+      <img src="${thumb(d.sections[0] || {blocks:[]})}" alt="">
+      <div class="t"><b>${esc(d.title)}</b>
+        <span>${esc(d.path)} · ${d.sections.length} section${d.sections.length===1?"":"s"}</span></div>
+      <div class="r">${badge(d.status === "Live" ? "ok" : "mut", d.status)}
+        <small>Open ›</small></div></div>`).join("")}
+  </div></div>
+  <p style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.6">
+    A page is a stack of sections. A section holds whatever you put in it — photos, words,
+    buttons, product rows.</p>`;
+}
+
+/* ═══ Photos ═══ */
+function pgMedia(){
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Photos</h1>
+    <p>${ALLPHOTOS.length} pictures, stored with the site. Any of them can go on any page.</p></div>
+    <button class="sh-btn dark" data-act="upload">+ Add photos</button></div>
+  <div class="sh-tiles">${ALLPHOTOS.slice(0,24).map(f => `<div class="sh-tile">
+      <img src="${u(f)}" alt="">
+      <div class="b"><b style="font-size:10.5px;color:var(--muted);font-weight:600">
+        ${esc(f.replace(/-\d+x\d+\.jpg$/, "").replace(/-/g," "))}</b></div>
+      <div class="ctl">
+        <button class="sh-mini" data-act="copyphoto:${f}">⧉</button>
+        <button class="sh-mini" data-act="delphoto:${f}">✕</button>
+      </div></div>`).join("")}</div>`;
+}
+
+/* ═══ Promotions ═══ */
+function pgPromotions(){
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Promotions</h1>
+    <p>Sales with a start and an end. When one runs, the shop shows the lower price.</p></div>
+    <button class="sh-btn dark" data-act="newcampaign">+ New promotion</button></div>
+  ${DB.campaigns.length ? `<div class="sh-card"><div class="sh-cb tight">
+    ${DB.campaigns.map(c => `<div class="sh-row" style="cursor:default">
+      <div class="t"><b>${esc(c.name)}</b><span>${esc(c.window)} · ${c.discount}% off</span></div>
+      <div class="r">${c.live ? badge("ok","running") : badge("mut","paused")}</div>
+      <div class="sh-tog ${c.live?"on":""}" data-act="camptoggle:${c.id}"></div>
+    </div>`).join("")}
+  </div></div>` : `<div class="sh-card"><div class="sh-empty"><b>No promotion running</b>
+    Create one to show a countdown and lower prices on the shop.<br><br>
+    <button class="sh-btn dark" data-act="newcampaign">Create a promotion</button></div></div>`}`;
+}
+
+/* ═══ Payments ═══ */
+function pgPayments(){
+  const paid = DB.orders.filter(o => o.pay === "paid");
+  const rev = paid.reduce((s,o) => s + o.total, 0);
+  const live = Object.entries(DB.providers).find(([,p]) => p.connected);
+  return `
+  <div class="sh-hero" style="background:linear-gradient(135deg,#141a2c,#1d2740 60%,#0f1524)">
+    <h2>${money2(rev)} <em>collected</em></h2>
+    <p>${live ? live[0] + " is connected in " + live[1].mode + " mode. You can take money."
+      : "No payment provider is connected yet, so checkout is refused."}</p>
+    <div class="acts">
+      <button class="sh-btn dark" data-nav="settings" data-tab="settings:payments">
+        ${live ? "Manage providers" : "Connect a provider"}</button></div>
+  </div>
+  <div class="sh-card">
+    <div class="sh-ch"><h2>Money taken</h2>
+      <span style="font-size:11.5px;color:var(--muted)">${DB.orders.length} orders</span></div>
+    <div class="sh-cb tight">
+      ${DB.orders.map(o => `<div class="sh-row" data-open="order:${o.id}">
+        <img src="${orderImg(o)}" alt="">
+        <div class="t"><b>${esc(o.id)}</b><span>${esc(o.cust)} · ${esc(o.date)}</span></div>
+        <div class="r">${money2(o.total)}<small>${esc(o.pay)}</small></div></div>`).join("")}
+    </div>
+  </div>
+  <p style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.6">
+    In this prototype nothing is charged. The real console sends these to the provider you connect.</p>`;
+}
+
+/* ═══ Refunds ═══ */
+function pgRefunds(){
+  const total = DB.refunds.reduce((s,r) => s + r.amt, 0);
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Refunds</h1>
+    <p>${DB.refunds.length} refund${DB.refunds.length===1?"":"s"} · ${money2(total)} given back.</p></div>
+    <button class="sh-btn dark" data-act="newrefund">+ Refund an order</button></div>
+  ${DB.refunds.length ? `<div class="sh-card"><div class="sh-cb tight">
+    ${DB.refunds.map(r => `<div class="sh-row" style="cursor:default">
+      <img src="${MEDIA + "serum-1-900x900.jpg"}" alt="">
+      <div class="t"><b>${esc(r.order)} · ${esc(r.cust)}</b>
+        <span>${esc(r.why)} · by ${esc(r.by)} · ${esc(r.at)}</span></div>
+      <div class="r">${money2(r.amt)}<small>${esc(r.state)}</small></div></div>`).join("")}
+  </div></div>` : `<div class="sh-card"><div class="sh-empty"><b>No refunds yet</b>
+    Refund a paid order and it appears here.</div></div>`}`;
+}
+
+/* ═══ Payouts ═══ */
+function pgPayouts(){
+  const inMoney = DB.orders.filter(o => o.pay === "paid").reduce((s,o) => s + o.total, 0);
+  const out = DB.payouts.reduce((s,p) => s + p.amt, 0);
+  return `
+  <div class="sh-hero" style="background:linear-gradient(135deg,#1b2b1f,#12503a 60%,#0e3a28)">
+    <h2>${money2(inMoney - out)} <em>available</em></h2>
+    <p>${money2(inMoney)} came in · ${money2(out)} paid out to your bank.</p>
+    <div class="acts"><button class="sh-btn dark" data-act="newpayout">Record a payout</button></div>
+  </div>
+  ${DB.payouts.length ? `<div class="sh-card"><div class="sh-cb tight">
+    ${DB.payouts.map(p => `<div class="sh-row" style="cursor:default">
+      <div class="t"><b>${esc(p.ref)}</b><span>${esc(p.method)} · ${esc(p.at)}</span></div>
+      <div class="r">${money2(p.amt)}</div></div>`).join("")}
+  </div></div>` : `<div class="sh-card"><div class="sh-empty"><b>Nothing paid out yet</b>
+    Connect a payment provider before money can move to your bank.</div></div>`}`;
+}
+
+/* ═══ Errors ═══ */
+function pgErrors(){
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>What went wrong</h1>
+    <p>Each one shows who it happened to, so you can help them.</p></div></div>
+  ${DB.errors.length ? `<div class="sh-card"><div class="sh-cb tight">
+    ${DB.errors.map(e => `<div class="sh-row" data-open="error:${e.id}">
+      <span class="sh-ico">!</span>
+      <div class="t"><b>${esc(e.msg)}</b><span>${esc(e.route)} · ${esc(e.who)}</span></div>
+      <div class="r">${badge("bad", e.code)}<small>${esc(e.at)}</small></div></div>`).join("")}
+  </div></div>` : `<div class="sh-card"><div class="sh-empty"><b>Nothing is broken</b>
+    Anything that fails will appear here with the person it happened to.</div></div>`}`;
+}
+
+function openError(id){
+  const e = DB.errors.find(x => x.id === id);
+  if(!e) return toast("Already sorted");
+  openDrawer(e.msg, e.route + " · " + e.at,
+    `${kv("What the customer saw", e.code)}${kv("Where", e.route)}${kv("Who", e.who)}
+     <div style="margin:14px 0 6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+       color:var(--dim);font-weight:800">The technical detail</div>
+     <pre style="background:#0f140f;color:#c8e6c9;border-radius:11px;padding:12px;font-size:10.5px;
+       line-height:1.6;overflow:auto;margin:0">${esc(e.trace)}</pre>`,
+    `<button class="sh-btn dark" style="flex:1" data-act="resolveerr:${e.id}">Mark as sorted</button>
+     <button class="sh-btn ghost" data-closedrawer>Close</button>`);
+}
+
+/* ═══ Settings ═══ */
+function pgSettings(){
+  const t = ST.settingsTab;
+  const s = DB.settings;
+  const tabs = [["shop","Shop details"],["money","Money & delivery"],["payments","Payment providers"],
+    ["email","Emails"],["switches","On / off switches"],["team","Team"],["audit","What changed"]];
+
+  let body = "";
+  if(t === "shop") body = `<div class="sh-card"><div class="sh-cb">
+    ${kv("Shop name", s.name)}${kv("Support email", s.support)}${kv("Where it runs", "Preview")}
+    <button class="sh-btn ghost" style="width:100%;margin-top:12px" data-act="editshop">Change these</button>
+    </div></div>`;
+
+  if(t === "money") body = `<div class="sh-card"><div class="sh-cb">
+    ${kv("Money shown as", s.currency)}${kv("Language & format", s.locale)}
+    ${kv("Tax added at checkout", s.tax + "%")}
+    ${kv("Free delivery from", money2(s.freeOver))}
+    ${kv("Standard delivery", money2(s.standard))}${kv("Express delivery", money2(s.express))}
+    <button class="sh-btn ghost" style="width:100%;margin-top:12px" data-act="editmoney">Change these</button>
+    </div></div>`;
+
+  if(t === "payments") body = `<div class="sh-card"><div class="sh-cb">
+    <p style="font-size:12.3px;color:var(--muted);line-height:1.6;margin:0 0 6px">
+      Keys are stored encrypted and never shown again after saving.</p>
+    ${Object.entries(DB.providers).map(([name,p]) => `<div class="sh-prov">
+      <div style="flex:1"><b style="font-size:12.8px">${name[0].toUpperCase()+name.slice(1)}</b>
+        <div style="font-size:11px;color:var(--muted)">
+          ${p.connected ? "Connected in " + p.mode + " mode · key ••••" + p.key.slice(-4)
+            : "Not connected — public key, secret key, webhook secret"}</div></div>
+      ${p.connected ? badge("ok","connected") : badge("mut","off")}
+      <button class="sh-btn ghost sm" data-act="provider:${name}">${p.connected?"Update":"Connect"}</button>
+    </div>`).join("")}
+    </div></div>`;
+
+  if(t === "email") body = `<div class="sh-card"><div class="sh-cb">
+    ${kv("Sends through", s.emailProvider)}${kv("Replies go to", s.sender)}
+    ${kv("Emails it sends", "Welcome · Reset · Order confirmation")}
+    <button class="sh-btn ghost" style="width:100%;margin-top:12px" data-act="editemail">Change these</button>
+    </div></div>`;
+
+  if(t === "switches") body = `<div class="sh-card"><div class="sh-cb tight">
+    ${TOGGLE_INFO.map(([k,l,d]) => `<div class="sh-row" style="cursor:default">
+      <div class="t"><b>${esc(l)}</b><span style="white-space:normal">${esc(d)}</span></div>
+      <div class="sh-tog ${DB.toggles[k]?"on":""}" data-act="toggle:${k}"></div></div>`).join("")}
+    </div></div>`;
+
+  if(t === "team") body = `<div class="sh-card">
+    <div class="sh-ch"><h2>People who can get in here</h2>
+      <button class="sh-btn ghost sm" data-act="invite">+ Invite</button></div>
+    <div class="sh-cb tight">
+      ${DB.team.map(m => `<div class="sh-row" style="cursor:default">
+        <div class="t"><b>${esc(m.email)}</b><span>${esc(m.role)}${m.protected?" · cannot be removed":""}</span></div>
+        ${m.protected ? badge("ok","protected") : badge("mut", m.role)}
+        ${m.protected ? "" : `<button class="sh-mini" data-act="removestaff:${m.id}">✕</button>`}
+      </div>`).join("")}
+    </div>
+    <p style="padding:0 15px 14px;font-size:11.5px;color:var(--muted);line-height:1.6;margin:0">
+      The owner account can never be removed or lowered from here.</p></div>`;
+
+  if(t === "audit") body = `<div class="sh-card"><div class="sh-cb tight">
+    ${DB.audit.map(a => `<div class="sh-row" style="cursor:default">
+      <div class="t"><b>${esc(a.act)}</b><span>${esc(a.target)}</span></div>
+      <div class="r" style="font-size:10.5px;color:var(--dim);font-weight:600">${esc(a.at)}</div>
+    </div>`).join("")}
+  </div></div>`;
+
+  return `
+  <div class="sh-head"><div style="flex:1"><h1>Settings</h1>
+    <p>Everything the shop reads from — money, delivery, payments, who can help you.</p></div></div>
+  <div class="sh-tabs">${tabs.map(([k,l]) =>
+    `<button class="sh-tab ${t===k?"on":""}" data-tab="settings:${k}">${l}</button>`).join("")}</div>
+  ${body}`;
+}
+
+/* ═══ the pages of the shop, and the shelf they sit on ═══ */
+function mkdoc(id, title, path, img){
+  return {id, title, path, status:"Live", sections:[
+    {id:id+"_h", name:"Top banner", layout:"cover", visible:true, pad:"medium", blocks:[
+      {id:id+"_hb", kind:"photo", src:u(img), size:"full"},
+      {id:id+"_ht", kind:"heading", text:title, size:"l"}
+    ]},
+    {id:id+"_b", name:"Words", layout:"stack", visible:true, pad:"medium", blocks:[
+      {id:id+"_p", kind:"paragraph",
+       text:"Write what this page should say. Add photos, buttons or a product row if you need them.",
+       size:"m"}
+    ]}
+  ]};
+}
+
+const DOCS = [
+  {id:"doc0", title:"Homepage", path:"/", status:"Live", sections:PAGE.sections},
+  mkdoc("doc1","Explore & search","/browse","hero-two-1600x700.jpg"),
+  mkdoc("doc2","Product page","/product","tech-desk-1600x700.jpg"),
+  mkdoc("doc3","Storefront","/store","ferixas-store-1600x700.jpg"),
+  mkdoc("doc4","About","/about","value-picks-1600x700.jpg"),
+  mkdoc("doc5","Contact","/contact","new-season-1600x700.jpg"),
+  mkdoc("doc6","Questions","/faq","home-refresh-1600x700.jpg"),
+  mkdoc("doc7","Help","/help","hero-three-1600x700.jpg"),
+  mkdoc("doc8","Returns","/returns","hero-slim-1600x300.jpg"),
+  mkdoc("doc9","Shipping","/shipping","hero-slim-1600x300.jpg"),
+  mkdoc("doc10","Privacy","/privacy","hero-slim-1600x300.jpg"),
+  mkdoc("doc11","Terms","/terms","hero-slim-1600x300.jpg")
+];
+PAGE = DOCS[0];
+
+const NAV = [
+  ["The shop", [["home","Home","⌂"],["errors","What went wrong","▲"]]],
+  ["Selling", [["orders","Orders","▤"],["products","Products","◫"],
+    ["categories","Departments","▦"],["brands","Brands","◍"],["inventory","Stock","≡"]]],
+  ["People", [["customers","Customers","◉"]]],
+  ["Their view", [["website","Pages","▢"],["media","Photos","▧"],["promotions","Promotions","⚑"]]],
+  ["Money", [["payments","Payments","▣"],["refunds","Refunds","↩"],["payouts","Payouts","◫"]]],
+  ["Settings", [["settings","Settings","⚙"]]]
+];
+
+const TITLES = {home:"Home", errors:"What went wrong", orders:"Orders", products:"Products",
+  categories:"Departments", brands:"Brands", inventory:"Stock", customers:"Customers",
+  website:"Pages", media:"Photos", promotions:"Promotions", payments:"Payments",
+  refunds:"Refunds", payouts:"Payouts", settings:"Settings", page:"Page editor"};
+
+const PAGES = {home:pgHome, orders:pgOrders, products:pgProducts, categories:pgCategories,
+  brands:pgBrands, inventory:pgInventory, customers:pgCustomers, website:pgWebsite,
+  media:pgMedia, promotions:pgPromotions, payments:pgPayments, refunds:pgRefunds,
+  payouts:pgPayouts, errors:pgErrors, settings:pgSettings};
+
+/* ═══ what the address bar says ═══ */
+function parseHash(){
+  const raw = (location.hash || "").replace(/^#\/?/, "");
+  const [r, id] = raw.split("/");
+  return {r: r || "home", id: id || null};
+}
+function goTo(r, id){ location.hash = "#/" + r + (id ? "/" + id : ""); }
+
+/* ═══ the editor, inside the shell ═══ */
+function editorPage(id){
+  const d = DOCS.find(x => x.id === id) || DOCS[0];
+  PAGE = d;
+  if(!CS.sel || !d.sections.find(s => s.id === CS.sel))
+    CS.sel = d.sections[0] ? d.sections[0].id : null;
+  return `<div class="cms-root">
+    <header class="topbar">
+      <div class="brand"><span class="mark">F</span>Ferixas
+        <span class="sep">/</span><span class="crumb">${esc(d.title)}</span></div>
+      <div class="pagechip" id="pagechip">${esc(d.title)} · ${esc(d.status)}</div>
+      <div class="topactions">
+        <button class="sh-btn ghost" data-nav="website">← All pages</button>
+        <button class="btn dark sm" id="cmsPublish">Publish</button>
+      </div>
+    </header>
+    <main class="app">
+      <aside class="rail" id="rail"></aside>
+      <section class="stage" id="stage"></section>
+      <aside class="panel" id="panel"></aside>
+    </main>
+  </div>`;
+}
+
+/* ═══ draw ═══ */
+function shellHTML(){
+  const {r} = parseHash();
+  return `<header class="sh-bar">
+      <div class="sh-logo">F</div><div class="sh-name">Ferixas</div>
+      <div class="sh-right">
+        ${ST.viewAs ? "" : `<button class="sh-btn ghost sm" data-nav="website">View site</button>`}
+        <div class="sh-av">AS</div>
+      </div>
+    </header>
+    ${ST.viewAs ? `<div class="sh-banner">You are looking at the shop as ${esc(ST.viewAs.name)} — read only
+      <button data-act="stopviewas">Stop</button></div>` : ""}
+    <div class="sh-shell">
+      <aside class="sh-side">${NAV.map(([g, items]) => `<div class="sh-grp"><b>${g}</b>
+        ${items.map(([id,l,ic]) => `<div class="sh-nav ${r===id?"on":""}" data-nav="${id}">
+          <span style="width:14px;text-align:center;font-size:11px">${ic}</span>
+          <span>${l}</span>
+          ${badgeFor(id) ? `<span class="n">${badgeFor(id)}</span>` : ""}</div>`).join("")}
+        </div>`).join("")}</aside>
+      <main id="shMain" class="sh-main"></main>
+    </div>
+    <nav class="sh-bottom">
+      ${[["home","Home","⌂"],["orders","Orders","▤"],["products","Products","◫"],
+         ["website","Pages","▢"],["more","More","⋯"]].map(([id,l,ic]) =>
+        `<button class="${r===id?"on":""}" data-nav="${id}"><i>${ic}</i>${l}</button>`).join("")}
+    </nav>`;
+}
+function badgeFor(id){
+  if(id === "orders") return DB.orders.filter(o => o.pay === "pending").length || "";
+  if(id === "errors") return DB.errors.length || "";
+  if(id === "inventory") return DB.products.filter(p => p.stock <= 10).length || "";
+  return "";
+}
+
+function render(){
+  const {r, id} = parseHash();
+  ST.route = r; ST.id = id;
+  document.getElementById("shell").innerHTML = shellHTML();
+  const main = document.getElementById("shMain");
+
+  if(r === "page"){
+    document.documentElement.classList.add("editor-open");
+    main.innerHTML = editorPage(id);
+    cmsRender();
+    return;
+  }
+  document.documentElement.removeAttribute("class");
+  main.innerHTML = (PAGES[r] || pgHome)();
+  const q = document.getElementById("q");
+  if(q) q.oninput = ev => {
+    ST.q = ev.target.value;
+    const pos = ev.target.selectionStart;
+    renderMain();
+    const n = document.getElementById("q");
+    if(n){ n.focus(); n.setSelectionRange(pos, pos); }
+  };
+}
+function renderMain(){
+  const {r} = parseHash();
+  document.getElementById("shMain").innerHTML = (PAGES[r] || pgHome)();
+  const q = document.getElementById("q");
+  if(q) q.oninput = ev => {
+    ST.q = ev.target.value;
+    renderMain();
+    const n = document.getElementById("q");
+    if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  };
+}
+
+/* ═══ actions ═══ */
+const ACTS = {
+  ship: id => { const o = DB.orders.find(x=>x.id===id); o.ful = "shipped";
+    o.log.push(["Handed to courier","just now"]); logIt("Marked an order shipped", o.id);
+    closeDrawer(); render(); toast("Marked as shipped"); },
+  deliver: id => { const o = DB.orders.find(x=>x.id===id); o.ful = "delivered";
+    o.log.push(["Delivered","just now"]); logIt("Marked an order delivered", o.id);
+    closeDrawer(); render(); toast("Marked as delivered"); },
+  cancelorder: id => { const o = DB.orders.find(x=>x.id===id);
+    if(!confirm("Cancel " + o.id + "? The customer is told.")) return;
+    o.ful = "cancelled"; o.log.push(["Cancelled","just now"]);
+    logIt("Cancelled an order", o.id); closeDrawer(); render(); toast("Order cancelled"); },
+
+  refund: id => {
+    const o = DB.orders.find(x=>x.id===id);
+    if(o.pay !== "paid") return toast("This one was never paid");
+    const already = DB.refunds.filter(r=>r.order===o.id).reduce((s,r)=>s+r.amt,0);
+    const left = Math.round((o.total - already) * 100) / 100;
+    askForm("Refund " + o.id, money2(left) + " is left to refund on this order.", [
+      {k:"amt", label:"How much", value:String(left)},
+      {k:"why", label:"Why", type:"area", value:"Arrived damaged"}
+    ], "Give the money back", v => {
+      const amt = Number(v.amt) || 0;
+      if(amt <= 0) return toast("Type an amount above zero");
+      if(amt > left + 0.001) return toast("That is more than is left on this order");
+      DB.refunds.unshift({id:"rfd_"+Date.now(), order:o.id, cust:o.cust, amt, why:v.why,
+        state:"recorded", by:"asaphis.org@gmail.com", at:"just now"});
+      if(already + amt >= o.total - 0.001){ o.pay = "refunded"; o.ful = "cancelled";
+        o.log.push(["Refunded","just now"]); }
+      logIt("Refunded an order", o.id + " · " + money2(amt));
+      closeDrawer(); render(); toast("Refund recorded");
+    });
+  },
+  newrefund: () => {
+    const paid = DB.orders.filter(o=>o.pay==="paid");
+    if(!paid.length) return toast("No paid order to refund");
+    askForm("Refund an order", "Pick the order.", [
+      {k:"id", label:"Order", type:"select", value:paid[0].id, options:paid.map(o=>o.id)}
+    ], "Continue", v => ACTS.refund(v.id));
+  },
+
+  stock: id => {
+    const p = DB.products.find(x=>x.id===id);
+    askForm("Change stock", p.title + " — you have " + p.stock + " right now.", [
+      {k:"d", label:"Add or take away", ph:"+12 or -3"},
+      {k:"why", label:"Why (optional)", type:"area"}
+    ], "Save", v => {
+      const d = parseInt(v.d, 10);
+      if(isNaN(d)) return toast("Type a number like +12");
+      p.stock = Math.max(0, p.stock + d);
+      logIt("Changed stock", p.title + " → " + p.stock);
+      render(); toast(p.title + " now " + p.stock);
+    });
+  },
+
+  newproduct: () => askForm("Add a product", "It goes into your catalogue straight away.", [
+    {k:"title", label:"Name"}, {k:"cat", label:"Department", type:"select", value:CATS[0].n,
+      options:CATS.map(c=>c.n)},
+    {k:"price", label:"Price", ph:"199"}, {k:"stock", label:"How many", ph:"20"}
+  ], "Add product", v => {
+    if(!v.title.trim()) return toast("Give it a name");
+    DB.products.unshift({id:"p"+Date.now(), title:v.title, cat:v.cat,
+      price:Number(v.price)||0, was:null, stock:Number(v.stock)||0,
+      img:u(PRODUCTS[Math.floor(Math.random()*PRODUCTS.length)].img),
+      sku:"FX-" + (1010 + DB.products.length), status:"draft", desc:""});
+    logIt("Added a product", v.title); render(); toast("Product added");
+  }),
+
+  saveproduct: id => {
+    const p = DB.products.find(x=>x.id===id);
+    const t = document.getElementById("p_title"), pr = document.getElementById("p_price");
+    if(t) p.title = t.value;
+    const c = document.getElementById("p_cat"); if(c) p.cat = c.value;
+    const ds = document.getElementById("p_desc"); if(ds) p.desc = ds.value;
+    if(pr) p.price = Number(pr.value) || 0;
+    const st = document.getElementById("p_stock"); if(st) p.stock = Number(st.value) || 0;
+    const w = document.getElementById("p_was"); if(w) p.was = w.value ? Number(w.value) : null;
+    logIt("Changed a product", p.title); closeDrawer(); render(); toast("Changes saved");
+  },
+  delproduct: id => {
+    const p = DB.products.find(x=>x.id===id);
+    if(!confirm("Delete " + p.title + "? It disappears from the shop.")) return;
+    DB.products = DB.products.filter(x=>x.id!==id);
+    logIt("Deleted a product", p.title); closeDrawer(); render(); toast("Product deleted");
+  },
+  changephoto: id => {
+    const p = DB.products.find(x=>x.id===id);
+    sheetBox().innerHTML = `<div class="sheet-head"><div style="flex:1">
+        <h3>Choose a picture</h3><p class="s">Tap one to use it for ${esc(p.title)}.</p></div>
+        <button class="sh-mini" data-close>✕</button></div>
+      <div class="photogrid">${ALLPHOTOS.slice(0,24).map(f =>
+        `<button data-act="setphoto:${p.id}|${f}"><img src="${u(f)}" alt=""></button>`).join("")}</div>`;
+    modal().classList.add("on");
+  },
+  setphoto: v => {
+    const [id, f] = v.split("|");
+    const p = DB.products.find(x=>x.id===id);
+    p.img = u(f); logIt("Changed a product photo", p.title);
+    closeSheet(); openProduct(id); render(); toast("Picture changed");
+  },
+
+  newcat: () => askForm("New department", "A new group for your products.", [
+    {k:"name", label:"Name"}
+  ], "Create", v => {
+    if(!v.name.trim()) return toast("Give it a name");
+    CATS.push({n:v.name, img:CATS[DB.products.length % CATS.length].img, on:true});
+    logIt("Added a department", v.name); render(); toast("Department created");
+  }),
+  catup: i => { if(i === 0) return; const [x] = CATS.splice(i,1); CATS.splice(i-1,0,x); render(); },
+  catdown: i => { if(i === CATS.length-1) return; const [x] = CATS.splice(i,1); CATS.splice(i+1,0,x); render(); },
+  catrename: i => askForm("Rename department", "", [{k:"name", label:"Name", value:CATS[i].n}],
+    "Save", v => { logIt("Renamed a department", CATS[i].n + " → " + v.name);
+      CATS[i].n = v.name; render(); toast("Saved"); }),
+  cattoggle: i => { CATS[i].on = CATS[i].on === false;
+    logIt(CATS[i].on === false ? "Hid a department" : "Showed a department", CATS[i].n);
+    render(); toast(CATS[i].n + (CATS[i].on === false ? " hidden" : " showing")); },
+
+  newbrand: () => askForm("New brand", "", [{k:"name", label:"Name"}], "Create", v => {
+    if(!v.name.trim()) return toast("Give it a name");
+    BRANDS.push({n:v.name, img:BRANDS[0].img, on:true});
+    logIt("Added a brand", v.name); render(); toast("Brand created"); }),
+  brandrename: i => askForm("Rename brand", "", [{k:"name", label:"Name", value:BRANDS[i].n}],
+    "Save", v => { BRANDS[i].n = v.name; logIt("Renamed a brand", v.name); render(); toast("Saved"); }),
+  branddel: i => { const b = BRANDS[i];
+    if(!confirm("Delete " + b.n + "?")) return;
+    BRANDS.splice(i,1); logIt("Deleted a brand", b.n); render(); toast("Brand deleted"); },
+  brandtoggle: i => { BRANDS[i].on = BRANDS[i].on === false;
+    render(); toast(BRANDS[i].n + (BRANDS[i].on === false ? " hidden" : " showing")); },
+
+  viewas: id => { const u2 = DB.users.find(x=>x.id===id);
+    ST.viewAs = u2; logIt("Looked at the shop as a customer", u2.email);
+    closeDrawer(); render(); toast("Now seeing the shop as " + u2.name); },
+  stopviewas: () => { ST.viewAs = null; render(); },
+  resetpw: id => { const u2 = DB.users.find(x=>x.id===id);
+    logIt("Sent a password reset", u2.email); toast("Reset link sent to " + u2.email); },
+  plan: id => { const u2 = DB.users.find(x=>x.id===id);
+    askForm("Change plan", u2.email, [{k:"plan", label:"Plan", type:"select", value:u2.plan,
+      options:["free","plus","premium","business"]}], "Save", v => {
+      u2.plan = v.plan; logIt("Changed a customer's plan", u2.email + " → " + v.plan);
+      openCustomer(id); render(); toast("Plan changed");
+    }); },
+  note: id => { const u2 = DB.users.find(x=>x.id===id);
+    askForm("Private note", u2.email + " — only you can see this.", [{k:"n", label:"Note", type:"area"}],
+      "Add note", v => { if(!v.n.trim()) return; u2.notes.unshift(v.n);
+        logIt("Added a note about a customer", u2.email); openCustomer(id); toast("Note added"); }); },
+  block: id => { const u2 = DB.users.find(x=>x.id===id);
+    if(u2.blocked){ u2.blocked = false; logIt("Let a customer back in", u2.email);
+      openCustomer(id); render(); toast(u2.name + " can sign in again"); return; }
+    askForm("Block " + u2.name, "They are signed out at once and cannot sign back in.", [
+      {k:"why", label:"Why", type:"area"}], "Block this account", v => {
+      u2.blocked = true; logIt("Blocked a customer", u2.email); closeDrawer(); render();
+      toast(u2.name + " blocked"); }); },
+
+  newpage: () => askForm("New page", "A blank page you fill with sections.", [
+    {k:"title", label:"Name"}, {k:"path", label:"Address", ph:"/new-page"}
+  ], "Create page", v => {
+    if(!v.title.trim()) return toast("Give it a name");
+    const d = mkdoc("doc"+Date.now(), v.title, v.path || "/new-page", "hero-slim-1600x300.jpg");
+    d.status = "Draft"; DOCS.push(d); logIt("Added a page", v.title);
+    render(); toast("Page created"); goTo("page", d.id); }),
+
+  upload: () => askForm("Add a photo", "In this prototype a picture is added to the library.", [
+    {k:"f", label:"File name", value:"new-photo.jpg"}], "Add it", v => {
+    if(!v.f.trim()) return; ALLPHOTOS.unshift(v.f); logIt("Added a photo", v.f);
+    render(); toast("Photo added"); }),
+  copyphoto: f => { logIt("Copied a photo address", f); toast("Address copied"); },
+  delphoto: f => { if(!confirm("Remove this photo from the library?")) return;
+    const i = ALLPHOTOS.indexOf(f); if(i > -1) ALLPHOTOS.splice(i,1);
+    logIt("Removed a photo", f); render(); toast("Photo removed"); },
+
+  newcampaign: () => askForm("New promotion", "", [
+    {k:"name", label:"Name"}, {k:"discount", label:"How much off (%)", value:"10"},
+    {k:"window", label:"When", value:"Today for 7 days"}
+  ], "Create", v => { if(!v.name.trim()) return toast("Give it a name");
+    DB.campaigns.push({id:"c"+Date.now(), name:v.name, discount:v.discount, window:v.window, live:false});
+    logIt("Created a promotion", v.name); render(); toast("Promotion created"); }),
+  camptoggle: id => { const c = DB.campaigns.find(x=>x.id===id); c.live = !c.live;
+    logIt(c.live ? "Started a promotion" : "Paused a promotion", c.name); render();
+    toast(c.name + (c.live ? " is running" : " paused")); },
+
+  newpayout: () => {
+    const bal = DB.orders.filter(o=>o.pay==="paid").reduce((s,o)=>s+o.total,0)
+      - DB.payouts.reduce((s,p)=>s+p.amt,0);
+    if(bal <= 0) return toast("Nothing is available to pay out");
+    askForm("Record a payout", money2(bal) + " is available.", [
+      {k:"amt", label:"How much", value:String(bal)},
+      {k:"method", label:"How", type:"select", value:"Bank transfer",
+        options:["Bank transfer","Provider payout"]}
+    ], "Record it", v => {
+      const amt = Number(v.amt) || 0;
+      if(amt <= 0 || amt > bal + 0.001) return toast("That is more than is available");
+      DB.payouts.unshift({ref:"PO-00" + (DB.payouts.length + 1), amt, method:v.method, at:"just now"});
+      logIt("Recorded a payout", money2(amt)); render(); toast("Payout recorded");
+    });
+  },
+
+  resolveerr: id => { const e = DB.errors.find(x=>x.id===id);
+    DB.errors = DB.errors.filter(x=>x.id!==id); logIt("Marked a problem as sorted", e.route);
+    closeDrawer(); render(); toast("Marked as sorted"); },
+
+  editshop: () => askForm("Shop details", "", [
+    {k:"name", label:"Shop name", value:DB.settings.name},
+    {k:"support", label:"Support email", value:DB.settings.support}
+  ], "Save", v => { DB.settings.name = v.name; DB.settings.support = v.support;
+    logIt("Changed shop details", v.name); render(); toast("Saved"); }),
+  editmoney: () => askForm("Money & delivery", "These apply to every order.", [
+    {k:"currency", label:"Money shown as", type:"select", value:DB.settings.currency,
+      options:["USD","NGN","GBP","EUR","GHS","KES"]},
+    {k:"tax", label:"Tax (%)", value:String(DB.settings.tax)},
+    {k:"freeOver", label:"Free delivery from", value:String(DB.settings.freeOver)},
+    {k:"standard", label:"Standard delivery", value:String(DB.settings.standard)},
+    {k:"express", label:"Express delivery", value:String(DB.settings.express)}
+  ], "Save", v => { const s = DB.settings; s.currency = v.currency; s.tax = Number(v.tax)||0;
+    s.freeOver = Number(v.freeOver)||0; s.standard = Number(v.standard)||0;
+    s.express = Number(v.express)||0;
+    logIt("Changed money and delivery", v.currency + " · tax " + v.tax + "%");
+    render(); toast("Saved"); }),
+  editemail: () => askForm("Emails", "", [
+    {k:"provider", label:"Sends through", type:"select", value:DB.settings.emailProvider,
+      options:["Resend","SES","Postmark"]},
+    {k:"sender", label:"Replies go to", value:DB.settings.sender}
+  ], "Save", v => { DB.settings.emailProvider = v.provider; DB.settings.sender = v.sender;
+    logIt("Changed email settings", v.provider); render(); toast("Saved"); }),
+
+  provider: name => askForm("Connect " + name, "Keys are stored encrypted and never shown again.", [
+    {k:"key", label:"Secret key", value:DB.providers[name].key, ph:"sk_live_..."},
+    {k:"mode", label:"Mode", type:"select", value:DB.providers[name].mode,
+      options:["test","live"]}
+  ], "Save connection", v => {
+    if(!v.key.trim()) return toast("A key is needed");
+    Object.keys(DB.providers).forEach(k => { if(k !== name) DB.providers[k].connected = false; });
+    DB.providers[name] = {connected:true, mode:v.mode, key:v.key};
+    logIt("Connected a payment provider", name + " · " + v.mode);
+    render(); toast(name + " connected in " + v.mode + " mode");
+  }),
+
+  toggle: k => { DB.toggles[k] = !DB.toggles[k];
+    logIt((DB.toggles[k] ? "Turned on " : "Turned off ") + (TOGGLE_INFO.find(x=>x[0]===k)[1]),
+      "Settings");
+    render(); toast(TOGGLE_INFO.find(x=>x[0]===k)[1] + (DB.toggles[k] ? " on" : " off")); },
+  invite: () => askForm("Invite someone to help", "", [
+    {k:"email", label:"Their email"}, {k:"role", label:"What they can do", type:"select",
+      value:"Orders and customers", options:["Everything","Orders and customers","Pages and photos"]}
+  ], "Send the invite", v => {
+    if(!v.email.trim()) return toast("An email is needed");
+    DB.team.push({id:"t"+Date.now(), email:v.email, role:v.role, protected:false});
+    logIt("Invited someone", v.email); render(); toast("Invite sent to " + v.email);
+  }),
+  removestaff: id => { const m = DB.team.find(x=>x.id===id);
+    if(m.protected) return toast("That account cannot be removed");
+    if(!confirm("Remove " + m.email + "?")) return;
+    DB.team = DB.team.filter(x=>x.id!==id); logIt("Removed someone", m.email);
+    render(); toast("Removed"); },
+
+  more: () => {
+    sheetBox().innerHTML = `<div class="sheet-head"><div style="flex:1">
+        <h3>Everything else</h3><p class="s">Every corner of the console.</p></div>
+        <button class="sh-mini" data-close>✕</button></div>
+      ${NAV.map(([g, items]) => `<div style="margin-bottom:12px">
+        <div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+          font-weight:800;margin:0 0 6px">${g}</div>
+        ${items.map(([id,l,ic]) => `<div class="sh-nav" data-nav="${id}" style="height:42px">
+          <span style="width:14px;text-align:center">${ic}</span>${l}</div>`).join("")}
+      </div>`).join("")}`;
+    modal().classList.add("on");
+  }
+};
+
+/* ═══ events ═══ */
+document.addEventListener("click", ev => {
+  const hit = s => ev.target.closest(s);
+
+  const nav = hit("[data-nav]");
+  if(nav){ const id = nav.dataset.nav;
+    if(id === "more"){ ACTS.more(); return; }
+    const tab = nav.dataset.tab; if(tab) ST.settingsTab = tab.split(":")[1];
+    goTo(id); return; }
+
+  const pg = hit("[data-page]");
+  if(pg){ goTo("page", pg.dataset.page); return; }
+
+  const op = hit("[data-open]");
+  if(op){ const [kind, id] = op.dataset.open.split(":");
+    if(kind === "order") openOrder(id);
+    if(kind === "product") openProduct(id);
+    if(kind === "customer") openCustomer(id);
+    if(kind === "error") openError(id);
+    return; }
+
+  const seg = hit("[data-seg]");
+  if(seg){ const [k, v] = seg.dataset.seg.split(":"); ST.seg[k] = v; ST.q = ""; render(); return; }
+
+  const tab = hit("[data-tab]");
+  if(tab){ const [k, v] = tab.dataset.tab.split(":");
+    if(k === "settings"){ ST.settingsTab = v; render(); }
+    if(k === "product"){ ST.tab.product = Number(v); openProduct(ST.prodId); }
+    return; }
+
+  const tg = hit("[data-tog]");
+  if(tg){ const [k, v] = tg.dataset.tog.split(":");
+    if(k === "publish"){ const p = DB.products.find(x=>x.id===v);
+      p.status = p.status === "published" ? "draft" : "published";
+      logIt("Changed whether a product shows", p.title); tg.classList.toggle("on");
+      toast(p.title + (p.status === "published" ? " is on the shop" : " is hidden")); }
+    return; }
+
+  const act = hit("[data-act]");
+  if(act){ const i = act.dataset.act.indexOf(":");
+    const verb = i < 0 ? act.dataset.act : act.dataset.act.slice(0, i);
+    const val = i < 0 ? null : act.dataset.act.slice(i+1);
+    if(ACTS[verb]) ACTS[verb](val);
+    else toast("Not wired yet");
+    return; }
+
+  if(hit("[data-closedrawer]")){ closeDrawer(); return; }
+  if(ev.target.id === "dwScrim"){ closeDrawer(); return; }
+});
+
+window.addEventListener("hashchange", () => { ST.q = ""; closeDrawer(); render(); });
+document.addEventListener("keydown", ev => { if(ev.key === "Escape"){ closeDrawer(); } });
+
+if(!location.hash) location.hash = "#/home";
+render();
+
+</script>
+</body>
+</html>
