@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function FerixMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("h-6 w-6", className)} aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#f5a623" />
+      <rect width="32" height="32" rx="9" fill="#EA6A16" />
       <path d="M9 23V9h13v4h-8v2.4h6.6v3.9H14V23z" fill="#14100d" />
     </svg>
   );
@@ -27,7 +27,7 @@ function hash(value: string): number {
  */
 export function Plate({
   seed,
-  accent = "#f5a623",
+  accent = "#EA6A16",
   src,
   alt,
   className,
@@ -122,8 +122,8 @@ export function Stars({ value, size = 12, className }: { value: number | null | 
         <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"
-            fill={i <= full ? "#f5a623" : "none"}
-            stroke={i <= full ? "#f5a623" : "#ffffff"}
+            fill={i <= full ? "#EA6A16" : "none"}
+            stroke={i <= full ? "#EA6A16" : "#ffffff"}
             strokeOpacity={i <= full ? 1 : 0.22}
             strokeWidth="1.4"
           />
@@ -209,7 +209,7 @@ export function Price({
         <span className="font-mono text-[11.5px] text-ink-soft line-through">{money(compareAt)}</span>
       ) : null}
       {discount ? (
-        <span className="rounded-[2px] bg-ember px-1.5 py-[1px] font-mono text-[11px] font-semibold text-white">
+        <span className="rounded-[2px] bg-ember px-1.5 py-[1px] font-mono text-[11px] font-semibold text-[#1a1209]">
           −{discount}%
         </span>
       ) : null}

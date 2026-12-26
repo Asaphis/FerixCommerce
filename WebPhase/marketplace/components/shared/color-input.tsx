@@ -35,7 +35,7 @@ export function ColorInput({
   const [shape, setShape] = useState<"circle" | "ellipse">(initialGradient?.shape ?? "circle");
   const [position, setPosition] = useState(initialGradient?.position ?? "center");
   const [stops, setStops] = useState(initialGradient?.stops ?? [
-    { color: pickerHex(initial || "#f5a623"), position: 0 },
+    { color: pickerHex(initial || "#EA6A16"), position: 0 },
     { color: "#12263a", position: 100 },
   ]);
   const hiddenRef = useRef<HTMLInputElement>(null);
@@ -68,7 +68,7 @@ export function ColorInput({
       const nextShape = parsed?.shape ?? "circle";
       const nextPosition = parsed?.position ?? "center";
       const nextStops = parsed?.stops ?? [
-        { color: /^#[\da-f]{6}$/i.test(raw) ? raw : "#f5a623", position: 0 },
+        { color: /^#[\da-f]{6}$/i.test(raw) ? raw : "#EA6A16", position: 0 },
         { color: "#12263a", position: 100 },
       ];
       setKind(nextKind);
@@ -102,7 +102,7 @@ export function ColorInput({
           <input type="color" aria-label="Choose a color" disabled={disabled} value={pickerHex(raw)} onChange={(event) => publish(event.currentTarget.value)}
             className="h-11 w-14 shrink-0 cursor-pointer rounded border border-hairline bg-panel-2 p-1 disabled:cursor-not-allowed disabled:opacity-50" />
           <input type="text" aria-label="Color code" required={required} disabled={disabled} value={codeValue} onChange={(event) => publish(event.currentTarget.value)}
-            placeholder="#f5a623 or rgb(228, 87, 46)" className={className || "min-w-0 flex-1 rounded border border-hairline bg-panel-2 px-3 py-2 font-mono text-[12px] text-chalk outline-none focus:border-signal disabled:opacity-50"} />
+            placeholder="#EA6A16 or rgb(228, 87, 46)" className={className || "min-w-0 flex-1 rounded border border-hairline bg-panel-2 px-3 py-2 font-mono text-[12px] text-chalk outline-none focus:border-signal disabled:opacity-50"} />
         </div>
       ) : (
         <div className="grid gap-2 rounded-lg border border-hairline bg-panel-2 p-3">

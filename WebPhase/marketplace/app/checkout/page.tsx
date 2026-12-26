@@ -92,7 +92,7 @@ export default async function CheckoutPage({
                     done
                       ? "bg-pine text-white"
                       : current
-                        ? "bg-ember text-white"
+                        ? "bg-ember text-[#1a1209]"
                         : "bg-line-warm text-ink-soft"
                   }`}
                 >

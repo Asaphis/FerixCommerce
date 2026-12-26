@@ -26,12 +26,12 @@
   --color-hairline: rgba(20,18,14,0.09);
   --color-chalk: #ffffff;         /* stays white: it sits on photographs */
   --color-chalk-dim: #9a8f85;
-  --color-ember: #f5a623;         /* amber accent, as a FILL */
-  --color-ember-soft: #d98f16;
-  --color-amber-tint: #96600c;    /* amber as TEXT: readable on white */
-  --color-lime: #f5a623;
+  --color-ember: #EA6A16;         /* amber accent, as a FILL */
+  --color-ember-soft: #C45510;
+  --color-amber-tint: #9A4A06;    /* amber as TEXT: readable on white */
+  --color-lime: #EA6A16;
   --color-pine: #e23d2b;          /* sale / alert red */
-  --color-sand: #c9861b;
+  --color-sand: #C45510;
   --color-azure: #e0b477;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

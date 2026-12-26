@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ferixas shop — the yellow as orange</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:30px 18px 70px;background:#f2f0eb;color:#16150f;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:32px;
+  margin:0 0 8px;letter-spacing:-.01em;line-height:1.15}
+.lede{color:#5c5850;font-size:13.5px;line-height:1.7;margin:0 0 6px;max-width:80ch}
+.lede b{color:#16150f}
+h2{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#a2410a;font-weight:800;
+  margin:34px 0 4px;padding-top:20px;border-top:1px solid #ddd8cf}
+.sub{color:#5c5850;font-size:12.5px;margin:0 0 16px;line-height:1.6;max-width:82ch}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1 1 312px;max-width:328px}
+.cap{margin:0 0 9px}
+.cap .tag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;margin-bottom:5px;color:#1a1209}
+.tag.now{background:#f5a623}
+.tag.a{background:#F5821F}.tag.b{background:#EA6A16;color:#fff}
+.tag.c{background:#D2540B;color:#fff}
+.tag.rec{background:#0f7a52;color:#fff}
+.cap b{display:block;font-size:13.5px;margin-bottom:2px}
+.cap span{font-size:11.5px;color:#6d685f;line-height:1.55;display:block}
+
+.phone{border-radius:26px;padding:7px;background:#111;box-shadow:0 20px 42px rgba(20,18,14,.24)}
+.scr{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;
+  background:#fff;height:664px}
+.pagebody{flex:1;overflow:hidden;padding-bottom:64px}
+
+/* one accent, four values */
+.th{--fill:#f5a623;--onfill:#1a1209;--ink:#96600c}
+.ta{--fill:#F5821F;--onfill:#1a1209;--ink:#A64E06}
+.tb{--fill:#EA6A16;--onfill:#1a1209;--ink:#9A4A06}
+.tc{--fill:#D2540B;--onfill:#12100b;--ink:#8F3A05}
+
+.hdr{display:flex;align-items:center;gap:8px;padding:10px 11px;background:#fff;
+  border-bottom:1px solid #e6e1da;flex:none}
+.lg{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;
+  font-size:11.5px;font-weight:900;background:var(--fill);color:var(--onfill)}
+.nm{font-weight:800;font-size:13px;letter-spacing:-.01em;color:#16150f}
+.srch{flex:1;height:31px;border-radius:99px;background:#f7f5f2;border:1px solid #e6e1da;
+  display:flex;align-items:center;padding:0 11px;font-size:9.5px;color:#8a8072;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbtn{width:31px;height:31px;border-radius:10px;border:1px solid #e6e1da;background:#fff;
+  color:#3f3c35;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;position:relative}
+.cbtn i{position:absolute;top:-4px;right:-4px;background:var(--fill);color:var(--onfill);
+  font-style:normal;font-size:7px;font-weight:900;border-radius:99px;padding:1px 3px}
+
+.hero{position:relative;height:150px}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .sc{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(20,16,13,.30) 0%,rgba(20,16,13,.72) 55%,rgba(20,16,13,.9) 100%)}
+.hero .in{position:absolute;left:12px;right:12px;bottom:10px;color:#fff}
+.hero .kick{font-size:7px;letter-spacing:.19em;text-transform:uppercase;color:#E2CDB6;font-weight:900}
+.hero h3{margin:3px 0 8px;font-size:15px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.hero h3 em{font-family:Georgia,serif;font-style:italic;color:var(--fill)}
+.btn{display:inline-block;background:var(--fill);color:var(--onfill);font-size:9px;font-weight:900;
+  padding:6px 12px;border-radius:99px}
+
+.band{display:flex;align-items:center;gap:6px;background:var(--fill);color:var(--onfill);padding:7px 12px}
+.band b{font-size:7px;letter-spacing:.1em;text-transform:uppercase;font-weight:900}
+.band span{font-size:6.5px;margin-left:auto;opacity:.8}
+
+.chips{display:flex;gap:6px;padding:10px 11px 0;overflow:hidden}
+.chip{font-size:8px;font-weight:700;padding:5px 9px;border-radius:99px;border:1px solid #e6e1da;
+  background:#fff;color:#3f3c35;white-space:nowrap}
+.chip.on{background:var(--fill);border-color:var(--fill);color:var(--onfill);font-weight:800}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 11px 0}
+.tile{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1.2}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .s{position:absolute;inset:0;background:linear-gradient(180deg,transparent 22%,rgba(10,8,6,.9))}
+.tile .b{position:absolute;left:7px;right:7px;bottom:6px;color:#fff}
+.tile b{display:block;font-size:6.5px;color:#E2CDB6;font-weight:900;letter-spacing:.06em}
+.tile strong{display:block;font-size:9.5px;line-height:1.15;margin-top:1px}
+.tile em{display:inline-block;margin-top:4px;font-style:normal;font-size:7px;font-weight:900;
+  background:var(--fill);color:var(--onfill);padding:3px 7px;border-radius:99px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 11px}
+.card{border:1px solid #e6e1da;border-radius:11px;overflow:hidden;background:#fff}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card .b{padding:6px 7px 8px}
+.card .tg{font-size:6px;font-weight:900;letter-spacing:.07em;color:#0f7a52}
+.card .n{font-size:7.5px;line-height:1.3;font-weight:600;color:#16150f;margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .p{font-size:9px;font-weight:900;color:var(--ink);margin-top:3px}
+.card .p s{font-size:7px;color:#8a8378;font-weight:500;margin-left:3px}
+
+.bar{position:absolute;left:9px;right:9px;bottom:9px;display:flex;gap:1px;padding:4px;
+  border-radius:99px;background:rgba(255,255,255,.95);border:1px solid #e6e1da;
+  box-shadow:0 8px 22px rgba(20,18,14,.12)}
+.bar b{flex:1;height:36px;display:flex;align-items:center;justify-content:center;font-size:8.5px;
+  font-weight:700;color:#6d685f;border-radius:99px;white-space:nowrap}
+.bar b.on{background:var(--fill);color:var(--onfill);font-weight:800}
+
+/* the detail strip */
+.det{display:flex;gap:14px;flex-wrap:wrap}
+.detcard{flex:1 1 236px;max-width:262px;border:1px solid #ddd8cf;border-radius:13px;overflow:hidden;
+  background:#fff}
+.detcard .hd{padding:8px 12px;font-size:9.5px;font-weight:900;letter-spacing:.08em;
+  text-transform:uppercase;color:#5c5850;background:#f8f6f2}
+.detcard .in{padding:12px}
+.detcard .price{font-size:19px;font-weight:900;letter-spacing:-.03em}
+.detcard .price s{font-size:12px;font-weight:500;color:#8a8378;margin-left:6px}
+.detcard .dbtn{margin-top:9px;display:block;text-align:center;font-size:11px;font-weight:900;
+  padding:8px;border-radius:9px}
+.detcard p{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:#5c5850}
+
+.tw{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #ddd8cf;border-radius:12px;
+  overflow:hidden;font-size:12px;min-width:560px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid #efede8}
+th{background:#f8f6f2;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#5c5850}
+tr:last-child td{border-bottom:0}
+td.ok{color:#0f7a52;font-weight:800}
+td.bad{color:#b3261a;font-weight:800}
+td.mid{color:#8a6a10;font-weight:800}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.rec{background:#fff;border:1px solid #ddd8cf;border-left:4px solid #a2410a;border-radius:12px;
+  padding:15px 17px;margin-top:10px}
+.rec h3{margin:0 0 8px;font-size:14.5px}
+.rec p{margin:0 0 9px;font-size:12.5px;line-height:1.7;color:#403d36}
+.rec p:last-child{margin:0}
+.rec b{color:#16150f}
+.note{font-size:11.5px;color:#6d685f;line-height:1.6;margin:10px 2px 0}
+.swipe{font-size:10px;color:#8a8378;margin:0 0 6px}
+@media(min-width:640px){.swipe{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The shop's yellow, turned orange</h1>
+  <p class="lede">One colour changes: the shop's amber accent. Today it is <code>#f5a623</code>, which reads
+    as yellow. Below are three oranges, on the same page, so you can pick one.
+    <b>Nothing is applied. This file is a picture; the live shop still has the yellow.</b></p>
+  <p class="lede" style="color:#8a4c08"><b>The rule the colour imposes:</b> orange is a <em>fill</em>, never
+    small text. Dark ink sits on it. If the orange were used for prices as text on white it would be
+    unreadable, so prices use a deeper shade of the same orange.</p>
+
+  <h2>1 · Today, and the three oranges</h2>
+  <p class="sub">Watch four places as you compare: the logo tile, the delivery band, the big button, and the
+    active pill in the bottom menu.</p>
+  <div class="row" id="row"></div>
+
+  <h2>2 · The two places it decides itself — the price and the button</h2>
+  <p class="sub">A price has to stay readable at arm's length on white. A button has to carry dark ink on
+    orange. Both are measured below.</p>
+  <div class="det" id="row-det"></div>
+
+  <h2>3 · Measured</h2>
+  <p class="swipe">Swipe the table sideways →</p>
+  <div class="tw"><table>
+    <tr><th>Accent</th><th>Dark ink on the fill</th><th>White on the fill</th><th>Deep shade as price text</th></tr>
+    <tr><td><span class="sw" style="background:#f5a623"></span>Today #f5a623 (yellow)</td><td>9.13 : 1</td><td class="bad">2.03 — fails</td><td>5.28 : 1</td></tr>
+    <tr><td><span class="sw" style="background:#F5821F"></span>A Tangerine #F5821F</td><td>7.14 : 1</td><td class="bad">2.59 — fails</td><td>5.65 : 1</td></tr>
+    <tr><td><span class="sw" style="background:#EA6A16"></span>B Orange #EA6A16</td><td>5.79 : 1</td><td class="mid">3.20 — large only</td><td>6.26 : 1</td></tr>
+    <tr><td><span class="sw" style="background:#D2540B"></span>C Burnt #D2540B</td><td>4.54 : 1</td><td class="mid">4.19 — near pass</td><td>7.57 : 1</td></tr>
+  </table></div>
+  <p class="note">White on any orange fails, which is why every orange button in the preview carries dark
+    ink, not white. Ratios from the exact hex values, WCAG relative-luminance formula.</p>
+
+  <h2>4 · Which one</h2>
+  <div class="rec">
+    <h3>A — Tangerine <code>#F5821F</code>.</h3>
+    <p>It is the smallest honest step from where the shop is now: still warm, still the same shop, just no
+      longer yellow. The dark ink on it is 7.14:1, so every button and the delivery band stay comfortable,
+      and it keeps the strongest separation from the near-black text around it.</p>
+    <p><b>B is a truer orange</b> if the yellow genuinely bothers you — it is unmistakably orange rather
+      than a warm yellow. Its fill only just clears 4.5:1 for dark ink, so labels on it are fine at button
+      size but you would not want a long sentence printed on it.</p>
+    <p><b>C is a brick.</b> It reads more like terracotta than orange, and at that depth the shop starts
+      feeling like a different brand. Choose it only if A and B both still look yellow to you.</p>
+    <p><b>One thing to decide that is not in this picture:</b> the <b>logo tile</b>. It is the same yellow,
+      so it moves to the orange too. If the logo is a fixed brand asset that must not change, say so and I
+      will leave it yellow while everything else turns.</p>
+  </div>
+  <p class="note">Nothing has been changed in the shop or the console. This is an HTML preview only.</p>
+</div>
+
+<template id="tpl">
+  <div class="phone"><div class="scr">
+    <div class="hdr"><div class="lg">F</div><div class="nm">Ferixas</div>
+      <div class="srch">Search products…</div>
+      <div class="cbtn">B<i>2</i></div><div class="cbtn">≡</div></div>
+    <div class="pagebody">
+      <div class="hero"><img src="../media/demo/hero-main-1600x700.jpg" alt="">
+        <div class="sc"></div>
+        <div class="in"><div class="kick">This week at Ferixas</div>
+          <h3>Everything you need, from people you <em>trust</em></h3>
+          <span class="btn">Shop the sale</span></div>
+      </div>
+      <div class="band"><b>Free delivery over $120</b><span>Before 3pm</span></div>
+      <div class="chips"><span class="chip on">All</span><span class="chip">Electronics</span>
+        <span class="chip">Home &amp; Living</span><span class="chip">Fashion</span></div>
+      <div class="tiles">
+        <div class="tile"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+          <div class="b"><b>4 ITEMS</b><strong>Electronics</strong><em>Shop</em></div></div>
+        <div class="tile"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+          <div class="b"><b>4 ITEMS</b><strong>Home &amp; Living</strong><em>Shop</em></div></div>
+      </div>
+      <div class="cards">
+        <div class="card"><img src="../media/demo/headphones-1-900x900.jpg" alt="">
+          <div class="b"><div class="tg">FERIXAS</div><div class="n">WH-1000XM5 Wireless Headphones</div>
+            <div class="p">$379 <s>$429</s></div></div></div>
+        <div class="card"><img src="../media/demo/airfryer-1-900x900.jpg" alt="">
+          <div class="b"><div class="tg">FERIXAS</div><div class="n">AirFryer XXL 7.2L</div>
+            <div class="p">$219 <s>$259</s></div></div></div>
+      </div>
+    </div>
+    <div class="bar"><b class="on">Home</b><b>Explore</b><b>Saved</b><b>Cart</b><b>Stores</b></div>
+  </div></div>
+</template>
+
+<script>
+const OPTS=[
+  {k:"th",cls:"now",tag:"today",name:"Today · #f5a623",note:"The yellow that is live right now. For comparison only."},
+  {k:"ta",cls:"rec",tag:"my pick",name:"A · Tangerine #F5821F",note:"The smallest step from today. Still warm, no longer yellow."},
+  {k:"tb",cls:"b",tag:"truer orange",name:"B · Orange #EA6A16",note:"Unmistakably orange rather than warm yellow."},
+  {k:"tc",cls:"c",tag:"deepest",name:"C · Burnt #D2540B",note:"A brick. Reads terracotta — a different brand."}
+];
+const host=document.getElementById("row"), tpl=document.getElementById("tpl");
+const det=document.getElementById("row-det");
+OPTS.forEach(o=>{
+  const col=document.createElement("div"); col.className="col";
+  col.innerHTML='<div class="cap"><span class="tag '+o.cls+'">'+o.tag+'</span><b>'+o.name+
+    '</b><span>'+o.note+'</span></div>';
+  const node=tpl.content.cloneNode(true);
+  node.querySelector(".scr").classList.add(o.k);
+  col.appendChild(node); host.appendChild(col);
+
+  const d=document.createElement("div"); d.className="detcard "+o.k;
+  d.innerHTML='<div class="hd">'+o.name.replace(/^[^·]*·\s*/,"")+'</div><div class="in">'+
+    '<div class="price" style="color:var(--ink)">$379<s>$429</s></div>'+
+    '<span class="dbtn" style="background:var(--fill);color:var(--onfill)">Add to cart</span>'+
+    '<p>The price uses the deep shade on white. The button puts dark ink on the orange.</p></div>';
+  det.appendChild(d);
+});
+</script>
+</body>
+</html>

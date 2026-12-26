@@ -16,8 +16,8 @@ const DARK_CHIP: Record<string, string> = {
   info: "bg-azure text-white",
   warn: "bg-sand text-void",
   neutral: "bg-chalk/15 text-chalk",
-  danger: "bg-ember text-white",
-  ember: "bg-ember text-white",
+  danger: "bg-ember text-[#1a1209]",
+  ember: "bg-ember text-[#1a1209]",
 };
 
 export default async function OrderDetailPage({

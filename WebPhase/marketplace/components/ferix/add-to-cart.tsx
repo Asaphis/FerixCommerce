@@ -24,7 +24,7 @@ export function AddToCartButton({
 }) {
   const { pending } = useFormStatus();
   const tones = {
-    solid: "bg-ember text-white hover:bg-ink",
+    solid: "bg-ember text-[#1a1209] hover:bg-[#cf5c12]",
     light: "bg-panel text-ink hover:bg-bone-soft",
     lime: "bg-lime text-void hover:bg-chalk",
   };
@@ -147,7 +147,7 @@ export function WishlistForm({ productId, back, saved }: { productId: string; ba
         className={cn(
           "grid h-9 w-9 cursor-pointer place-items-center rounded-[10px] border transition-colors",
           saved
-            ? "border-ember bg-ember text-white"
+            ? "border-ember bg-ember text-[#1a1209]"
             : "border-line-warm bg-panel text-ink-soft hover:border-ember/50 hover:text-ember",
         )}
       >
@@ -172,7 +172,7 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   const tones = {
-    solid: "bg-ember text-white hover:bg-ink",
+    solid: "bg-ember text-[#1a1209] hover:bg-[#cf5c12]",
     outline: "border border-ink/25 text-ink hover:border-ink",
     light: "bg-lime text-void hover:bg-chalk",
   };

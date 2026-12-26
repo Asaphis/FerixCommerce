@@ -89,8 +89,8 @@ export default async function AccountPage() {
                       <span
                         className={cn(
                           "grid h-4 w-4 shrink-0 place-items-center rounded-full",
-                          stage.state === "done" && "bg-ember text-white",
-                          stage.state === "current" && "bg-ember text-white",
+                          stage.state === "done" && "bg-ember text-[#1a1209]",
+                          stage.state === "current" && "bg-ember text-[#1a1209]",
                           stage.state === "todo" && "border-2 border-line-warm",
                         )}
                       >
@@ -121,7 +121,7 @@ export default async function AccountPage() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   href={`/account/orders/${focus.id}`}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-[2px] rounded-tr-[8px] bg-ember px-3.5 py-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-ink sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-[2px] rounded-tr-[8px] bg-ember px-3.5 py-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#1a1209] transition-colors hover:bg-[#cf5c12] sm:flex-none"
                 >
                   <Truck width={15} height={15} /> Track this order
                 </Link>

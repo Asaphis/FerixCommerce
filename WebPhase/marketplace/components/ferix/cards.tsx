@@ -274,7 +274,7 @@ export function CollectionCard({ collection }: { collection: Collection }) {
       </span>
       <span
         className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-30"
-        style={{ background: "radial-gradient(circle, #f5a623, transparent 70%)" }}
+        style={{ background: "radial-gradient(circle, #EA6A16, transparent 70%)" }}
       />
     </Link>
   );
