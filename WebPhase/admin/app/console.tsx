@@ -653,6 +653,15 @@ export default function Console() {
   }, []);
 
   useEffect(() => {
+    if (!menu) return;
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") setMenu(false); };
+    window.addEventListener("keydown", onKey);
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = before; };
+  }, [menu]);
+
+  useEffect(() => {
     if (!signedIn) return;
     A.api("/admin/cms/pages")
       .then((d: any) => setCounts((c) => ({ ...c, pages: (d?.pages || []).length })))
@@ -734,30 +743,32 @@ export default function Console() {
       </nav>
 
       {menu ? (
-        <div className="curtain">
-          <div className="glow g1" /><div className="glow g2" />
-          <div className="inner">
-            <button className="close" onClick={() => setMenu(false)}>Close</button>
-            <div className="kick">The console</div>
-            <div className="big">Where to?</div>
-            <div className="lst">
+        <div className="mroot" onClick={(e) => { if (e.target === e.currentTarget) setMenu(false); }}>
+          <div className="mscrim" onClick={() => setMenu(false)} />
+          <div className="msheet" role="dialog" aria-modal="true" aria-label="Everything in the console">
+            <div className="mgrab"><i /></div>
+            <div className="mhead">
+              <b>Everything in the console</b>
+              <button className="mclose" onClick={() => setMenu(false)}>Close</button>
+            </div>
+            <div className="mbody">
               {NAV.map(([group, items]) => (
                 <div key={group}>
-                  <div className="grp">{group}</div>
+                  <div className="mgrp">{group}</div>
                   {items.map(([key, label]) => (
-                    <div key={key} className={"it " + (active === key ? "on" : "")}
+                    <button key={key} className={"mrow " + (active === key ? "on" : "")}
                       onClick={() => { setMenu(false); go(key); }}>
                       <em>{String(numberOf(key)).padStart(2, "0")}</em>
-                      {label}
+                      <span>{label}</span>
                       {counts[key] ? <span className="c">{counts[key]}</span> : null}
-                    </div>
+                    </button>
                   ))}
                 </div>
               ))}
             </div>
-            <div className="foot">
+            <div className="mfoot">
               <span>Signed in as the owner</span>
-              <button onClick={() => { setMenu(false); A.clearToken(); setSignedIn(false); }}>
+              <button className="mclose" onClick={() => { setMenu(false); A.clearToken(); setSignedIn(false); }}>
                 Sign out
               </button>
             </div>
