@@ -29,15 +29,17 @@ body {
 
 .fxb-root,
 body {
-  --fxb-bg: #14100d;
-  --fxb-surface: #1e1815;
-  --fxb-surface2: #2a221c;
-  --fxb-line: rgba(255, 255, 255, 0.09);
+  --fxb-bg: #fff;
+  --fxb-surface: #fff;
+  --fxb-surface2: #f7f5f2;
+  --fxb-line: rgba(20, 18, 14, 0.10);
   --fxb-amber: #f5a623;
+  /* amber as a fill stays #f5a623 — amber as TEXT needs this or it fails on white */
+  --fxb-amber-ink: #96600c;
   --fxb-amber-dim: #c9861b;
   --fxb-red: #e23d2b;
-  --fxb-text: #fff;
-  --fxb-muted: #9a8f85;
+  --fxb-text: #16150f;
+  --fxb-muted: #6f675f;
   overflow-x: clip;
 }
 
@@ -247,7 +249,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(20, 16, 13, 0.55) 0%, rgba(20, 16, 13, 0.86) 62%, #14100d 100%);
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.28) 0%, rgba(20, 16, 13, 0.66) 52%, rgba(20, 16, 13, 0.86) 86%, var(--fxb-bg) 100%);
 }
 .fxb-dots {
   display: flex;
@@ -312,7 +314,7 @@ body {
 }
 .fxb-chip.fxb-on {
   background: var(--fxb-amber);
-  border-color: var(--fxb-amber);
+  border-color: var(--fxb-amber-ink);
   color: #14100d;
   font-weight: 900;
 }
@@ -338,7 +340,7 @@ body {
 .fxb-more {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--fxb-amber);
+  color: var(--fxb-amber-ink);
 }
 
 /* ── department offer cards ─────────────────────────────────────────────
@@ -593,7 +595,7 @@ body {
 .fxb-price b {
   font-size: 15.5px;
   font-weight: 900;
-  color: var(--fxb-amber);
+  color: var(--fxb-amber-ink);
 }
 .fxb-price s {
   font-size: 11px;
@@ -608,7 +610,7 @@ body {
   padding: 8px;
   font-size: 12px;
   font-weight: 800;
-  color: var(--fxb-amber);
+  color: var(--fxb-amber-ink);
   cursor: pointer;
   width: 100%;
 }
@@ -640,8 +642,8 @@ body {
   justify-content: center;
   text-decoration: none;
   color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #1e1815;
+  border: 1px solid rgba(20, 18, 14, 0.12);
+  background: var(--fxb-surface2);
 }
 .fxb-badge img {
   position: absolute;
@@ -851,7 +853,7 @@ body {
   display: block;
   padding: 4px 0;
   font-size: 12.5px;
-  color: #c9beb4;
+  color: #3f3c35;
 }
 .fxb-fnote {
   margin-top: 16px;
@@ -977,9 +979,9 @@ body {
   gap: 2px;
   padding: 7px;
   border-radius: 999px;
-  background: rgba(30, 24, 21, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(20, 18, 14, 0.10);
+  box-shadow: 0 10px 28px rgba(20, 18, 14, 0.14), 0 2px 6px rgba(20, 18, 14, 0.07);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -1075,8 +1077,8 @@ body {
   max-height: 78vh;
   max-height: 78dvh;
   border-radius: 22px 22px 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: #1a1512;
+  border-top: 1px solid rgba(20, 18, 14, 0.08);
+  background: #fff;
   box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.6);
   animation: fxb-rise .3s cubic-bezier(0.32, 0.72, 0, 1);
   padding-bottom: env(safe-area-inset-bottom);
@@ -1143,7 +1145,8 @@ body {
   gap: 13px;
   padding: 13px 14px;
   border-radius: 16px;
-  background: #241d18;
+  border: 1px solid var(--fxb-line);
+  background: var(--fxb-surface2);
   border: 1px solid rgba(255, 255, 255, 0.09);
   color: inherit;
   text-decoration: none;
@@ -1204,12 +1207,12 @@ body {
   gap: 13px;
   height: 50px;
   padding: 0 18px;
-  color: #f2ece6;
+  color: #23211c;
   text-decoration: none;
   font-size: 14px;
 }
 .fxb-row:active {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(20, 18, 14, 0.05);
 }
 .fxb-row svg {
   flex: none;
@@ -1230,7 +1233,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .fxb-chev {
-  color: #6f6459;
+  color: #8a8378;
 }
 .fxb-row-signout {
   width: 100%;
@@ -1276,9 +1279,9 @@ body {
   min-height: 68px;
   padding: 10px 6px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #241d18;
-  color: #e8e0d8;
+  border: 1px solid rgba(20, 18, 14, 0.08);
+  background: var(--fxb-surface2);
+  color: var(--fxb-text);
   text-decoration: none;
   text-align: center;
 }
@@ -1286,7 +1289,7 @@ body {
   border-color: rgba(245, 166, 35, 0.5);
 }
 .fxb-tile svg {
-  color: var(--fxb-amber);
+  color: var(--fxb-amber-ink);
   flex: none;
 }
 .fxb-tile span {
@@ -1373,7 +1376,7 @@ body {
   background: var(--fxb-surface);
   display: grid;
   place-items: center;
-  color: #c9beb4;
+  color: #3f3c35;
   cursor: pointer;
 }
 .fxb-filter-btn:active {
@@ -1512,8 +1515,8 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #171310;
+  border: 1px solid rgba(20, 18, 14, 0.08);
+  background: var(--fxb-surface2);
   padding: 6px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1590,7 +1593,7 @@ body {
 .fxb-rowcard-price b {
   font-size: 13.5px;
   font-weight: 900;
-  color: var(--fxb-amber);
+  color: var(--fxb-amber-ink);
 }
 .fxb-rowcard-price s {
   font-size: 10px;
@@ -1600,7 +1603,7 @@ body {
   flex: none;
   font-size: 11px;
   font-weight: 900;
-  color: var(--fxb-amber);
+  color: var(--fxb-amber-ink);
   border: 1px solid rgba(245, 166, 35, 0.45);
   border-radius: 999px;
   padding: 6px 11px;
@@ -1615,3 +1618,22 @@ body {
   font-weight: 700;
   padding: 0 12px;
 }
+
+/* ── words that sit on a photograph keep their own light palette ──────────
+   The page ground went white, but these do not sit on the page; they sit on
+   a picture with a scrim over it. Reading them from --fxb-text made the hero
+   headline near-black on a near-black mountain. */
+.fxb-hero h1,
+.fxb-hero h2,
+.fxb-hero h3 { color: #fff; }
+.fxb-hero .fxb-lbl { color: #f0c489; }
+.fxb-hero p { color: #e2d6c9; }
+.fxb-banner h3,
+.fxb-banner h2 { color: #fff; }
+.fxb-cat b { color: #fff; }
+.fxb-cat span { color: #f0c489; }
+.fxb-store b { color: #fff; }
+
+/* the department and collection cards: the scrim is dark, so is their type */
+.fxb-offer strong { color: #fff; }
+.fxb-offer .fxb-offer-body { color: #fff; }

@@ -59,7 +59,7 @@ export default async function OrderDetailPage({
             <input type="hidden" name="orderId" value={order.id} />
             <button
               type="submit"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-bone transition-colors hover:bg-ember"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#26190a] transition-colors hover:bg-ember"
             >
               <RotateCcw width={13} height={13} /> Buy again
             </button>

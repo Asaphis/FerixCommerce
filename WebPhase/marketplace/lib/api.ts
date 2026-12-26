@@ -684,13 +684,23 @@ export const placeOrder = (
  * wins; otherwise use the shared platform API hostname.
  */
 function resolveApiBase(): string {
-  const explicit =
-    process.env.NEXT_PUBLIC_API_URL ??
-    process.env.NEXT_PUBLIC_FERIX_API_BASE ??
-    process.env.FERIX_API_BASE ??
-    process.env.API_BASE_URL ??
-    process.env.NEXT_PUBLIC_API_BASE ??
-    process.env.API_URL;
+  // Rendering on the server has no page origin, so it must have an absolute
+  // address and talks to the API over loopback. In the browser the same-origin
+  // path is used and Next proxies it, so a public API host is never needed.
+  const onServer = typeof window === "undefined";
+  const explicit = onServer
+    ? (process.env.FERIX_API_BASE ??
+       process.env.NEXT_PUBLIC_API_URL ??
+       process.env.NEXT_PUBLIC_FERIX_API_BASE ??
+       process.env.API_BASE_URL ??
+       process.env.NEXT_PUBLIC_API_BASE ??
+       process.env.API_URL)
+    : (process.env.NEXT_PUBLIC_API_URL ??
+       process.env.NEXT_PUBLIC_FERIX_API_BASE ??
+       process.env.FERIX_API_BASE ??
+       process.env.API_BASE_URL ??
+       process.env.NEXT_PUBLIC_API_BASE ??
+       process.env.API_URL);
 
   if (explicit?.trim()) return explicit.trim().replace(/\/+$/, "");
   // There is deliberately no default. A fallback here meant a missing

@@ -36,7 +36,7 @@ export default function NotFound() {
           />
           <button
             type="submit"
-            className="ml-2 inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[2px] bg-ink px-4 text-[13px] font-semibold text-bone transition-colors hover:bg-ember"
+            className="ml-2 inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[2px] bg-ink px-4 text-[13px] font-semibold text-[#26190a] transition-colors hover:bg-ember"
           >
             Search
           </button>

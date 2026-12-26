@@ -13,22 +13,22 @@
 
   /* Ferixas marketplace system: warm near-black ground, amber accent.
      Semantic names are unchanged, so every component re-skins from here. */
-  --color-bone: #14100d;          /* page ground */
-  --color-bone-soft: #1a1512;     /* recessed band */
-  --color-ink: #ffffff;           /* primary text */
-  --color-ink-soft: #9a8f85;      /* muted text */
-  --color-line-warm: rgba(255,255,255,0.09);
-  --color-void: #0f0c0a;          /* deepest surfaces */
-  --color-panel: #1e1815;         /* cards, raised surfaces */
-  --color-panel-hi: #2a221c;     /* hover / raised-above-card */
-  --color-panel-low: #191411;    /* inset wells, inputs */
-  --color-chart-echo: #241d18;
-  --color-hairline: rgba(255,255,255,0.08);
-  --color-chalk: #ffffff;
+  --color-bone: #ffffff;          /* page ground */
+  --color-bone-soft: #f7f5f2;     /* recessed band */
+  --color-ink: #16150f;           /* primary text */
+  --color-ink-soft: #6f675f;      /* muted text */
+  --color-line-warm: rgba(20,18,14,0.10);
+  --color-void: #f2efe9;          /* deepest surfaces */
+  --color-panel: #ffffff;         /* cards, raised surfaces */
+  --color-panel-hi: #f7f5f2;      /* hover / raised-above-card */
+  --color-panel-low: #f5f3ee;     /* inset wells, inputs */
+  --color-chart-echo: #f0ede7;
+  --color-hairline: rgba(20,18,14,0.09);
+  --color-chalk: #ffffff;         /* stays white: it sits on photographs */
   --color-chalk-dim: #9a8f85;
-  --color-ember: #f5a623;         /* amber accent */
+  --color-ember: #f5a623;         /* amber accent, as a FILL */
   --color-ember-soft: #d98f16;
-  --color-amber-tint: #e0b477;
+  --color-amber-tint: #96600c;    /* amber as TEXT: readable on white */
   --color-lime: #f5a623;
   --color-pine: #e23d2b;          /* sale / alert red */
   --color-sand: #c9861b;
@@ -85,23 +85,23 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #14100d;
-  --foreground: #ffffff;
-  --card: #1e1815;
-  --card-foreground: #ffffff;
-  --popover: #221b16;
-  --popover-foreground: #ffffff;
+  --background: #ffffff;
+  --foreground: #16150f;
+  --card: #ffffff;
+  --card-foreground: #16150f;
+  --popover: #ffffff;
+  --popover-foreground: #16150f;
   --primary: #f5a623;
-  --primary-foreground: #14100d;
-  --secondary: #241d18;
-  --secondary-foreground: #ffffff;
-  --muted: #241d18;
-  --muted-foreground: #9a8f85;
-  --accent: #2a221c;
-  --accent-foreground: #ffffff;
+  --primary-foreground: #26190a;
+  --secondary: #f5f3ee;
+  --secondary-foreground: #16150f;
+  --muted: #f5f3ee;
+  --muted-foreground: #6f675f;
+  --accent: #f0ede7;
+  --accent-foreground: #16150f;
   --destructive: #e23d2b;
-  --border: rgba(255,255,255,0.09);
-  --input: rgba(255,255,255,0.12);
+  --border: rgba(20,18,14,0.10);
+  --input: rgba(20,18,14,0.16);
   --ring: #f5a623;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -186,7 +186,7 @@
 
   ::selection {
     background: var(--color-ember);
-    color: var(--color-bone);
+    color: #26190a;
   }
 
   /*TO CODY & OTHER LLM CODING AGENTS DO NOT REMOVE*/

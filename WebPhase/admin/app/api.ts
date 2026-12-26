@@ -1,9 +1,15 @@
 /** The one place that talks to the API. */
 
+// On the server there is no page origin, so use an absolute loopback address.
+// In the browser use the same-origin path that Next proxies to the API.
 const RAW = (
-  process.env.NEXT_PUBLIC_FERIX_API_BASE ||
-  process.env.FERIX_API_BASE ||
-  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window === "undefined"
+    ? process.env.FERIX_API_BASE ||
+      process.env.NEXT_PUBLIC_FERIX_API_BASE ||
+      process.env.NEXT_PUBLIC_API_URL
+    : process.env.NEXT_PUBLIC_FERIX_API_BASE ||
+      process.env.FERIX_API_BASE ||
+      process.env.NEXT_PUBLIC_API_URL) ||
   "https://shopapi.ferixas.com"
 ).replace(/\/$/, "");
 
