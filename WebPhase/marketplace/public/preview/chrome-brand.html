@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ferixas — brand colour on the chrome</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:30px 18px 70px;background:#f2f0eb;color:#16150f;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1300px;margin:0 auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:32px;
+  margin:0 0 8px;letter-spacing:-.01em;line-height:1.15}
+.lede{color:#5c5850;font-size:13.5px;line-height:1.7;margin:0 0 6px;max-width:80ch}
+.lede b{color:#16150f}
+h2{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#0f7a52;font-weight:800;
+  margin:34px 0 4px;padding-top:20px;border-top:1px solid #ddd8cf}
+.sub{color:#5c5850;font-size:12.5px;margin:0 0 16px;line-height:1.6;max-width:82ch}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1 1 330px;max-width:352px}
+.cap{margin:0 0 9px}
+.cap .tag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;margin-bottom:5px}
+.tag.a{background:#f5a623;color:#26190a}
+.tag.b{background:#16150f;color:#f5a623}
+.tag.c{background:#fff3df;color:#8a5a06;border:1px solid #e8d3ae}
+.tag.rec{background:#0f7a52;color:#fff}
+.cap b{display:block;font-size:13.5px;margin-bottom:2px}
+.cap span{font-size:11.5px;color:#6d685f;line-height:1.55;display:block}
+
+/* ── the phone ─────────────────────────────────────────────────────────── */
+.phone{border-radius:26px;padding:7px;background:#111;box-shadow:0 20px 42px rgba(20,18,14,.26)}
+.scr{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;
+  background:var(--page);height:640px}
+.scr .pagebody{flex:1;overflow:hidden;padding-bottom:66px}
+.has-sheet .bar{display:none}
+
+/* theme variables */
+.t-ambersheet{--page:#fff;--hdr:#f5a623;--hdr-ink:#26190a;--hdr-search:rgba(255,255,255,.94);
+  --hdr-search-ink:#7a6a52;--hdr-btn:rgba(38,25,10,.13);--hdr-btn-ink:#26190a;
+  --bar:#f5a623;--bar-ink:#4a370f;--bar-active:#16150f;--bar-active-ink:#f5a623;
+  --sheet:#f5a623;--sheet-ink:#26190a;--sheet-card:rgba(255,255,255,.55);--sheet-line:rgba(38,25,10,.20);
+  --sheet-sub:#5e4611;--promo:#e09612;--promo-ink:#26190a;--logo-bg:#16150f;--logo-ink:#f5a623}
+.t-ambersheet .scr{--page:#fff}
+.t-whitesheet{--page:#fff;--hdr:#f5a623;--hdr-ink:#26190a;--hdr-search:rgba(255,255,255,.94);
+  --hdr-search-ink:#7a6a52;--hdr-btn:rgba(38,25,10,.13);--hdr-btn-ink:#26190a;
+  --bar:#f5a623;--bar-ink:#4a370f;--bar-active:#16150f;--bar-active-ink:#f5a623;
+  --sheet:#fff;--sheet-ink:#16150f;--sheet-card:#f7f5f2;--sheet-line:rgba(20,18,14,.10);
+  --sheet-sub:#6f675f;--promo:#e09612;--promo-ink:#26190a;--logo-bg:#16150f;--logo-ink:#f5a623}
+.t-tint{--page:#fff;--hdr:#fff3df;--hdr-ink:#16150f;--hdr-search:#fff;
+  --hdr-search-ink:#8a8072;--hdr-btn:rgba(20,18,14,.06);--hdr-btn-ink:#16150f;
+  --bar:#fff3df;--bar-ink:#5a5040;--bar-active:#f5a623;--bar-active-ink:#26190a;
+  --sheet:#fff3df;--sheet-ink:#16150f;--sheet-card:#fff;--sheet-line:rgba(20,18,14,.10);
+  --sheet-sub:#6f675f;--promo:#f5a623;--promo-ink:#26190a;--logo-bg:#f5a623;--logo-ink:#16150f}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:8px;padding:10px 11px;background:var(--hdr);
+  color:var(--hdr-ink);flex:none;border-bottom:1px solid rgba(20,18,14,.08)}
+.t-tint .hdr{border-bottom-color:#efdfc4}
+.lg{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;
+  font-size:11.5px;font-weight:900;background:var(--logo-bg);color:var(--logo-ink)}
+.srch{flex:1;height:31px;border-radius:99px;background:var(--hdr-search);display:flex;align-items:center;
+  gap:6px;padding:0 11px;font-size:10px;color:var(--hdr-search-ink);min-width:0}
+.cbtn{width:31px;height:31px;border-radius:10px;background:var(--hdr-btn);color:var(--hdr-btn-ink);
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;position:relative}
+.cbtn i{position:absolute;top:-4px;right:-4px;background:#e23d2b;color:#fff;font-style:normal;
+  font-size:7px;font-weight:900;border-radius:99px;padding:1px 3px}
+
+/* page content — kept quiet so the chrome is what you judge */
+.hero{position:relative;height:150px}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .sc{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(20,16,13,.30) 0%,rgba(20,16,13,.72) 55%,rgba(20,16,13,.9) 100%)}
+.hero .in{position:absolute;left:12px;right:12px;bottom:10px;color:#fff}
+.hero .kick{font-size:7px;letter-spacing:.19em;text-transform:uppercase;color:#f0c489;font-weight:900}
+.hero h3{margin:3px 0 0;font-size:15px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.hero h3 em{font-family:Georgia,serif;font-style:italic;color:#f5a623}
+
+.promo{display:flex;align-items:center;gap:6px;background:var(--promo);color:var(--promo-ink);
+  padding:7px 12px}
+.promo b{font-size:7px;letter-spacing:.1em;text-transform:uppercase;font-weight:900}
+.promo span{font-size:6.5px;margin-left:auto;opacity:.8}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 11px 0}
+.tile{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1.15}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .s{position:absolute;inset:0;background:linear-gradient(180deg,transparent 22%,rgba(10,8,6,.9))}
+.tile .b{position:absolute;left:7px;right:7px;bottom:6px;color:#fff}
+.tile b{display:block;font-size:6.5px;color:#e9c18b;font-weight:900;letter-spacing:.06em}
+.tile strong{display:block;font-size:9.5px;line-height:1.15;margin-top:1px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px}
+.card{border:1px solid #e6e1da;border-radius:11px;overflow:hidden;background:#fff}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card .b{padding:6px 7px 8px}
+.card .n{font-size:7.5px;line-height:1.3;font-weight:600;color:#16150f;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .p{font-size:9px;font-weight:900;color:#96600c;margin-top:3px}
+.card .p s{font-size:7px;color:#8a8378;font-weight:500;margin-left:3px}
+
+/* bottom menu */
+.bar{position:absolute;z-index:5;left:9px;right:9px;bottom:9px;display:flex;gap:1px;padding:4px;
+  border-radius:99px;background:var(--bar);box-shadow:0 8px 22px rgba(20,18,14,.18)}
+.bar b{flex:1;height:38px;display:flex;align-items:center;justify-content:center;font-size:9px;
+  font-weight:700;color:var(--bar-ink);border-radius:99px;white-space:nowrap}
+.bar b.on{background:var(--bar-active);color:var(--bar-active-ink);font-weight:800}
+
+/* the sheet */
+.sheet-wrap{position:absolute;z-index:9;inset:0;background:rgba(20,18,14,.42);display:flex;
+  align-items:flex-end;justify-content:center}
+.sheet{width:100%;background:var(--sheet);color:var(--sheet-ink);border-radius:20px 20px 0 0;
+  padding-bottom:8px;box-shadow:0 -14px 34px rgba(20,18,14,.2)}
+.grab{display:grid;place-items:center;padding:8px 0 2px}
+.grab i{width:36px;height:4px;border-radius:99px;background:var(--sheet-line)}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:2px 13px 8px}
+.shead b{font-size:13px;font-weight:800;letter-spacing:-.01em}
+.sclose{height:26px;padding:0 11px;border-radius:99px;border:1px solid var(--sheet-line);
+  background:transparent;color:var(--sheet-ink);font-size:10px;font-weight:700}
+.scard{display:flex;align-items:center;gap:9px;margin:0 11px 4px;padding:9px 10px;border-radius:13px;
+  background:var(--sheet-card);border:1px solid var(--sheet-line)}
+.ava{width:30px;height:30px;border-radius:99px;background:#f5a623;color:#16150f;display:grid;
+  place-items:center;font-size:11px;font-weight:900;flex:none}
+.scard .t b{display:block;font-size:10.5px}
+.scard .t span{font-size:8px;color:var(--sheet-sub)}
+.glab{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--sheet-sub);
+  font-weight:900;padding:9px 13px 3px}
+.srow{display:flex;align-items:center;gap:9px;padding:8px 13px;font-size:11.5px;font-weight:600;
+  color:var(--sheet-ink)}
+.srow .ic{width:15px;height:15px;border-radius:4px;border:1.4px solid currentColor;opacity:.55;flex:none}
+.srow .n{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--sheet-sub)}
+.srow .chev{font-size:11px;color:var(--sheet-sub)}
+.sfoot{display:flex;justify-content:space-between;padding:8px 13px 2px;font-size:8.5px;
+  color:var(--sheet-sub)}
+
+/* contrast table */
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #ddd8cf;border-radius:12px;
+  overflow:hidden;font-size:12px;margin-top:4px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid #efede8}
+th{background:#f8f6f2;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#5c5850}
+tr:last-child td{border-bottom:0}
+td.ok{color:#0f7a52;font-weight:800}
+td.bad{color:#b3261a;font-weight:800}
+.rec{background:#fff;border:1px solid #ddd8cf;border-left:4px solid #0f7a52;border-radius:12px;
+  padding:15px 17px;margin-top:10px}
+.rec h3{margin:0 0 8px;font-size:14.5px}
+.rec p{margin:0 0 9px;font-size:12.5px;line-height:1.7;color:#403d36}
+.rec p:last-child{margin:0}
+.rec b{color:#16150f}
+.note{font-size:11.5px;color:#6d685f;line-height:1.6;margin:10px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Brand colour on the chrome</h1>
+  <p class="lede">The page stays white. What changes is the three pieces of furniture you touch constantly:
+    the <b>header</b>, the <b>bottom menu</b>, and the <b>sheet</b> that opens from it. Nothing in the
+    running shop has been touched — this is a picture, exactly as you asked.</p>
+  <p class="lede" style="color:#8a4c08"><b>One rule the colour imposes:</b> white text on
+    <code>#f5a623</code> measures 2.03:1 and is unreadable. Brand-filled chrome must carry
+    <b>near-black text</b> (8.45:1). Every option below follows that rule, which is why the amber
+    surfaces look warm and legible rather than washed out.</p>
+
+  <h2>1 · The three ways</h2>
+  <p class="sub">Same page, same photographs. Only the header, the bottom menu and the sheet differ.</p>
+  <div class="row" id="row-closed"></div>
+
+  <h2>2 · And with the sheet open</h2>
+  <p class="sub">The sheet is the part you asked about most, so judge it here rather than imagining it.
+    Watch what happens to the six rows and the account card when the surface is amber.</p>
+  <div class="row" id="row-open"></div>
+
+  <h2>3 · What the colour costs you</h2>
+  <p class="sub">Only the pairings that actually appear in the preview above.</p>
+  <table>
+    <tr><th>Pairing</th><th>Ratio</th><th>Verdict</th></tr>
+    <tr><td>Near-black ink on amber <code>#f5a623</code></td><td>8.45 : 1</td><td class="ok">Good — use this</td></tr>
+    <tr><td>White on amber <code>#f5a623</code></td><td>2.03 : 1</td><td class="bad">Fails — never</td></tr>
+    <tr><td>Ink on the deeper amber band <code>#e09612</code></td><td>7.44 : 1</td><td class="ok">Good</td></tr>
+    <tr><td>Ink on the amber tint <code>#fff3df</code></td><td>16.67 : 1</td><td class="ok">Excellent</td></tr>
+    <tr><td>Muted grey on the amber tint</td><td>5.06 : 1</td><td class="ok">Good</td></tr>
+    <tr><td>Amber on near-black <code>#16150f</code></td><td>9.02 : 1</td><td class="ok">Good — active pill</td></tr>
+  </table>
+
+  <h2>4 · What I recommend</h2>
+  <div class="rec">
+    <h3>B — amber header and amber bottom menu, white sheet.</h3>
+    <p>You asked for the brand colour on the panel, the sheet and the header, and B gives you exactly that
+      for the two pieces you look at on every screen, while the sheet stays white because it is a
+      <b>list you read</b>, not a surface you recognise. Six rows on amber (option A) is a lot of saturated
+      orange to read small text on, and the count numbers stop standing out. B keeps them.</p>
+    <p>If you want the sheet amber too, <b>A</b> is the honest version of that and it does look confident —
+      just accept that the account card and the counters lose contrast, and that the delivery band and the
+      bottom bar are two amber blocks on the same screen with only a photograph between them.</p>
+    <p><b>C is the safe one.</b> A warm tint instead of full amber: branded, calm, and it keeps the white
+      you just chose almost intact. Choose C if, when you look at A and B, your reaction is "too much
+      orange" — that reaction is worth trusting.</p>
+    <p><b>A detail worth noticing in all three:</b> with an amber header the logo has to invert — a
+      near-black tile with an amber F — because an amber tile on an amber header disappears. That is in
+      the preview already.</p>
+  </div>
+  <p class="note">Nothing has been changed in the shop or the console. Ratios are computed from the exact
+    hex values using the WCAG relative-luminance formula.</p>
+</div>
+
+<template id="tpl-home">
+  <div class="phone"><div class="scr">
+    <div class="hdr">
+      <div class="lg">F</div>
+      <div class="srch">Search products, brands, stores</div>
+      <div class="cbtn">B<i>2</i></div>
+      <div class="cbtn">≡</div>
+    </div>
+    <div class="pagebody">
+    <div class="hero"><img src="../media/demo/hero-main-1600x700.jpg" alt="">
+      <div class="sc"></div>
+      <div class="in"><div class="kick">This week at Ferixas</div>
+        <h3>Everything you need, from people you <em>trust</em></h3></div>
+    </div>
+    <div class="promo"><b>Free delivery over $120</b><span>Orders before 3pm ship today</span></div>
+    <div class="tiles">
+      <div class="tile"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+        <div class="b"><b>4 ITEMS</b><strong>Electronics</strong></div></div>
+      <div class="tile"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+        <div class="b"><b>4 ITEMS</b><strong>Home &amp; Living</strong></div></div>
+    </div>
+    <div class="cards">
+      <div class="card"><img src="../media/demo/headphones-1-900x900.jpg" alt="">
+        <div class="b"><div class="n">WH-1000XM5 Wireless Headphones</div>
+          <div class="p">$379 <s>$429</s></div></div></div>
+      <div class="card"><img src="../media/demo/airfryer-1-900x900.jpg" alt="">
+        <div class="b"><div class="n">AirFryer XXL 7.2L</div>
+          <div class="p">$219 <s>$259</s></div></div></div>
+    </div></div>
+    <div class="bar"><b class="on">Home</b><b>Explore</b><b>Saved</b><b>Cart</b><b>Stores</b></div>
+  </div></div>
+</template>
+
+<template id="tpl-sheet">
+  <div class="phone"><div class="scr">
+    <div class="hdr">
+      <div class="lg">F</div>
+      <div class="srch">Search products, brands, stores</div>
+      <div class="cbtn">B<i>2</i></div>
+      <div class="cbtn">≡</div>
+    </div>
+    <div class="pagebody">
+    <div class="hero" style="height:120px"><img src="../media/demo/hero-main-1600x700.jpg" alt="">
+      <div class="sc"></div>
+      <div class="in"><div class="kick">This week at Ferixas</div>
+        <h3>Everything you need, from people you <em>trust</em></h3></div>
+    </div>
+    <div class="promo"><b>Free delivery over $120</b><span>Orders before 3pm ship today</span></div>
+    <div class="tiles">
+      <div class="tile"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+        <div class="b"><b>4 ITEMS</b><strong>Electronics</strong></div></div>
+      <div class="tile"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+        <div class="b"><b>4 ITEMS</b><strong>Home &amp; Living</strong></div></div>
+    </div>
+    </div>
+    <div class="sheet-wrap"><div class="sheet">
+      <div class="grab"><i></i></div>
+      <div class="shead"><b>Menu</b><span class="sclose">Close</span></div>
+      <div class="scard"><span class="ava">A</span>
+        <span class="t"><b>Account</b><span>Sign in · orders, addresses, saved items</span></span></div>
+      <div class="glab">Shop</div>
+      <div class="srow"><span class="ic"></span>Departments<span class="n">6</span><span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Stores<span class="n">1</span><span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Brands<span class="n">8</span><span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Collections<span class="n">4</span><span class="chev">›</span></div>
+      <div class="glab">Your account</div>
+      <div class="srow"><span class="ic"></span>Overview<span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Orders<span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Wishlist<span class="chev">›</span></div>
+      <div class="sfoot"><span>USD · en</span><span>Ferixas Commerce</span></div>
+    </div></div>
+    <div class="bar"><b>Home</b><b>Explore</b><b>Saved</b><b>Cart</b><b>Stores</b></div>
+  </div></div>
+</template>
+
+<script>
+const OPTIONS = [
+  {key:"t-ambersheet", tagCls:"a", tag:"A", name:"A · amber everywhere",
+   note:"Header, bottom menu and sheet all brand amber. Boldest, and the most orange on one screen."},
+  {key:"t-whitesheet", tagCls:"rec", tag:"my pick", name:"B · amber chrome, white sheet",
+   note:"Brand colour on the header and the menu you use constantly; the sheet stays a readable white list."},
+  {key:"t-tint", tagCls:"c", tag:"C", name:"C · warm tint",
+   note:"A soft amber wash on all three. Branded but calm — the closest to the white you just chose."}
+];
+
+function build(targetId, tplId){
+  const host = document.getElementById(targetId);
+  const tpl = document.getElementById(tplId);
+  OPTIONS.forEach(o => {
+    const col = document.createElement("div");
+    col.className = "col";
+    col.innerHTML =
+      '<div class="cap"><span class="tag '+o.tagCls+'">'+o.tag+'</span>'+
+      '<b>'+o.name+'</b><span>'+o.note+'</span></div>';
+    const node = tpl.content.cloneNode(true);
+    const scr = node.querySelector(".scr");
+    scr.classList.add(o.key);
+    if (tplId === "tpl-sheet") scr.classList.add("has-sheet");
+    col.appendChild(node);
+    host.appendChild(col);
+  });
+}
+build("row-closed", "tpl-home");
+build("row-open", "tpl-sheet");
+</script>
+</body>
+</html>

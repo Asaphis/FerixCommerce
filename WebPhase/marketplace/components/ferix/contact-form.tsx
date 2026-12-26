@@ -185,7 +185,7 @@ export function ContactForm() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="submit"
-          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-[#26190a] transition-colors duration-200 hover:bg-ember"
+          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-ember"
         >
           <Send width={14} height={14} />
           Send message

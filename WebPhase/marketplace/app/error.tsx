@@ -51,7 +51,7 @@ export default function Error({
                 /* if the retry itself fails, stay on this screen */
               }
             }}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-[#26190a] transition-colors duration-200 hover:bg-ember"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-ember"
           >
             <RotateCcw width={15} height={15} strokeWidth={1.8} />
             Try again

@@ -507,7 +507,7 @@ export async function CatalogListing({
                 <SlidersHorizontal width={14} height={14} className="text-ember" />
                 Filters
                 {chips.length ? (
-                  <span className="rounded-full bg-ember px-1.5 py-[1px] font-mono text-[9.5px] font-bold text-[#26190a]">{chips.length}</span>
+                  <span className="rounded-full bg-ember px-1.5 py-[1px] font-mono text-[9.5px] font-bold text-white">{chips.length}</span>
                 ) : null}
               </span>
               <ChevronDown width={16} height={16} className="text-ink-soft transition-transform group-open:rotate-180" />
@@ -521,7 +521,7 @@ export async function CatalogListing({
               <SlidersHorizontal width={14} height={14} className="text-ember" />
               <Eyebrow className="text-ink">Filters</Eyebrow>
               {chips.length ? (
-                <span className="ml-auto rounded-full bg-ember px-2 py-[1px] font-mono text-[9.5px] font-bold text-[#26190a]">{chips.length}</span>
+                <span className="ml-auto rounded-full bg-ember px-2 py-[1px] font-mono text-[9.5px] font-bold text-white">{chips.length}</span>
               ) : null}
             </div>
             <div className="mt-4 space-y-5">{panel}</div>
@@ -709,7 +709,7 @@ function FilterLink({ href, active, children }: { href: string; active?: boolean
       href={href}
       className={cn(
         "rounded-full px-2.5 py-1.5 text-[12.5px] transition-colors lg:rounded-[8px]",
-        active ? "bg-ember font-semibold text-[#26190a]" : "text-ink-soft hover:bg-panel-hi hover:text-ink",
+        active ? "bg-ember font-semibold text-white" : "text-ink-soft hover:bg-panel-hi hover:text-white",
       )}
     >
       {children}

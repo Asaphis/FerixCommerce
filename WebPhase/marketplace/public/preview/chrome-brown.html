@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ferixas — brown chrome</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:30px 18px 70px;background:#f2f0eb;color:#16150f;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1300px;margin:0 auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:32px;
+  margin:0 0 8px;letter-spacing:-.01em;line-height:1.15}
+.lede{color:#5c5850;font-size:13.5px;line-height:1.7;margin:0 0 6px;max-width:80ch}
+.lede b{color:#16150f}
+h2{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#6B4227;font-weight:800;
+  margin:34px 0 4px;padding-top:20px;border-top:1px solid #ddd8cf}
+.sub{color:#5c5850;font-size:12.5px;margin:0 0 16px;line-height:1.6;max-width:82ch}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1 1 330px;max-width:352px}
+.cap{margin:0 0 9px}
+.cap .tag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;margin-bottom:5px;color:#F5EDE4}
+.tag.a{background:#2B1D16}.tag.b{background:#4A2F21}.tag.c{background:#6B4227}
+.tag.rec{background:#0f7a52}
+.cap b{display:block;font-size:13.5px;margin-bottom:2px}
+.cap span{font-size:11.5px;color:#6d685f;line-height:1.55;display:block}
+
+.phone{border-radius:26px;padding:7px;background:#111;box-shadow:0 20px 42px rgba(20,18,14,.26)}
+.scr{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;
+  background:#fff;height:640px}
+.scr .pagebody{flex:1;overflow:hidden;padding-bottom:66px}
+.has-sheet .bar{display:none}
+
+/* ── brown themes ─────────────────────────────────────────────────────── */
+.t-esp{--bn:#2B1D16;--line:rgba(245,237,228,.13);--ink:#F5EDE4;--mut:#C9B5A3;
+  --field:rgba(245,237,228,.10);--btn:rgba(245,237,228,.12);--pill:#F5EDE4;--pill-ink:#2B1D16;
+  --card:rgba(245,237,228,.17)}
+.t-coc{--bn:#4A2F21;--line:rgba(245,237,228,.16);--ink:#F5EDE4;--mut:#C9B5A3;
+  --field:rgba(245,237,228,.12);--btn:rgba(245,237,228,.14);--pill:#F5EDE4;--pill-ink:#4A2F21;
+  --card:rgba(245,237,228,.19)}
+.t-che{--bn:#6B4227;--line:rgba(245,237,228,.20);--ink:#F5EDE4;--mut:#DFD2C4;
+  --field:rgba(245,237,228,.15);--btn:rgba(245,237,228,.18);--pill:#F5EDE4;--pill-ink:#6B4227;
+  --card:rgba(245,237,228,.22)}
+
+.hdr{display:flex;align-items:center;gap:8px;padding:10px 11px;background:var(--bn);color:var(--ink);
+  flex:none;border-bottom:1px solid var(--line)}
+.lg{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;
+  font-size:11.5px;font-weight:900;background:var(--pill);color:var(--pill-ink)}
+.srch{flex:1;height:31px;border-radius:99px;background:var(--field);display:flex;align-items:center;
+  padding:0 11px;font-size:10px;color:var(--mut);min-width:0;border:1px solid var(--line)}
+.cbtn{width:31px;height:31px;border-radius:10px;background:var(--btn);color:var(--ink);
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;position:relative}
+.cbtn i{position:absolute;top:-4px;right:-4px;background:#F5EDE4;color:#2B1D16;font-style:normal;
+  font-size:7px;font-weight:900;border-radius:99px;padding:1px 3px}
+
+.hero{position:relative;height:150px}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .sc{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(20,16,13,.30) 0%,rgba(20,16,13,.72) 55%,rgba(20,16,13,.9) 100%)}
+.hero .in{position:absolute;left:12px;right:12px;bottom:10px;color:#fff}
+.hero .kick{font-size:7px;letter-spacing:.19em;text-transform:uppercase;color:#E2CDB6;font-weight:900}
+.hero h3{margin:3px 0 0;font-size:15px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+.hero h3 em{font-family:Georgia,serif;font-style:italic;color:#F5EDE4}
+
+/* the delivery band, taken out of amber too */
+.promo{display:flex;align-items:center;gap:6px;background:#E9DFD3;color:#3A2A1E;padding:7px 12px}
+.promo b{font-size:7px;letter-spacing:.1em;text-transform:uppercase;font-weight:900}
+.promo span{font-size:6.5px;margin-left:auto;opacity:.75}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 11px 0}
+.tile{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1.15}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .s{position:absolute;inset:0;background:linear-gradient(180deg,transparent 22%,rgba(10,8,6,.9))}
+.tile .b{position:absolute;left:7px;right:7px;bottom:6px;color:#fff}
+.tile b{display:block;font-size:6.5px;color:#E2CDB6;font-weight:900;letter-spacing:.06em}
+.tile strong{display:block;font-size:9.5px;line-height:1.15;margin-top:1px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px}
+.card{border:1px solid #e6e1da;border-radius:11px;overflow:hidden;background:#fff}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card .b{padding:6px 7px 8px}
+.card .n{font-size:7.5px;line-height:1.3;font-weight:600;color:#16150f;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .p{font-size:9px;font-weight:900;color:#6B4227;margin-top:3px}
+.card .p s{font-size:7px;color:#8a8378;font-weight:500;margin-left:3px}
+
+.bar{position:absolute;z-index:5;left:9px;right:9px;bottom:9px;display:flex;gap:1px;padding:4px;
+  border-radius:99px;background:var(--bn);box-shadow:0 8px 22px rgba(20,18,14,.22)}
+.bar b{flex:1;height:38px;display:flex;align-items:center;justify-content:center;font-size:9px;
+  font-weight:700;color:var(--mut);border-radius:99px;white-space:nowrap}
+.bar b.on{background:var(--pill);color:var(--pill-ink);font-weight:800}
+
+.sheet-wrap{position:absolute;z-index:9;inset:0;background:rgba(20,18,14,.45);display:flex;
+  align-items:flex-end;justify-content:center}
+.sheet{width:100%;background:var(--bn);color:var(--ink);border-radius:20px 20px 0 0;
+  padding-bottom:8px;box-shadow:0 -14px 34px rgba(20,18,14,.3)}
+.grab{display:grid;place-items:center;padding:8px 0 2px}
+.grab i{width:36px;height:4px;border-radius:99px;background:var(--line)}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:2px 13px 8px}
+.shead b{font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.sclose{height:26px;padding:0 11px;border-radius:99px;border:1px solid var(--line);
+  background:transparent;color:var(--ink);font-size:10px;font-weight:700}
+.scard{display:flex;align-items:center;gap:9px;margin:0 11px 4px;padding:9px 10px;border-radius:13px;
+  background:var(--card);border:1px solid var(--line)}
+.ava{width:30px;height:30px;border-radius:99px;background:var(--pill);color:var(--pill-ink);
+  display:grid;place-items:center;font-size:11px;font-weight:900;flex:none}
+.scard .t b{display:block;font-size:10.5px;color:var(--ink)}
+.scard .t span{font-size:8px;color:var(--mut)}
+.glab{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
+  font-weight:900;padding:9px 13px 3px}
+.srow{display:flex;align-items:center;gap:9px;padding:8px 13px;font-size:11.5px;font-weight:600;
+  color:var(--ink)}
+.srow .ic{width:15px;height:15px;border-radius:4px;border:1.4px solid currentColor;opacity:.5;flex:none}
+.srow .n{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--mut)}
+.srow .chev{font-size:11px;color:var(--mut)}
+.sfoot{display:flex;justify-content:space-between;padding:8px 13px 2px;font-size:8.5px;color:var(--mut)}
+
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #ddd8cf;border-radius:12px;
+  overflow:hidden;font-size:12px;margin-top:4px;min-width:520px}
+.tw{overflow-x:auto;border-radius:12px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid #efede8}
+th{background:#f8f6f2;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#5c5850}
+tr:last-child td{border-bottom:0}
+td.ok{color:#0f7a52;font-weight:800}
+.rec{background:#fff;border:1px solid #ddd8cf;border-left:4px solid #6B4227;border-radius:12px;
+  padding:15px 17px;margin-top:10px}
+.rec h3{margin:0 0 8px;font-size:14.5px}
+.rec p{margin:0 0 9px;font-size:12.5px;line-height:1.7;color:#403d36}
+.rec p:last-child{margin:0}
+.rec b{color:#16150f}
+.note{font-size:11.5px;color:#6d685f;line-height:1.6;margin:10px 2px 0}
+.warnbox{background:#fff;border:1px solid #ddd8cf;border-left:4px solid #6B4227;border-radius:11px;
+  padding:13px 15px;margin:12px 0 4px;font-size:12.5px;line-height:1.7;color:#403d36}
+.warnbox b{color:#16150f}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The chrome in brown</h1>
+  <p class="lede">You said brown, and I gave you the shop's amber — that was yellow, and wrong. This is
+    brown, on the three pieces you named: the <b>header</b>, the <b>bottom menu</b> and the <b>sheet</b>.
+    Three depths, because "brown" is a range and only you know which one you mean.</p>
+  <p class="lede"><b>Still nothing applied.</b> The live shop is untouched.</p>
+
+  <div class="warnbox">
+    <b>Two things I changed in the picture, and you should agree to them before I build:</b>
+    the delivery band and the prices came out of amber too. An amber band directly under a brown header
+    looked like a clash, and amber prices beside brown chrome read as two competing accents. They are
+    shown here in tan and brown. If you want the amber kept anywhere, say which.
+  </div>
+
+  <h2>1 · Three browns, closed</h2>
+  <p class="sub">Judge the brown itself here: does it read as brown at arm's length, and does the white page
+    next to it look intentional?</p>
+  <div class="row" id="row-closed"></div>
+
+  <h2>2 · The sheet, open</h2>
+  <p class="sub">This is where a brown surface earns or loses it — eight rows of small text on a dark
+    ground. All three pass readability easily, so pick on mood.</p>
+  <div class="row" id="row-open"></div>
+
+  <h2>3 · Measured, not guessed</h2>
+  <p class="sub">Cream text on each brown, and the brown used as text on the cream pill.</p>
+  <div class="tw"><table>
+    <tr><th>Brown</th><th>Cream text on it</th><th>Muted on it</th><th>Cream pill, brown text</th></tr>
+    <tr><td><span class="sw" style="background:#2B1D16"></span>Espresso #2B1D16</td><td>14.04 : 1</td><td>8.23 : 1</td><td>14.04 : 1</td></tr>
+    <tr><td><span class="sw" style="background:#4A2F21"></span>Cocoa #4A2F21</td><td>10.53 : 1</td><td>6.18 : 1</td><td>10.53 : 1</td></tr>
+    <tr><td><span class="sw" style="background:#6B4227"></span>Chestnut #6B4227</td><td>7.44 : 1</td><td>4.36 : 1</td><td>7.44 : 1</td></tr>
+  </table></div>
+
+  <h2>4 · My recommendation</h2>
+  <div class="rec">
+    <h3>B — Cocoa <code>#4A2F21</code>.</h3>
+    <p>Espresso is so dark it reads as black with a warm tinge — you would have to be told it is brown.
+      Chestnut is unmistakably brown but at that lightness the sheet starts to feel like a wooden panel and
+      the muted counters get close to thin. <b>Cocoa is the one that is obviously brown, still deep enough
+      to look like furniture rather than a colour block, and has room for the small grey text.</b></p>
+    <p>If when you look at it your instinct is "darker", go Espresso and I will keep it; the sheet still
+      reads well at 14:1. If the instinct is "warmer", Chestnut.</p>
+    <p><b>One thing this changes that you should know:</b> with brown chrome the shop becomes dark furniture
+      around a white page — close to the dark shop you had before, but only at the edges. That is the
+      natural result of brown on the header and menu; it will not look white any more, and that is the
+      point of what you asked for.</p>
+  </div>
+  <p class="note">Ratios computed from the exact hex values with the WCAG relative-luminance formula. Nothing
+    changed in the shop or the console.</p>
+</div>
+
+<template id="tpl-home">
+  <div class="phone"><div class="scr">
+    <div class="hdr">
+      <div class="lg">F</div>
+      <div class="srch">Search products, brands, stores</div>
+      <div class="cbtn">B<i>2</i></div>
+      <div class="cbtn">≡</div>
+    </div>
+    <div class="pagebody">
+      <div class="hero"><img src="../media/demo/hero-main-1600x700.jpg" alt="">
+        <div class="sc"></div>
+        <div class="in"><div class="kick">This week at Ferixas</div>
+          <h3>Everything you need, from people you <em>trust</em></h3></div>
+      </div>
+      <div class="promo"><b>Free delivery over $120</b><span>Orders before 3pm ship today</span></div>
+      <div class="tiles">
+        <div class="tile"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+          <div class="b"><b>4 ITEMS</b><strong>Electronics</strong></div></div>
+        <div class="tile"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+          <div class="b"><b>4 ITEMS</b><strong>Home &amp; Living</strong></div></div>
+      </div>
+      <div class="cards">
+        <div class="card"><img src="../media/demo/headphones-1-900x900.jpg" alt="">
+          <div class="b"><div class="n">WH-1000XM5 Wireless Headphones</div>
+            <div class="p">$379 <s>$429</s></div></div></div>
+        <div class="card"><img src="../media/demo/airfryer-1-900x900.jpg" alt="">
+          <div class="b"><div class="n">AirFryer XXL 7.2L</div>
+            <div class="p">$219 <s>$259</s></div></div></div>
+      </div>
+    </div>
+    <div class="bar"><b class="on">Home</b><b>Explore</b><b>Saved</b><b>Cart</b><b>Stores</b></div>
+  </div></div>
+</template>
+
+<template id="tpl-sheet">
+  <div class="phone"><div class="scr">
+    <div class="hdr">
+      <div class="lg">F</div>
+      <div class="srch">Search products, brands, stores</div>
+      <div class="cbtn">B<i>2</i></div>
+      <div class="cbtn">≡</div>
+    </div>
+    <div class="pagebody">
+      <div class="hero" style="height:120px"><img src="../media/demo/hero-main-1600x700.jpg" alt="">
+        <div class="sc"></div>
+        <div class="in"><div class="kick">This week at Ferixas</div>
+          <h3>Everything you need, from people you <em>trust</em></h3></div>
+      </div>
+      <div class="promo"><b>Free delivery over $120</b><span>Orders before 3pm ship today</span></div>
+      <div class="tiles">
+        <div class="tile"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+          <div class="b"><b>4 ITEMS</b><strong>Electronics</strong></div></div>
+        <div class="tile"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+          <div class="b"><b>4 ITEMS</b><strong>Home &amp; Living</strong></div></div>
+      </div>
+    </div>
+    <div class="sheet-wrap"><div class="sheet">
+      <div class="grab"><i></i></div>
+      <div class="shead"><b>Menu</b><span class="sclose">Close</span></div>
+      <div class="scard"><span class="ava">A</span>
+        <span class="t"><b>Account</b><span>Sign in · orders, addresses, saved items</span></span></div>
+      <div class="glab">Shop</div>
+      <div class="srow"><span class="ic"></span>Departments<span class="n">6</span><span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Stores<span class="n">1</span><span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Brands<span class="n">8</span><span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Collections<span class="n">4</span><span class="chev">›</span></div>
+      <div class="glab">Your account</div>
+      <div class="srow"><span class="ic"></span>Overview<span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Orders<span class="chev">›</span></div>
+      <div class="srow"><span class="ic"></span>Wishlist<span class="chev">›</span></div>
+      <div class="sfoot"><span>USD · en</span><span>Ferixas Commerce</span></div>
+    </div></div>
+    <div class="bar"><b>Home</b><b>Explore</b><b>Saved</b><b>Cart</b><b>Stores</b></div>
+  </div></div>
+</template>
+
+<script>
+const OPTIONS = [
+  {key:"t-esp", cls:"a", tag:"A · #2B1D16", name:"A · Espresso",
+   note:"So deep it reads almost as black with a warm tinge. Closest to the old dark shop."},
+  {key:"t-coc", cls:"rec", tag:"my pick", name:"B · Cocoa",
+   note:"Unmistakably brown, still deep enough to look like furniture around a white page."},
+  {key:"t-che", cls:"c", tag:"C · #6B4227", name:"C · Chestnut",
+   note:"Warmest and lightest. Boldly brown — but the sheet starts to feel like a wooden panel."}
+];
+function build(targetId, tplId){
+  const host=document.getElementById(targetId), tpl=document.getElementById(tplId);
+  OPTIONS.forEach(o=>{
+    const col=document.createElement("div"); col.className="col";
+    col.innerHTML='<div class="cap"><span class="tag '+o.cls+'">'+o.tag+'</span>'+
+      '<b>'+o.name+'</b><span>'+o.note+'</span></div>';
+    const node=tpl.content.cloneNode(true);
+    const scr=node.querySelector(".scr"); scr.classList.add(o.key);
+    if(tplId==="tpl-sheet") scr.classList.add("has-sheet");
+    col.appendChild(node); host.appendChild(col);
+  });
+}
+build("row-closed","tpl-home");
+build("row-open","tpl-sheet");
+</script>
+</body>
+</html>

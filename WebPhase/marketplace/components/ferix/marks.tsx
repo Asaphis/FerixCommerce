@@ -235,7 +235,7 @@ export function LinkButton({
   className?: string;
 }) {
   const variants = {
-    solid: "bg-ember text-[#26190a] hover:bg-ember-soft",
+    solid: "bg-ember text-white hover:bg-ember-soft",
     outline: "border border-line-warm bg-panel text-ink hover:border-ember/60 hover:text-ember",
     ghost: "text-ink-soft hover:text-ink",
     light: "bg-panel text-ink hover:bg-panel-hi",

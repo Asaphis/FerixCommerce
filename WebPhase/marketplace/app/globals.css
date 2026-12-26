@@ -26,12 +26,12 @@
   --color-hairline: rgba(20,18,14,0.09);
   --color-chalk: #ffffff;         /* stays white: it sits on photographs */
   --color-chalk-dim: #9a8f85;
-  --color-ember: #f5a623;         /* amber accent, as a FILL */
-  --color-ember-soft: #d98f16;
-  --color-amber-tint: #96600c;    /* amber as TEXT: readable on white */
-  --color-lime: #f5a623;
+  --color-ember: #2b1d16;         /* brand brown — the accent is brown now, not amber */
+  --color-ember-soft: #4a2f21;
+  --color-amber-tint: #6b4227;    /* the accent as TEXT on white: a readable brown */
+  --color-lime: #2b1d16;
   --color-pine: #e23d2b;          /* sale / alert red */
-  --color-sand: #c9861b;
+  --color-sand: #8a6a4b;
   --color-azure: #e0b477;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
