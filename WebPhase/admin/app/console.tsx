@@ -40,7 +40,10 @@ export function useData(path: string | null) {
       setData(next);
       setError("");
     } catch (err: any) {
-      setError(err?.message || "Could not load that");
+      const raw = String(err?.message || "");
+      setError(/failed to fetch|networkerror|load failed/i.test(raw)
+        ? "The console could not reach the server. Check your connection, then try again."
+        : raw || "Could not load that");
     } finally {
       setLoading(false);
     }
@@ -60,11 +63,16 @@ function Loading({ label = "Loading…" }: { label?: string }) {
     </div>
   );
 }
-function Failed({ message }: { message: string }) {
+function Failed({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="empty">
       <b>That did not load</b>
       {message}
+      {onRetry ? (
+        <div style={{ marginTop: 12 }}>
+          <button className="btn ghost sm" onClick={onRetry}>Try again</button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -172,7 +180,7 @@ function Home({ go }: { go: (route: string) => void }) {
           <div className="ch"><h2>Your shop&apos;s pages</h2>
             <button className="btn ghost sm" onClick={() => go("pages")}>All pages</button></div>
           <div className="cb tight">
-            {pages.loading ? <Loading /> : pages.error ? <Failed message={pages.error} /> :
+            {pages.loading ? <Loading /> : pages.error ? <Failed message={pages.error} onRetry={pages.reload} /> :
               (pages.data?.pages || []).slice(0, 6).map((p: any) => (
                 <button key={p.id} className="row" onClick={() => go("page/" + p.id)}>
                   <div className="t">
@@ -241,7 +249,7 @@ function Pages({ go }: { go: (route: string) => void }) {
 
       <div className="card">
         <div className="cb tight">
-          {pages.loading ? <Loading /> : pages.error ? <Failed message={pages.error} /> :
+          {pages.loading ? <Loading /> : pages.error ? <Failed message={pages.error} onRetry={pages.reload} /> :
             (pages.data?.pages || []).length === 0 ? (
               <div className="empty"><b>No pages yet</b>Create one to begin.</div>
             ) : (pages.data.pages || []).map((p: any) => (
@@ -301,7 +309,7 @@ function Photos() {
 
       <div className="card">
         <div className="cb">
-          {media.loading ? <Loading /> : media.error ? <Failed message={media.error} /> :
+          {media.loading ? <Loading /> : media.error ? <Failed message={media.error} onRetry={media.reload} /> :
             assets.length === 0 ? (
               <div className="empty"><b>Nothing uploaded yet</b>
                 Your demo pictures still live at /media/demo. Anything you upload lands here.</div>
@@ -367,7 +375,7 @@ function Departments() {
         </div>
         <button className="btn dark" onClick={create}>+ New department</button>
       </div>
-      {cats.loading ? <Loading /> : cats.error ? <Failed message={cats.error} /> : (
+      {cats.loading ? <Loading /> : cats.error ? <Failed message={cats.error} onRetry={cats.reload} /> : (
         <div className="tiles">
           {(cats.data?.categories || []).map((c: any) => (
             <div key={c.id} className="tile">
@@ -416,7 +424,7 @@ function Brands() {
         </div>
         <button className="btn dark" onClick={create}>+ New brand</button>
       </div>
-      {brands.loading ? <Loading /> : brands.error ? <Failed message={brands.error} /> : (
+      {brands.loading ? <Loading /> : brands.error ? <Failed message={brands.error} onRetry={brands.reload} /> : (
         <div className="tiles">
           {(brands.data?.brands || []).map((b: any) => (
             <div key={b.id} className="tile">
@@ -483,7 +491,7 @@ function Products() {
 
       <div className="card">
         <div className="cb tight">
-          {list.loading ? <Loading /> : list.error ? <Failed message={list.error} /> :
+          {list.loading ? <Loading /> : list.error ? <Failed message={list.error} onRetry={list.reload} /> :
             products.map((p: any) => (
               <button key={p.id} className="row" onClick={() => edit(p)}>
                 <img src={pic(p.image)} alt="" />
@@ -539,7 +547,7 @@ function Orders() {
       </div>
       <div className="card">
         <div className="cb tight">
-          {orders.loading ? <Loading /> : orders.error ? <Failed message={orders.error} /> :
+          {orders.loading ? <Loading /> : orders.error ? <Failed message={orders.error} onRetry={orders.reload} /> :
             rows.length === 0 ? (
               <div className="empty"><b>No orders yet</b>They appear here the moment someone buys.</div>
             ) : rows.map((o: any) => (
@@ -595,7 +603,7 @@ function Switches() {
       </div>
       <div className="card">
         <div className="cb tight">
-          {toggles.loading ? <Loading /> : toggles.error ? <Failed message={toggles.error} /> :
+          {toggles.loading ? <Loading /> : toggles.error ? <Failed message={toggles.error} onRetry={toggles.reload} /> :
             rows.map((row: any) => (
               <div key={row.key} className="row" style={{ cursor: "default" }}>
                 <div className="t"><b>{row.label}</b>
@@ -627,6 +635,7 @@ export default function Console() {
   const [signedIn, setSignedIn] = useState(false);
   const [route, setRoute] = useState("home");
   const [toast, setToast] = useState<{ text: string; bad: boolean } | null>(null);
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
     setSignedIn(!!A.getToken());
@@ -695,6 +704,39 @@ export default function Console() {
         </aside>
         <main className="main">{body}</main>
       </div>
+
+      <nav className="tabbar">
+        {[["home", "Home", "⌂"], ["pages", "Pages", "▢"], ["media", "Photos", "▧"],
+          ["products", "Products", "◫"], ["menu", "Menu", "☰"]].map(([key, label, icon]) => (
+          <button key={key} className={active === key ? "on" : ""}
+            onClick={() => (key === "menu" ? setMenu(true) : go(key))}>
+            <i>{icon}</i>{label}
+          </button>
+        ))}
+      </nav>
+
+      {menu ? (
+        <Sheet title="Everything in the console" onClose={() => setMenu(false)}>
+          {NAV.map(([group, items]) => (
+            <div key={group} style={{ marginBottom: 12 }}>
+              <div className="label">{group}</div>
+              <div className="menugrid">
+                {items.map(([key, label, icon]) => (
+                  <button key={key} className={"nav " + (active === key ? "on" : "")}
+                    onClick={() => { setMenu(false); go(key); }}>
+                    <span style={{ width: 16, textAlign: "center" }}>{icon}</span>
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button className="btn ghost full" style={{ marginTop: 4 }}
+            onClick={() => { setMenu(false); A.clearToken(); setSignedIn(false); }}>
+            Sign out
+          </button>
+        </Sheet>
+      ) : null}
 
       {toast ? <div className={"toast " + (toast.bad ? "bad" : "")}>{toast.text}</div> : null}
     </ToastCtx.Provider>

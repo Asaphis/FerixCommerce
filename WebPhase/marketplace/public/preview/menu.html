@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ferixas Console — the menu</title>
+<style>
+:root{
+  --bg:#f3f5f0; --card:#fff; --line:#e4e8dd; --line2:#eef1e9;
+  --ink:#111310; --muted:#6d7466; --dim:#9aa294; --mint:#22c98a; --mint2:#0fae74;
+  --sh:0 1px 2px rgba(17,19,16,.04),0 8px 24px rgba(17,19,16,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f6f8f3,#eef1eb);color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.5;padding:26px 18px 60px}
+h1{font-size:22px;letter-spacing:-.03em;margin:0 0 4px}
+.lede{color:var(--muted);font-size:13px;margin:0 0 22px;max-width:70ch}
+.stage{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.col{flex:1 1 340px;max-width:390px}
+.col.wide{flex:1 1 560px;max-width:640px}
+.colcap{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.colcap b{font-size:12.5px}
+.colcap span{font-size:11.5px;color:var(--muted)}
+
+/* phone */
+.phone{background:#0d0f0c;border-radius:26px;padding:8px;box-shadow:0 26px 60px rgba(17,19,16,.22)}
+.screen{background:var(--bg);border-radius:20px;overflow:hidden;position:relative;height:660px;
+  display:flex;flex-direction:column}
+.bar{height:54px;display:flex;align-items:center;gap:9px;padding:0 12px;background:rgba(255,255,255,.94);
+  border-bottom:1px solid var(--line);flex:none}
+.logo{width:27px;height:27px;border-radius:9px;background:#111;color:#fff;display:grid;
+  place-items:center;font-size:12px;font-weight:800}
+.name{font-weight:750;font-size:13.5px}
+.grow{flex:1}
+.pill{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#fff;
+  font-size:11.5px;font-weight:700;display:inline-flex;align-items:center}
+.av{width:28px;height:28px;border-radius:50%;background:#111;color:#fff;display:grid;
+  place-items:center;font-size:10px;font-weight:800}
+.scroll{flex:1;overflow:auto;padding:12px 12px 92px}
+.h{font-size:19px;font-weight:800;letter-spacing:-.025em;margin:0 0 3px}
+.sub{font-size:12px;color:var(--muted);margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);
+  overflow:hidden;margin-bottom:10px}
+.card h3{margin:0;font-size:12.5px;padding:11px 13px;border-bottom:1px solid var(--line2)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line2);font-size:12.4px}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:12.4px}
+.row .t span{font-size:10.8px;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;padding:9px 13px;border-bottom:1px dashed var(--line2);font-size:12.3px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:700}
+
+/* the bottom bar */
+.tabbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;background:rgba(255,255,255,.97);
+  border:1px solid var(--line);border-radius:99px;padding:5px;box-shadow:0 12px 30px rgba(17,19,16,.16);
+  backdrop-filter:blur(14px)}
+.tabbar button{flex:1;height:46px;border-radius:99px;display:grid;place-items:center;gap:1px;
+  border:0;background:none;font:inherit;color:#7b8275;font-size:8.8px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.04em;cursor:pointer;transition:.15s}
+.tabbar button.on{background:#111;color:#fff}
+.tabbar i{font-style:normal;font-size:14px;line-height:1}
+
+/* the menu sheet */
+.scrim{position:absolute;inset:0;background:rgba(17,19,16,.42);opacity:0;pointer-events:none;
+  transition:.2s;z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;
+  padding:16px 14px calc(16px + env(safe-area-inset-bottom));transform:translateY(102%);
+  transition:transform .26s cubic-bezier(.32,.72,0,1);z-index:6;max-height:88%;overflow:auto}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:translateY(0)}
+.sheet h2{margin:0 0 12px;font-size:15px;letter-spacing:-.015em}
+.grp{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800;margin:12px 0 5px}
+.mi{display:flex;align-items:center;gap:10px;height:44px;padding:0 11px;border-radius:11px;
+  font-size:13px;font-weight:650;color:#3c4437;cursor:pointer}
+.mi:hover{background:#f2f7ef}
+.mi.on{background:#111;color:#fff}
+.mi i{font-style:normal;width:16px;text-align:center;font-size:12px}
+.mi .n{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--mint2)}
+.mi.on .n{color:#7ff0b4}
+.out{margin-top:14px;height:40px;border-radius:99px;border:1px solid var(--line);background:#fff;
+  width:100%;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+
+/* desktop */
+.desk{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.dbar{height:52px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid var(--line)}
+.dwrap{display:grid;grid-template-columns:190px 1fr;min-height:420px}
+.dside{border-right:1px solid var(--line);padding:12px 8px}
+.dgrp{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:800;
+  padding:0 9px;margin:10px 0 4px}
+.dnav{display:flex;align-items:center;gap:8px;height:32px;padding:0 9px;border-radius:9px;
+  font-size:12px;font-weight:640;color:#5c6357;cursor:pointer}
+.dnav:hover{background:#f1f6ee}
+.dnav.on{background:#111;color:#fff}
+.dmain{padding:16px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:99px;
+  background:#e7f9ef;color:#0b7a52;font-size:9px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.05em;margin-left:6px}
+@media(max-width:800px){ .col.wide{display:none} }
+</style>
+</head>
+<body>
+
+<h1>The menu</h1>
+<p class="lede">This is how you move around the console. On a phone it is a bar at the bottom your thumb
+can reach, plus one sheet holding everything. On a computer the same list sits down the left side.
+Tap <b>Menu</b> in the phone below.</p>
+
+<div class="stage">
+
+  <div class="col">
+    <div class="colcap"><b>On a phone</b><span>bar at the bottom + full menu sheet</span></div>
+    <div class="phone">
+      <div class="screen" id="scr">
+        <div class="bar">
+          <div class="logo">F</div><div class="name">Ferixas</div>
+          <div class="grow"></div>
+          <div class="pill">Sign out</div><div class="av">AS</div>
+        </div>
+
+        <div class="scroll">
+          <p class="h">Home</p>
+          <p class="sub">Four places you can be — plus Menu for everything else.</p>
+
+          <div class="card">
+            <h3>Your shop's pages</h3>
+            <div class="row"><div class="t"><b>Homepage</b><span>9 sections · published</span></div><div>Open ›</div></div>
+            <div class="row"><div class="t"><b>Explore &amp; search</b><span>0 sections · published</span></div><div>Open ›</div></div>
+            <div class="row"><div class="t"><b>About</b><span>0 sections · published</span></div><div>Open ›</div></div>
+          </div>
+
+          <div class="card">
+            <h3>What the shop is set to</h3>
+            <div class="kv"><span class="k">Currency</span><span class="v">USD</span></div>
+            <div class="kv"><span class="k">Tax added at checkout</span><span class="v">7.5%</span></div>
+            <div class="kv"><span class="k">Free delivery from</span><span class="v">$120.00</span></div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <button class="on"><i>⌂</i>Home</button>
+          <button><i>▢</i>Pages</button>
+          <button><i>▧</i>Photos</button>
+          <button><i>◫</i>Products</button>
+          <button id="menuBtn"><i>☰</i>Menu</button>
+        </div>
+
+        <div class="scrim" id="scrim"></div>
+        <div class="sheet" id="sheet">
+          <h2>Everything in the console</h2>
+
+          <div class="grp">The shop</div>
+          <div class="mi on"><i>⌂</i>Home</div>
+          <div class="mi"><i>▢</i>Pages<span class="n">12</span></div>
+          <div class="mi"><i>▧</i>Photos</div>
+
+          <div class="grp">Selling</div>
+          <div class="mi"><i>◫</i>Products</div>
+          <div class="mi"><i>▦</i>Departments</div>
+          <div class="mi"><i>◍</i>Brands</div>
+          <div class="mi"><i>▤</i>Orders<span class="n">4</span></div>
+
+          <div class="grp">Settings</div>
+          <div class="mi"><i>⚙</i>On / off switches</div>
+
+          <button class="out">Sign out</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">Four shortcuts stay one tap away. Everything else is behind <b>Menu</b>, grouped the
+      same way every time, so you are never hunting for a page.</p>
+  </div>
+
+  <div class="col wide">
+    <div class="colcap"><b>On a computer</b><span>the same list, down the side</span><span class="tag">no menu button needed</span></div>
+    <div class="desk">
+      <div class="dbar">
+        <div class="logo">F</div><div class="name">Ferixas</div>
+        <div class="grow"></div><div class="pill">Sign out</div><div class="av">AS</div>
+      </div>
+      <div class="dwrap">
+        <div class="dside">
+          <div class="dgrp">The shop</div>
+          <div class="dnav on">⌂ Home</div>
+          <div class="dnav">▢ Pages</div>
+          <div class="dnav">▧ Photos</div>
+          <div class="dgrp">Selling</div>
+          <div class="dnav">◫ Products</div>
+          <div class="dnav">▦ Departments</div>
+          <div class="dnav">◍ Brands</div>
+          <div class="dnav">▤ Orders</div>
+          <div class="dgrp">Settings</div>
+          <div class="dnav">⚙ On / off switches</div>
+        </div>
+        <div class="dmain">
+          <p class="h">Home</p>
+          <p class="sub">Four places you can be — plus Menu for everything else.</p>
+          <div class="card">
+            <h3>Your shop's pages</h3>
+            <div class="row"><div class="t"><b>Homepage</b><span>9 sections · published</span></div><div>Open ›</div></div>
+            <div class="row"><div class="t"><b>Explore &amp; search</b><span>0 sections · published</span></div><div>Open ›</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Same words in both places. Nothing on a phone is hidden from a computer, and nothing
+      on a computer is missing on a phone.</p>
+  </div>
+
+</div>
+
+<script>
+  const scr = document.getElementById("scr");
+  document.getElementById("menuBtn").onclick = () => scr.classList.add("open");
+  document.getElementById("scrim").onclick = () => scr.classList.remove("open");
+  document.querySelectorAll(".sheet .mi").forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll(".sheet .mi").forEach(x => x.classList.remove("on"));
+      el.classList.add("on");
+      setTimeout(() => scr.classList.remove("open"), 190);
+    };
+  });
+</script>
+</body>
+</html>

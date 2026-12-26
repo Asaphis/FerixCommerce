@@ -285,7 +285,24 @@ img{display:block}
   .ed .pane:nth-child(3){order:3}
   .head{gap:8px}
   .head > div{flex:1 1 100%}
-  .head .btn{flex:1 1 auto}
+  .head .btn{flex:0 0 auto}
+  .head > div:last-child{margin-left:auto}
   .vp-body{max-height:34vh}
   .drawer{max-width:none;top:auto;height:88dvh;border-radius:18px 18px 0 0}
+}
+
+/* ── the menu, on a phone ── */
+.tabbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:45;display:none;background:rgba(255,255,255,.97);border:1px solid var(--line);
+  border-radius:99px;padding:5px;box-shadow:0 12px 30px rgba(17,19,16,.16);
+  backdrop-filter:blur(14px)}
+.tabbar button{flex:1;height:46px;border-radius:99px;display:grid;place-items:center;gap:1px;
+  font-size:8.8px;font-weight:800;color:#7b8275;text-transform:uppercase;letter-spacing:.04em}
+.tabbar button.on{background:#111;color:#fff}
+.tabbar i{font-style:normal;font-size:14px;line-height:1}
+.menugrid{display:grid;grid-template-columns:1fr;gap:4px}
+.menugrid .nav{height:44px}
+@media(max-width:1079px){
+  .tabbar{display:flex}
+  .main{padding-bottom:104px}
 }

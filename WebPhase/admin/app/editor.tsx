@@ -191,7 +191,7 @@ function Field({ field, section, onChange }: {
     return (
       <div className="field">
         <label>{field.label}</label>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
           <input type="color" value={value || "#ffffff"} onChange={(e) => onChange(field.key, e.target.value)}
             style={{ width: 44, height: 38, border: "1px solid var(--line)", borderRadius: 10, background: "#fff" }} />
           <input className="input" value={value || ""} onChange={(e) => onChange(field.key, e.target.value)} />
@@ -356,7 +356,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
           />
           <p>{sections.length} sections · changes are live once you save</p>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
           <button className="btn ghost" onClick={() => setAdding(true)}>+ Section</button>
           <button className="btn dark" onClick={save} disabled={saving || !dirty}>
             {saving ? <span className="spin" /> : null}
