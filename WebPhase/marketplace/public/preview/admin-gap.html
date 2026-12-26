@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ferixas admin — what exists, what's missing, what waits</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:26px 18px 70px;background:#f3f1ec;color:#16150f;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:30px;
+  margin:0 0 8px;letter-spacing:-.01em;line-height:1.15}
+.lede{color:#5c5850;font-size:13px;line-height:1.7;margin:0 0 6px;max-width:80ch}
+.lede b{color:#16150f}
+h2{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#0f7a52;font-weight:800;
+  margin:30px 0 4px;padding-top:18px;border-top:1px solid #ddd8cf}
+h2:first-of-type{border-top:0;padding-top:0}
+.sub{color:#5c5850;font-size:12.5px;margin:0 0 12px;line-height:1.6;max-width:82ch}
+table{width:100%;border-collapse:collapse;min-width:560px;background:#fff;border:1px solid #ddd8cf;
+  border-radius:11px;overflow:hidden;margin:0 0 6px;font-size:12.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #efede8;vertical-align:top}
+th{background:#f8f6f2;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#5c5850;font-weight:800}
+tr:last-child td{border-bottom:0}
+td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#4a4740}
+.pill{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;white-space:nowrap}
+.p-done{background:#d9f2e2;color:#0a5c3c}
+.p-ready{background:#dbeafe;color:#12457e}
+.p-gap{background:#fde8cc;color:#8a4c08}
+.p-defer{background:#ece9e3;color:#5f5a50}
+.num{font-variant-numeric:tabular-nums;color:#5c5850}
+.callout{background:#fff;border:1px solid #ddd8cf;border-left:4px solid #0f7a52;border-radius:11px;
+  padding:14px 16px;margin:10px 0 4px;font-size:13px;line-height:1.7;color:#3a3831}
+.callout b{color:#16150f}
+.warn{border-left-color:#d99b12;background:#fffaef}
+.warn b{color:#6b4a06}
+ol{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.85;color:#3a3831}
+ol b{color:#16150f}
+.two{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;background:#fff;border:1px solid #ddd8cf;border-radius:11px;padding:12px 13px}
+.stat .k{font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:#8a8378;font-weight:800}
+.stat .v{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .d{font-size:10.5px;color:#6d685f;margin-top:1px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 6px;border-radius:11px}
+.tscroll table{margin:0}
+.swipe{font-size:10px;color:#8a8378;margin:0 0 6px}
+@media(min-width:640px){.swipe{display:none}}
+code{background:#f0eee9;padding:1px 4px;border-radius:4px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The console: what is built, what is only waiting for a screen</h1>
+  <p class="lede">I read the running code rather than guessing. The short version: <b>almost all of
+    what you asked for already exists in the server</b> — the users table, the audit log, the error log, the
+    toggles, the refunds, the blocking, the password resets, the "see what they see" mode. What is missing
+    is the <b>screens in the console</b>. That is a very different, much cheaper job than building a second
+    app from scratch.</p>
+
+  <div class="two" style="margin:14px 0 4px">
+    <div class="stat"><div class="k">Admin endpoints</div><div class="v">95</div><div class="d">already serving</div></div>
+    <div class="stat"><div class="k">Wired into the console</div><div class="v">13</div><div class="d">that the UI calls</div></div>
+    <div class="stat"><div class="k">Audit events</div><div class="v">72</div><div class="d">recorded, unread by any screen</div></div>
+    <div class="stat"><div class="k">Shopper accounts</div><div class="v">0</div><div class="d">nothing to manage yet</div></div>
+  </div>
+
+  <h2>1 · The twelve management features</h2>
+  <p class="sub">Column three is what matters: is the <em>capability</em> there, and is there a screen for it.
+    Every one of these is a page that is missing, not a system that is missing.</p>
+  <div class="tscroll"><p class="swipe">Swipe a table sideways to see all its columns →</p>
+  <table>
+    <tr><th>#</th><th>Feature</th><th>Server</th><th>Screen</th><th>Where the data lives</th></tr>
+    <tr><td class="num">1</td><td>Every user, with name and email</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">users — name, email</td></tr>
+    <tr><td class="num">2</td><td>Date each user signed up</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">users.created_at</td></tr>
+    <tr><td class="num">3</td><td>Last login time</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">users.last_login_at</td></tr>
+    <tr><td class="num">4</td><td>Which plan each user is on</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">users.plan + plan endpoint</td></tr>
+    <tr><td class="num">5</td><td>Search to find any user</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">query on the users list</td></tr>
+    <tr><td class="num">6</td><td>See what they see, read-only</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">impersonations, start + end</td></tr>
+    <tr><td class="num">7</td><td>Send a password reset</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">password_resets</td></tr>
+    <tr><td class="num">8</td><td>Refund a user</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">refunds</td></tr>
+    <tr><td class="num">9</td><td>Block a user's account</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">users.is_blocked, blocked_reason</td></tr>
+    <tr><td class="num">10</td><td>Error log, and which user caused it</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">error_logs</td></tr>
+    <tr><td class="num">11</td><td>Switches to turn features off</td><td><span class="pill p-done">works</span></td><td><span class="pill p-done">built</span></td><td class="mono">feature_toggles — live now</td></tr>
+    <tr><td class="num">12</td><td>Audit log of every admin change, with time</td><td><span class="pill p-ready">ready</span></td><td><span class="pill p-gap">missing</span></td><td class="mono">audit_logs — 72 events already</td></tr>
+  </table></div>
+  <div class="callout">
+    <b>Eleven of the twelve are a screen away.</b> The switches already work end to end. The audit log is
+    already recording real events — the last one is a page save at 14:36, with the actor, the target and the
+    time. Nothing is reading it yet, so you cannot see it.
+  </div>
+
+  <h2>2 · The pages you had, against the pages you have</h2>
+  <p class="sub">The old console is preserved in the repository under the tag <code>console-v1-final</code>,
+    so this is a comparison of real files, not memory. Twenty-two screens became eight.</p>
+  <div class="tscroll"><table>
+    <tr><th>Page</th><th>Old console</th><th>Now</th><th>Verdict</th></tr>
+    <tr><td>Overview</td><td>yes</td><td>Home</td><td><span class="pill p-done">kept</span></td></tr>
+    <tr><td>CMS pages, sections, section editor</td><td>yes</td><td>Pages</td><td><span class="pill p-done">kept, rebuilt</span></td></tr>
+    <tr><td>Media</td><td>yes</td><td>Photos</td><td><span class="pill p-gap">keep, rename to Library</span></td></tr>
+    <tr><td>Products: list, create, edit</td><td>yes</td><td>list + price/stock only</td><td><span class="pill p-gap">form is missing</span></td></tr>
+    <tr><td>Departments</td><td>yes</td><td>yes</td><td><span class="pill p-done">kept</span></td></tr>
+    <tr><td>Brands</td><td>yes</td><td>yes</td><td><span class="pill p-done">kept</span></td></tr>
+    <tr><td>Orders</td><td>yes</td><td>yes</td><td><span class="pill p-done">kept</span></td></tr>
+    <tr><td>Settings, feature switches</td><td>yes</td><td>On / off switches</td><td><span class="pill p-done">kept</span></td></tr>
+    <tr><td>Users, and a page per user</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Team / staff accounts</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Audit log</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Analytics</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Payments</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Payouts</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Review queue, approve or reject a product</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Promotions and flash sales</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Collections</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Banners and adverts</td><td>yes</td><td>—</td><td><span class="pill p-gap">build now</span></td></tr>
+    <tr><td>Error log</td><td>—</td><td>—</td><td><span class="pill p-ready">new, twelve</span></td></tr>
+    <tr><td>Sellers / merchants, and a page per seller</td><td>yes</td><td>—</td><td><span class="pill p-defer">defer — seller phase</span></td></tr>
+    <tr><td>Seller profile requests</td><td>yes</td><td>—</td><td><span class="pill p-defer">defer — seller phase</span></td></tr>
+    <tr><td>Sign in</td><td>yes</td><td>yes</td><td><span class="pill p-done">kept</span></td></tr>
+  </table></div>
+  <div class="callout warn">
+    <b>Two are deliberately not on the build list.</b> Sellers and seller profile requests belong to the
+    seller phase, the same one you said to leave for later. Everything else in that table is single-tenant
+    shop work and can be built without a seller account existing.
+  </div>
+
+  <h2>3 · The product form, field by field</h2>
+  <p class="sub">This is the sharpest gap in the whole console. The old form had twenty-five fields. The
+    current screen edits two. The server already validates and stores <b>all twenty-five</b>.</p>
+  <div class="tscroll"><table>
+    <tr><th>Field</th><th>Old form</th><th>Server accepts</th><th>Console now</th></tr>
+    <tr><td>Title</td><td>yes</td><td>required</td><td><span class="pill p-gap">read only</span></td></tr>
+    <tr><td>Slug, the web address</td><td>yes</td><td>auto from title</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Price</td><td>yes</td><td>yes</td><td><span class="pill p-done">editable</span></td></tr>
+    <tr><td>Compare-at price, the struck-through one</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Stock</td><td>yes</td><td>yes</td><td><span class="pill p-done">editable</span></td></tr>
+    <tr><td>Low-stock warning level</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>SKU, your own code</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Status: draft, in review, approved, archived</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Department / category</td><td>yes</td><td>validated against the list</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Brand</td><td>yes</td><td>validated against the list</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Collections</td><td>yes</td><td>validated against the list</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Tags</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Description</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Bullet points</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Images, more than one, ordered</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Variants: size, colour, each with its own price and stock</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Featured on the shop</td><td>—</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Shipping amount</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Shipping origin</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Estimated delivery days</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Package weight</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Package dimensions</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>SEO title</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>SEO description</td><td>yes</td><td>yes</td><td><span class="pill p-gap">missing</span></td></tr>
+    <tr><td>Which seller owns it</td><td>yes</td><td>yes</td><td><span class="pill p-defer">hidden until sellers exist</span></td></tr>
+  </table></div>
+  <div class="callout">
+    <b>You cannot add a product in the console at all.</b> The Products page lists what is already there and
+    lets you change a price and a stock number. Creating one, writing a description, attaching photographs,
+    making variants — there is no screen, even though the server has been waiting for exactly those fields.
+  </div>
+
+  <h2>4 · The three smaller things you asked for</h2>
+  <div class="tscroll"><table>
+    <tr><th>Ask</th><th>Where it stands</th></tr>
+    <tr><td>Photos becomes <b>Library</b>, holding banners, images, video, logos and icons, with multi-upload,
+      reuse, and picking from the library when you add a product</td>
+      <td>The server takes one file at a time. Reuse and pick-from-library need a new browse screen and an
+        "attach from library" step inside the product form. Straightforward, but it is a build, not a rename.</td></tr>
+    <tr><td>The sheet should highlight the current page in <b>black</b>, the way the bottom bar does</td>
+      <td>Correct today it uses a pale green tint. One rule. I have deliberately not touched it, because you
+        said not to change anything yet.</td></tr>
+    <tr><td>Rearrange the bottom bar</td>
+      <td>Not started, because it depends on which pages end up existing after the list above is settled.</td></tr>
+  </table></div>
+
+  <h2>5 · Locking it to you</h2>
+  <p class="sub">Right now the console is protected by a sign-in, and nothing else. Every admin request needs
+    a staff session with a role and a permission, and there is exactly one staff account — yours. But the
+    console answers on a public address, so anyone who reaches it sees a login box and may try passwords.</p>
+  <div class="callout warn">
+    <b>For the twelve features this is not enough.</b> The moment the console can refund money, block
+    accounts and reset passwords, a stolen password becomes a stolen shop. I would add, before switching that
+    on: a second factor on the owner account, a short session lifetime, and a hard ceiling on how many
+    refunds can be issued in a day. That is a small amount of work now and the difference between an
+    inconvenience and an incident later.
+  </div>
+
+  <h2>6 · What I would do, in this order</h2>
+  <ol>
+    <li><b>Settle the colour</b> — the other file. It changes nothing by itself, but it decides the look of
+      everything that follows, so it comes first for a reason.</li>
+    <li><b>The product form.</b> Twenty-five fields, server already ready. Until this exists the shop cannot
+      grow, and it is the single biggest functional hole.</li>
+    <li><b>Library</b>, with pick-from-library inside that form. It is the same job, done once.</li>
+    <li><b>People</b> — the users list, the twelve features, search, block, plan, reset, refund, see-what-they-see.</li>
+    <li><b>Audit and errors</b>, side by side. The data is already being written; this is only a reader.</li>
+    <li><b>Team</b>, so you are not the only account that can do this — and so you can see who did what.</li>
+    <li><b>Review queue, collections, banners, promotions, payments, payouts, analytics</b> — the rest of the
+      old console, in whatever order you actually use.</li>
+    <li><b>Sellers, payouts to sellers, profile requests</b> — held for the seller phase.</li>
+  </ol>
+
+  <p class="lede" style="margin-top:22px"><b>One honest caveat.</b> There are no shopper accounts and no
+    orders in the database — zero of each. So the People screen will be an empty list on the day it ships,
+    and the Orders screen will stay empty too. It is not broken, there is simply nothing there yet. If you
+    want to see it working, some demo accounts and a demo order have to be created first.</p>
+</div>
+</body>
+</html>

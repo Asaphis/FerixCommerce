@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ferixas — should the shop go white?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:30px 20px 70px;background:#eceae5;color:#16150f;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:33px;margin:0 0 8px;letter-spacing:-.01em}
+.lede{color:#5c5850;font-size:13.5px;line-height:1.7;margin:0 0 4px;max-width:78ch}
+.lede b{color:#16150f}
+.sect{margin:36px 0 16px;padding-top:22px;border-top:1px solid #d8d4cc}
+.sect h2{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#0f7a52;margin:0 0 5px;font-weight:800}
+.sect p{margin:0 0 18px;color:#5c5850;font-size:12.5px;max-width:82ch;line-height:1.65}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1 1 320px;max-width:340px}
+.cap{margin:0 0 10px}
+.cap b{display:block;font-size:13.5px;margin-bottom:2px}
+.cap span{font-size:11.5px;color:#6d685f;line-height:1.5;display:block}
+.cap .tag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 7px;border-radius:99px;margin-bottom:5px}
+.tag.cur{background:#14100d;color:#f5a623}
+.tag.wht{background:#fff;color:#16150f;border:1px solid #cfcac1}
+.tag.rec{background:#0f7a52;color:#fff}
+
+/* ── the phone ── */
+.phone{border-radius:26px;padding:7px;background:#111;box-shadow:0 22px 46px rgba(20,18,14,.28)}
+.scr{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;
+  font-size:13px}
+
+/* three themes, same layout */
+.t-dark{--bg:#14100d;--card:#1e1815;--card2:#2a221c;--ink:#fff;--mut:#9a8f85;
+  --line:rgba(255,255,255,.12);--fill:#f5a623;--fillink:#26190a;--akt:#fff}
+.t-white{--bg:#fff;--card:#fff;--card2:#f7f5f2;--ink:#16150f;--mut:#6f675f;
+  --line:#e6e1da;--fill:#f5a623;--fillink:#26190a;--akt:#fff}
+.t-hybrid{--bg:#fff;--card:#fff;--card2:#f7f5f2;--ink:#16150f;--mut:#6f675f;
+  --line:#e6e1da;--fill:#f5a623;--fillink:#26190a;--akt:#fff}
+
+.scr{background:var(--bg);color:var(--ink)}
+
+/* C: the dark band covers the header too, so the top of the page is one piece */
+.hdr{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line);flex:none}
+.t-dark .hdr{background:rgba(20,16,13,.92)}
+.t-white .hdr,.t-hybrid .hdr{background:#fff}
+.lg{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none}
+.t-dark .lg{background:#f5a623;color:#26190a}
+.t-white .lg{background:#16150f;color:#fff}
+.nm{font-weight:800;font-size:13px;letter-spacing:-.01em}
+.srch{flex:1;height:29px;border-radius:99px;border:1px solid var(--line);display:flex;align-items:center;
+  padding:0 10px;font-size:10px;color:var(--mut);min-width:0}
+.t-white .srch{background:#f7f5f2;border-color:#e6e1da}
+.crt{position:relative;font-size:9.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.crt i{position:absolute;top:-5px;right:-7px;background:#e23d2b;color:#fff;font-size:7px;
+  font-style:normal;font-weight:900;border-radius:99px;padding:1px 3px}
+
+.body{flex:0 0 auto;padding-bottom:76px}
+
+/* hero — identical photo, identical words */
+.hero{position:relative;height:182px}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.t-dark .hero .sc{background:linear-gradient(180deg,rgba(14,11,9,.18),rgba(14,11,9,.93))}
+.t-white .hero .sc{background:linear-gradient(180deg,rgba(12,10,8,.28),rgba(12,10,8,.9))}
+.t-hybrid .hero .sc{background:linear-gradient(180deg,rgba(12,10,8,.28),rgba(12,10,8,.92))}
+.hero .sc{position:absolute;inset:0}
+.hero .in{position:absolute;left:13px;right:13px;bottom:12px;color:#fff}
+.kick{font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:#f0c489;font-weight:900}
+.hero h3{margin:4px 0 5px;font-size:17px;line-height:1.14;letter-spacing:-.025em;font-weight:700}
+.hero h3 em{font-family:Georgia,serif;font-style:italic;color:#f7e4c8}
+.hero p{margin:0 0 9px;font-size:8.5px;color:#cbbfb2;line-height:1.45;max-width:90%}
+.cta{display:inline-block;font-size:8.5px;font-weight:900;padding:5px 11px;border-radius:99px;
+  background:#f5a623;color:#26190a}
+
+/* amber strip — a fill, never amber text */
+.promo{display:flex;align-items:center;gap:6px;background:#f5a623;padding:7px 12px;color:#26190a}
+.promo b{font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:900;white-space:nowrap}
+.promo span{font-size:7px;margin-left:auto;white-space:nowrap;opacity:.75}
+
+.sh{padding:14px 13px 5px}
+.sh .lb{font-size:6.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);font-weight:900}
+.sh h4{margin:2px 0 9px;font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+.dept{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.dt{position:relative;border-radius:11px;overflow:hidden;aspect-ratio:1}
+.dt img{width:100%;height:100%;object-fit:cover}
+.dt .s{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,8,6,.92))}
+.dt .b{position:absolute;left:6px;right:6px;bottom:5px}
+.dt b{display:block;font-size:6px;color:#e9c18b;font-weight:900}
+.dt strong{display:block;font-size:8.5px;color:#fff;line-height:1.15;margin-top:1px}
+.dt em{display:block;font-size:6px;color:#c3b5a6;font-style:normal}
+
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 13px 14px}
+.pc{border-radius:11px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.pc img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pc .pb{padding:7px 8px 9px}
+.pc .tg{font-size:6px;font-weight:900;letter-spacing:.08em;color:#0f7a52}
+.t-dark .pc .tg{color:#8ee0b4}
+.pc .n{font-size:8px;line-height:1.28;margin:2px 0 4px;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.pc .p{font-size:9.5px;font-weight:900;color:#b4741a}
+.t-dark .pc .p{color:#f5a623}
+.pc .p s{font-size:7.5px;font-weight:500;color:var(--mut);margin-left:3px}
+
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;padding:4px;border-radius:99px;
+  border:1px solid var(--line);gap:1px}
+.t-dark .bar{background:rgba(26,22,18,.97)}
+.t-white .bar,.t-hybrid .bar{background:#fff;box-shadow:0 5px 18px rgba(20,18,14,.14)}
+.bar b{flex:1;height:40px;display:flex;align-items:center;justify-content:center;font-size:9.5px;
+  font-weight:700;color:var(--mut);border-radius:99px;white-space:nowrap}
+.bar b.on{background:#16150f;color:#fff}
+.t-dark .bar b.on{background:#f5a623;color:#26190a}
+
+/* ── the detail that decides it ── */
+.det{display:flex;gap:16px;flex-wrap:wrap}
+.detcard{flex:1 1 250px;max-width:270px;border-radius:14px;overflow:hidden;border:1px solid #d8d4cc;background:#fff}
+.detcard .hd{padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.detcard .in{padding:13px}
+.detcard.dark{background:#14100d;color:#fff;border-color:#14100d}
+.detcard.dark .hd{background:#1e1815;color:#f5a623}
+.detcard.light .hd{background:#f7f5f2;color:#5c5850}
+.priceline{font-size:19px;font-weight:900;letter-spacing:-.03em;margin-bottom:3px}
+.priceline small{font-size:12px;font-weight:500;text-decoration:line-through;opacity:.6;margin-left:6px}
+.detcard p{margin:8px 0 0;font-size:10px;line-height:1.55;opacity:.8}
+.detcard .bad{color:#e23d2b;font-weight:800}
+.detcard.dark .bad{color:#ff8b7a}
+
+/* contrast table */
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px;background:#fff;
+  border:1px solid #d8d4cc;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #eceae5}
+th{background:#f7f5f2;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#5c5850}
+tr:last-child td{border-bottom:0}
+td.ok{color:#0f7a52;font-weight:800}
+td.bad{color:#b3261a;font-weight:800}
+td.mid{color:#8a6a10;font-weight:800}
+
+.rec{background:#fff;border:1px solid #d8d4cc;border-left:4px solid #0f7a52;border-radius:12px;
+  padding:16px 18px;margin-top:8px}
+.rec h3{margin:0 0 8px;font-size:14.5px;letter-spacing:-.01em}
+.rec p{margin:0 0 9px;font-size:12.5px;line-height:1.7;color:#403d36}
+.rec p:last-child{margin:0}
+.rec b{color:#16150f}
+.rec ul{margin:6px 0 10px;padding-left:18px;font-size:12.5px;line-height:1.75;color:#403d36}
+.rec li{margin-bottom:3px}
+/* C keeps the dark band across the header and hero — declared last so it wins */
+.t-hybrid .hdr{background:#14100d;border-bottom-color:rgba(255,255,255,.1)}
+.t-hybrid .lg{background:#f5a623;color:#26190a}
+.t-hybrid .nm{color:#fff}
+.t-hybrid .srch{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#9a8f85}
+.t-hybrid .crt{color:#9a8f85}
+.t-hybrid .bar{background:#fff}
+.note{font-size:11.5px;color:#6d685f;line-height:1.6;margin:10px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Should the shop go white?</h1>
+  <p class="lede">Same page, same photographs, same words — only the colour changes. <b>Nothing in the running
+    shop has been touched.</b> Look at all three before you decide, because the answer is not simply
+    "dark" or "white".</p>
+
+  <div class="sect">
+    <h2>One home page, three ways</h2>
+    <div style="background:#fff5d6;border:1px solid #e8cf8a;border-left:4px solid #d99b12;border-radius:10px;padding:11px 14px;margin:0 0 18px;font-size:12.5px;line-height:1.65;color:#4a3c14">
+      <b>About the photographs:</b> these are the real files from your library, and almost none of them match
+      their filenames — <code>headphones-1</code> is a desert, <code>phones-tablets</code> is a bridge,
+      <code>ferixas-logo</code> is the Eiffel Tower. That is a separate and real problem, and it gets more
+      obvious on white. <b>Judge the colour here, not the photography.</b>
+    </div>
+    <p>Scroll each one the way a buyer would: does the price read? Does the photo look expensive? Can you
+      tell the departments apart?</p>
+    <div class="row">
+
+      <!-- A -->
+      <div class="col">
+        <div class="cap"><span class="tag cur">now</span><b>A · the current shop</b>
+          <span>Near-black <code>#14100d</code>, amber <code>#f5a623</code>. Editorial, and it has a mood.</span></div>
+        <div class="phone"><div class="scr t-dark">
+          <div class="hdr"><div class="lg">F</div><div class="nm">Ferixas</div>
+            <div class="srch">Search the shop</div><div class="crt">Cart <i>2</i></div></div>
+          <div class="body">
+            <div class="hero"><img src="../media/demo/hero-main-1600x700.jpg" alt=""><div class="sc"></div>
+              <div class="in"><div class="kick">Ferixas</div>
+                <h3>Everything you need, from people you <em>trust</em></h3>
+                <p>Shop the platform's own catalogue alongside verified independent stores.</p>
+                <span class="cta">Shop now</span></div></div>
+            <div class="promo"><b>Free delivery over $120</b><span>· before 3pm</span></div>
+            <div class="sh"><div class="lb">Shop by</div><h4>Departments</h4>
+              <div class="dept">
+                <div class="dt"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>4 items</b><strong>Electronics</strong><em>Shop</em></div></div>
+                <div class="dt"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>4 items</b><strong>Home &amp; Living</strong><em>Shop</em></div></div>
+                <div class="dt"><img src="../media/demo/clothing-rack-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>1 item</b><strong>Fashion</strong><em>Shop</em></div></div>
+              </div></div>
+            <div class="sh" style="padding-bottom:8px"><div class="lb">Curated</div><h4>Ferixas picks</h4></div>
+            <div class="picks">
+              <div class="pc"><img src="../media/demo/headphones-1-900x900.jpg" alt="">
+                <div class="pb"><div class="tg">FERIXAS</div><div class="n">WH-1000XM5 Wireless Headphones</div>
+                  <div class="p">$379 <s>$429</s></div></div></div>
+              <div class="pc"><img src="../media/demo/airfryer-1-900x900.jpg" alt="">
+                <div class="pb"><div class="tg">FERIXAS</div><div class="n">AirFryer XXL 7.2L</div>
+                  <div class="p">$219 <s>$259</s></div></div></div>
+            </div>
+          </div>
+          <div class="bar"><b class="on">Home</b><b>Browse</b><b>Cart</b><b>Account</b></div>
+        </div></div>
+      </div>
+
+      <!-- B -->
+      <div class="col">
+        <div class="cap"><span class="tag wht">option</span><b>B · all white</b>
+          <span>White page, near-black ink, amber kept only as a fill. Bright, plain, catalogue-like.</span></div>
+        <div class="phone"><div class="scr t-white">
+          <div class="hdr"><div class="lg">F</div><div class="nm">Ferixas</div>
+            <div class="srch">Search the shop</div><div class="crt">Cart <i>2</i></div></div>
+          <div class="body">
+            <div class="hero"><img src="../media/demo/hero-main-1600x700.jpg" alt=""><div class="sc"></div>
+              <div class="in"><div class="kick">Ferixas</div>
+                <h3>Everything you need, from people you <em>trust</em></h3>
+                <p>Shop the platform's own catalogue alongside verified independent stores.</p>
+                <span class="cta">Shop now</span></div></div>
+            <div class="promo"><b>Free delivery over $120</b><span>· before 3pm</span></div>
+            <div class="sh"><div class="lb">Shop by</div><h4>Departments</h4>
+              <div class="dept">
+                <div class="dt"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>4 items</b><strong>Electronics</strong><em>Shop</em></div></div>
+                <div class="dt"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>4 items</b><strong>Home &amp; Living</strong><em>Shop</em></div></div>
+                <div class="dt"><img src="../media/demo/clothing-rack-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>1 item</b><strong>Fashion</strong><em>Shop</em></div></div>
+              </div></div>
+            <div class="sh" style="padding-bottom:8px"><div class="lb">Curated</div><h4>Ferixas picks</h4></div>
+            <div class="picks">
+              <div class="pc"><img src="../media/demo/headphones-1-900x900.jpg" alt="">
+                <div class="pb"><div class="tg">FERIXAS</div><div class="n">WH-1000XM5 Wireless Headphones</div>
+                  <div class="p">$379 <s>$429</s></div></div></div>
+              <div class="pc"><img src="../media/demo/airfryer-1-900x900.jpg" alt="">
+                <div class="pb"><div class="tg">FERIXAS</div><div class="n">AirFryer XXL 7.2L</div>
+                  <div class="p">$219 <s>$259</s></div></div></div>
+            </div>
+          </div>
+          <div class="bar"><b class="on">Home</b><b>Browse</b><b>Cart</b><b>Account</b></div>
+        </div></div>
+      </div>
+
+      <!-- C -->
+      <div class="col">
+        <div class="cap"><span class="tag rec">my pick</span><b>C · white page, dark hero</b>
+          <span>The character of A where it earns its keep, the clarity of B everywhere you read.</span></div>
+        <div class="phone"><div class="scr t-hybrid">
+          <div class="hdr"><div class="lg">F</div><div class="nm">Ferixas</div>
+            <div class="srch">Search the shop</div><div class="crt">Cart <i>2</i></div></div>
+          <div class="body">
+            <div style="background:#14100d;padding:0 0 2px">
+              <div class="hero"><img src="../media/demo/hero-main-1600x700.jpg" alt=""><div class="sc"></div>
+                <div class="in"><div class="kick">Ferixas</div>
+                  <h3>Everything you need, from people you <em>trust</em></h3>
+                  <p>Shop the platform's own catalogue alongside verified independent stores.</p>
+                  <span class="cta">Shop now</span></div></div>
+            </div>
+            <div class="promo"><b>Free delivery over $120</b><span>· before 3pm</span></div>
+            <div class="sh"><div class="lb">Shop by</div><h4>Departments</h4>
+              <div class="dept">
+                <div class="dt"><img src="../media/demo/phones-tablets-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>4 items</b><strong>Electronics</strong><em>Shop</em></div></div>
+                <div class="dt"><img src="../media/demo/sofa-interior-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>4 items</b><strong>Home &amp; Living</strong><em>Shop</em></div></div>
+                <div class="dt"><img src="../media/demo/clothing-rack-900x900.jpg" alt=""><div class="s"></div>
+                  <div class="b"><b>1 item</b><strong>Fashion</strong><em>Shop</em></div></div>
+              </div></div>
+            <div class="sh" style="padding-bottom:8px"><div class="lb">Curated</div><h4>Ferixas picks</h4></div>
+            <div class="picks">
+              <div class="pc"><img src="../media/demo/headphones-1-900x900.jpg" alt="">
+                <div class="pb"><div class="tg">FERIXAS</div><div class="n">WH-1000XM5 Wireless Headphones</div>
+                  <div class="p">$379 <s>$429</s></div></div></div>
+              <div class="pc"><img src="../media/demo/airfryer-1-900x900.jpg" alt="">
+                <div class="pb"><div class="tg">FERIXAS</div><div class="n">AirFryer XXL 7.2L</div>
+                  <div class="p">$219 <s>$259</s></div></div></div>
+            </div>
+          </div>
+          <div class="bar"><b class="on">Home</b><b>Browse</b><b>Cart</b><b>Account</b></div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>The thing that actually decides it — the price</h2>
+    <p>A marketplace lives or dies on whether a buyer can read the price and the product name at arm's
+      length on a cheap phone in daylight. Below is the same product card, and the measured contrast of
+      each colour pair.</p>
+    <div class="det">
+      <div class="detcard dark">
+        <div class="hd">On the current dark</div>
+        <div class="in">
+          <div class="priceline">$379 <small>$429</small></div>
+          <p style="margin:0 0 10px;font-size:11px">WH-1000XM5 Wireless Headphones</p>
+          <p>Amber on near-black measures <b>9.34 : 1</b> — comfortably readable, and the discount
+            currency glows like a price tag under a shop light.</p>
+        </div>
+      </div>
+      <div class="detcard light">
+        <div class="hd">On white — amber as text</div>
+        <div class="in">
+          <div class="priceline" style="color:#f5a623">$379 <small style="color:#8a8378">$429</small></div>
+          <p style="margin:0 0 10px;font-size:11px">WH-1000XM5 Wireless Headphones</p>
+          <p>Amber on white measures <span class="bad">2.03 : 1</span>. That is <b>below</b> the 3:1
+            minimum for large text. Kept as-is on white, every price becomes the hardest thing on the
+            page to read.</p>
+        </div>
+      </div>
+      <div class="detcard light">
+        <div class="hd">On white — amber fixed</div>
+        <div class="in">
+          <div class="priceline" style="color:#16150f">$379 <small style="color:#8a8378">$429</small></div>
+          <p style="margin:0 0 10px;font-size:11px">WH-1000XM5 Wireless Headphones</p>
+          <p>Near-black ink measures <b>18.69 : 1</b>, and the grey discount <b>3.75 : 1</b>. Amber
+            survives as <em>fill</em> — buttons, the delivery strip — never as small text.</p>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <tr><th>Colour pair</th><th>Ratio</th><th>Verdict</th></tr>
+      <tr><td>White text on the current near-black</td><td>18.92 : 1</td><td class="ok">Excellent</td></tr>
+      <tr><td>Grey <code>#9a8f85</code> on the current near-black</td><td>5.99 : 1</td><td class="ok">Good</td></tr>
+      <tr><td>Amber on the current near-black</td><td>9.34 : 1</td><td class="ok">Good</td></tr>
+      <tr><td>Near-black ink on white</td><td>18.69 : 1</td><td class="ok">Excellent</td></tr>
+      <tr><td>Grey <code>#6f675f</code> on white</td><td>5.55 : 1</td><td class="ok">Good</td></tr>
+      <tr><td>Grey <code>#8a8378</code> on white</td><td>3.75 : 1</td><td class="mid">Pass, for small text only</td></tr>
+      <tr><td>Dark ink on an amber fill</td><td>8.45 : 1</td><td class="ok">Good — buttons, strips</td></tr>
+      <tr><td>Amber as text on white</td><td>2.03 : 1</td><td class="bad">Fails — must not be used</td></tr>
+      <tr><td>White text on an amber fill</td><td>2.03 : 1</td><td class="bad">Fails — must not be used</td></tr>
+    </table>
+  </div>
+
+  <div class="sect">
+    <h2>What I recommend</h2>
+    <div class="rec">
+      <h3>C — white page, dark hero. Not all-white, and don't keep it all-dark.</h3>
+      <p>Your shop is not a boutique with twelve products. It has <b>departments, brands, discounts,
+        struck-through prices and stock counts</b> — the furniture of ordinary retail. All-white (B) suits
+        that furniture and matches your console, which is already white with soft green. But a fully dark
+        shop and a fully white console already feel like two different companies, which is part of why the
+        admin has felt disconnected from the shop.</p>
+      <p>What the current dark is genuinely good at is the <b>first screen</b>: a big photograph, a
+        headline, one amber button. That is brand, and it should stay dark. Everything below it is work —
+        comparing, reading names, reading prices — and that work is faster and clearer on white.</p>
+      <ul>
+        <li><b>Keep dark</b> for the hero band, the footer, and the menu sheet.</li>
+        <li><b>Go white</b> from the delivery strip down: listings, product pages, cart, account.</li>
+        <li><b>Amber becomes a fill, not ink.</b> Buttons, tags, the delivery strip, the cart count — always
+          with near-black text on top. Prices and links go near-black.</li>
+        <li><b>One consequence to accept:</b> on white your product photography is exposed. Right now the
+          dark hides weak images. Several demo photographs in the library do not match their filenames —
+          sand where headphones should be — and on white that becomes obvious. Fix the library before or
+          alongside this change, or the shop will look worse for a reason that has nothing to do with colour.</li>
+      </ul>
+      <p>If you want one decisive answer instead of a hybrid: <b>B, all white</b>, because a plain
+        catalogue that is easy to read beats an atmospheric one where people squint at prices. Choose A
+        only if the brand mood matters more to you than browsing speed — and if you do, the menu and admin
+        should follow it dark, which is the opposite of the white you asked for last time.</p>
+    </div>
+    <p class="note">Contrast ratios are computed from the exact hex values in your stylesheets, using the
+      WCAG relative-luminance formula. 3:1 is the minimum for large text, 4.5:1 for small text, 7:1 for
+      the enhanced level. Nothing has been changed in the shop or the console.</p>
+  </div>
+</div>
+</body>
+</html>
