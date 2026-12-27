@@ -2212,6 +2212,16 @@ def create_promotion(session: Optional[str] = Header(None, alias="X-Ferix-Sessio
         require_permission(staff, "promotions.manage")
         if not payload.name:
             raise HTTPException(400, "A promotion needs a name")
+        # The console checks these too, but a promotion built by any other caller
+        # would otherwise save with an end before its start (never runs) or a zero
+        # sale price (gives the product away).
+        _starts = parse(payload.startsAt, None)
+        _ends = parse(payload.endsAt, None)
+        if _starts and _ends and _ends <= _starts:
+            raise HTTPException(422, "A promotion must end after it starts")
+        for _item in payload.items or []:
+            if float(_item.get("salePrice", 0) or 0) <= 0:
+                raise HTTPException(422, "Every product on a promotion needs a sale price above zero")
         sale = FlashSale(
             id=payload.id or new_id("sale"), name=payload.name,
             headline=payload.headline or "",

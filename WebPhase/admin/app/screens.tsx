@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import * as A from "./api";
 import { CollectionForm } from "./taxonomy-form";
 import { BannerForm } from "./banner-form";
+import { PromotionForm } from "./promotion-form";
 
 /* Screens the old console had, restored on this one.
    Every screen talks to an endpoint that already exists. If the server has no
@@ -409,29 +410,70 @@ export function Review() {
 export function Promotions() {
   const api = useApi("/admin/promotions");
   const rows: any[] = api.data?.sales || [];
-  const products: any[] = api.data?.products || [];
+  const [form, setForm] = useState<any>(null);
+  const [note, setNote] = useState("");
+
+  async function remove(id: string, name: string) {
+    if (!window.confirm(`Delete “${name}”? Any products on it go back to their normal price.`)) return;
+    setNote("");
+    try {
+      await A.api("/admin/promotions", { method: "DELETE", body: JSON.stringify({ id }) });
+      api.reload();
+    } catch (err: any) {
+      setNote(err.message || "Could not delete.");
+    }
+  }
+
+  /* what the shop will actually do with it, from the dates */
+  function when(s: any) {
+    if (s.status === "draft") return { label: "draft", tone: "mut" };
+    const now = Date.now();
+    const start = new Date(s.startsAt).getTime();
+    const end = new Date(s.endsAt).getTime();
+    if (Number.isFinite(end) && end < now) return { label: "ended", tone: "mut" };
+    if (Number.isFinite(start) && start > now) return { label: "scheduled", tone: "mut" };
+    return { label: "live", tone: "ok" };
+  }
+
   return (
     <>
-      <Head title="Promotions" sub="Sales and flash reductions, and the products they can be applied to." />
+      <div className="head">
+        <div style={{ flex: 1 }}>
+          <Head title="Promotions" sub="Sale prices for a set of products between two dates. The normal price returns on its own." />
+        </div>
+        <button className="btn dark" onClick={() => setForm({})}>+ New promotion</button>
+      </div>
       <State loading={api.loading} error={api.error} again={api.reload} />
-      {!api.loading && !api.error && (
-        <>
-          {rows.length > 0 ? (
-            <Table cols={`${rows.length} promotions`} rows={rows} render={(s) => (
-              <div className="row" key={s.id} style={{ cursor: "default" }}>
-                <div className="t"><b>{s.name || s.title}</b><span>{s.status}</span></div>
-                <span className="badge mut">{s.discountPct ? s.discountPct + "%" : s.type}</span>
+      {note ? <p style={{ color: "#b42318", fontSize: 12.5, margin: "0 0 10px" }}>{note}</p> : null}
+      {!api.loading && !api.error && rows.length > 0 && (
+        <Table cols={`${rows.length} promotions`} rows={rows} render={(s) => {
+          const state = when(s);
+          const starts = new Date(s.startsAt);
+          const ends = new Date(s.endsAt);
+          const desc = Number.isFinite(starts.getTime()) && Number.isFinite(ends.getTime())
+            ? `${starts.toLocaleDateString()} → ${ends.toLocaleDateString()}`
+            : "dates not set";
+          return (
+            <div className="row" key={s.id} style={{ cursor: "default" }}>
+              <div className="t">
+                <b>{s.name || s.id}</b>
+                <span style={{ whiteSpace: "normal" }}>{desc} · {(s.items || []).length} products</span>
               </div>
-            )} />
-          ) : (
-            <Empty>No promotions running. Nothing is discounted right now.</Empty>
-          )}
-          <Note>
-            {products.length} product{products.length === 1 ? "" : "s"} are available to add to a promotion.
-            A promotion only takes effect while it is running.
-          </Note>
-        </>
+              <span className={"badge " + state.tone}>{state.label}</span>
+              <button className="mini" onClick={() => setForm(s)}>Edit</button>
+              <button className="mini wide" onClick={() => remove(s.id, s.name || s.id)}>Remove</button>
+            </div>
+          );
+        }} />
       )}
+      {!api.loading && !api.error && rows.length === 0 && (
+        <Empty>No promotions yet. Nothing is discounted until you add one.</Empty>
+      )}
+      {form ? (
+        <PromotionForm sale={form.id ? form : null}
+          onClose={() => setForm(null)}
+          onSaved={() => { setForm(null); setNote(""); api.reload(); }} />
+      ) : null}
     </>
   );
 }
