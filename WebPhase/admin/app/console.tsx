@@ -22,8 +22,19 @@ export function Sheet({
       <div className="scrim" onClick={onClose} />
       <div className="sheet-wrap">
         <div className="sheet">
-          <h3>{title}</h3>
-          {sub ? <p className="sub">{sub}</p> : null}
+          {/* Every sheet was closeable only by tapping the backdrop, and on a phone
+              the sheet covers the screen — so a panel could trap you with no way
+              out. The close control belongs here, once, for all of them. */}
+          <div className="sheet-head">
+            <div style={{ minWidth: 0 }}>
+              <h3>{title}</h3>
+              {sub ? <p className="sub">{sub}</p> : null}
+            </div>
+            <button type="button" className="sheet-x" onClick={onClose} aria-label="Close this panel">
+              <span aria-hidden="true">✕</span>
+              <span className="sheet-x-label">Close</span>
+            </button>
+          </div>
           {children}
         </div>
       </div>
