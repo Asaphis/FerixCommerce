@@ -1,4 +1,5 @@
 import { CatalogListing, type Query } from "@/components/ferix/catalog-listing";
+import { PageSections } from "@/components/ferix/page-sections";
 
 export const metadata = {
   title: "Explore — Ferixas",
@@ -16,11 +17,15 @@ export const metadata = {
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Query> }) {
   const query = await searchParams;
   return (
-    <CatalogListing
-      variant="explore"
-      query={query}
-      basePath="/browse"
-      heading="All departments"
-    />
+    <>
+      {/* bands the owner adds in the console, above the results */}
+      <PageSections pageType="marketplace_explore" />
+      <CatalogListing
+        variant="explore"
+        query={query}
+        basePath="/browse"
+        heading="All departments"
+      />
+    </>
   );
 }
