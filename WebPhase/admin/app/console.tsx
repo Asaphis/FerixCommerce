@@ -636,17 +636,70 @@ function Switches() {
 
 /* ── the shell ────────────────────────────────────────────────── */
 
+
+function Tabs({ tabs }: { tabs: Array<[string, any]> }) {
+  const [i, setI] = useState(0);
+  return (
+    <>
+      <div className="seg" style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+        {tabs.map(([label], j) => (
+          <button key={label} className={"btn" + (i === j ? " dark" : "")} onClick={() => setI(j)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tabs[i] ? tabs[i][1] : null}
+    </>
+  );
+}
+
+/* ── the merged screens: one job each, tabs inside ───────────────────────
+   Nothing was deleted in the merge. Every screen the old console had is a tab
+   of exactly one destination, so there is one door per job and no duplicates.
+   ───────────────────────────────────────────────────────────────────────── */
+
+function Overview({ go }: { go: (route: string) => void }) {
+  return <Tabs tabs={[["Today", <Home go={go} />], ["Analytics", <Analytics />]]} />;
+}
+function Library() {
+  return <Tabs tabs={[["Files", <Photos />], ["Banners", <Banners />], ["Adverts", <Adverts />]]} />;
+}
+function Catalogue() {
+  return <Tabs tabs={[["Products", <Products />], ["Departments", <Departments />],
+    ["Brands", <Brands />], ["Collections", <Collections />]]} />;
+}
+function OrdersScreen() {
+  return <Tabs tabs={[["Orders", <Orders />], ["Refunds", <Refunds />]]} />;
+}
+function Money() {
+  return <Tabs tabs={[["Payments", <Payments />], ["Payouts", <Payouts />]]} />;
+}
+function PeopleScreen() {
+  return <Tabs tabs={[["Customers", <People />], ["Team", <Team />]]} />;
+}
+function Activity() {
+  return <Tabs tabs={[["Changes", <AuditLog />], ["Problems", <Errors />]]} />;
+}
+function Sellers() {
+  return (
+    <Tabs tabs={[
+      ["Sellers", <ComingSoon title="Sellers"
+        what="Everyone who sells on the shop: their details, products, orders and payout account."
+        waiting="Waiting for the seller phase. When it opens this becomes the place a seller is managed: their profile, their products to approve, their reviews and followers, and the errors they hit." />],
+      ["Applications", <ComingSoon title="Seller applications"
+        what="People who asked to sell here, and the decision on each."
+        waiting="Waiting for the seller phase, which turns applications on." />],
+      ["Product approval", <Review />],
+    ]} />
+  );
+}
+
 const NAV: Array<[string, Array<[string, string]>]> = [
-  ["The shop", [["home", "Home"], ["pages", "Pages"], ["media", "Library"],
-                ["collections", "Collections"], ["banners", "Banners"], ["adverts", "Adverts"]]],
-  ["Selling", [["products", "Products"], ["review", "Review queue"],
-               ["departments", "Departments"], ["brands", "Brands"],
-               ["promotions", "Promotions"], ["orders", "Orders"]]],
-  ["Money", [["payments", "Payments"], ["payouts", "Payouts"], ["refunds", "Refunds"]]],
-  ["People", [["people", "People"], ["team", "Team"]]],
-  ["Keeping an eye", [["analytics", "Analytics"], ["audit", "Audit log"], ["errors", "Errors"]]],
-  ["Settings", [["switches", "Shop settings"]]],
-  ["Not live yet", [["sellers", "Sellers"], ["applications", "Seller applications"]]],
+  ["The shop", [["overview", "Overview"], ["pages", "Pages"], ["library", "Library"]]],
+  ["Selling", [["catalogue", "Catalogue"], ["promotions", "Promotions"],
+               ["orders", "Orders"], ["sellers", "Sellers"]]],
+  ["Business", [["money", "Money"], ["people", "People"]]],
+  ["Running it", [["activity", "Activity"], ["settings", "Settings"]]],
 ];
 
 /** A running number for every place, so the menu reads as a list and not a wall. */
@@ -722,25 +775,16 @@ export default function Console() {
   else if (head === "products") body = <Products />;
   else if (head === "orders") body = <Orders />;
   else if (head === "switches") body = <Switches />;
-  else if (head === "people") body = <People />;
-  else if (head === "team") body = <Team />;
-  else if (head === "audit") body = <AuditLog />;
-  else if (head === "errors") body = <Errors />;
-  else if (head === "analytics") body = <Analytics />;
-  else if (head === "payments") body = <Payments />;
-  else if (head === "payouts") body = <Payouts />;
-  else if (head === "refunds") body = <Refunds />;
-  else if (head === "review") body = <Review />;
-  else if (head === "promotions") body = <Promotions />;
-  else if (head === "collections") body = <Collections />;
-  else if (head === "banners") body = <Banners />;
-  else if (head === "adverts") body = <Adverts />;
-  else if (head === "sellers") body = <ComingSoon title="Sellers"
-      what="The sellers who list on the shop, and their performance."
-      waiting="Waiting for the seller phase: seller accounts, commission terms and payout rules." />;
-  else if (head === "applications") body = <ComingSoon title="Seller applications"
-      what="People who applied to sell on the shop, waiting to be approved."
-      waiting="Waiting for the seller phase, which turns on applications and their review." />;
+  else if (head === "overview" || head === "home" || head === "analytics") body = <Overview go={go} />;
+  else if (head === "promotions" || head === "sales") body = <Promotions />;
+  else if (head === "library" || head === "banners" || head === "adverts") body = <Library />;
+  else if (head === "catalogue" || head === "collections" || head === "review") body = <Catalogue />;
+  else if (head === "orders" || head === "refunds") body = <OrdersScreen />;
+  else if (head === "money" || head === "payments" || head === "payouts") body = <Money />;
+  else if (head === "people" || head === "team") body = <PeopleScreen />;
+  else if (head === "activity" || head === "audit" || head === "errors") body = <Activity />;
+  else if (head === "sellers" || head === "applications") body = <Sellers />;
+  else if (head === "settings" || head === "switches") body = <Switches />;
   else body = <Home go={go} />;
 
   return (
@@ -775,7 +819,7 @@ export default function Console() {
       </div>
 
       <nav className="tabbar">
-        {[["home", "Home"], ["pages", "Pages"], ["products", "Products"],
+        {[["overview", "Home"], ["pages", "Pages"], ["catalogue", "Products"],
           ["people", "People"], ["menu", "Menu"]].map(([key, label]) => (
           <button key={key} className={active === key ? "on" : ""}
             onClick={() => (key === "menu" ? setMenu(true) : go(key))}>
