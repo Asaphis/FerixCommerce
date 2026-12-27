@@ -418,6 +418,12 @@ SECTION_FIELDS: dict[str, list[dict]] = {
     "product_gallery": [], "buy_box": [], "delivery_block": [], "reviews": [],
 }
 SECTION_FIELDS["product_grid"] = SECTION_FIELDS["product_carousel"]
+SECTION_FIELDS["rich_text"] = [
+    field("kicker", "Small label above the heading"),
+    field("title", "Heading"),
+    field("body", "Text. Leave a blank line between paragraphs."),
+    field("bullets", "Bullet points, one per line"),
+]
 
 PRODUCT_TEMPLATE_TYPES = ("product_gallery", "buy_box", "delivery_block", "reviews")
 
@@ -454,6 +460,10 @@ PALETTE: list[dict] = [
                   "hint": "Placed adverts, from the advert manager."},
                  {"id": "closing_note", "label": "Closing note", "type": "footer",
                   "hint": "One line of closing text. The site footer itself is drawn by the layout, not by a page."}]},
+    {"id": "content", "label": "Text block",
+     "hint": "Words, not products. Add as many as a page needs and put them in any order.",
+     "entries": [{"id": "rich_text", "label": "Text block", "type": "rich_text",
+                  "hint": "A heading, paragraphs and optional bullet points. For policies, about pages and help."}]},
     {"id": "product_template", "label": "Product page template",
      "hint": "Only meaningful on the product page. Each reads the product being viewed.",
      "entries": [{"id": "product_gallery", "label": "Gallery", "type": "product_gallery",
@@ -490,6 +500,12 @@ FAMILY_PAGE_KINDS: dict[str, tuple] = {
     "store": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "other": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "product_template": ("marketplace_product",),
+    # Both vocabularies are listed on purpose: the palette is asked by document
+    # type, the save gate by page kind ("information"). They disagreed once and
+    # the gate refused what the menu offered; listing both keeps them together.
+    "content": ("marketplace_about", "marketplace_contact", "marketplace_faq",
+                "marketplace_help", "marketplace_returns", "marketplace_shipping",
+                "marketplace_privacy", "marketplace_terms", "information"),
 }
 
 

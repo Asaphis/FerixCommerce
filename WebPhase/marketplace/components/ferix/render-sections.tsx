@@ -231,6 +231,31 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
   // a component beside it; this renderer stops changing.
   const SECTION_VIEWS: Record<string, (section: Section, home: HomePayload, adverts: Advert[],
     saved: string[], mode: "page" | "product" | "store", limit: number | undefined) => ReactNode> = {
+    "rich_text": (section) => {
+      const kicker = String(section.kicker ?? "").trim();
+      const title = String(section.title ?? "").trim();
+      const body = String(section.body ?? "").trim();
+      const bullets = String(section.bullets ?? "")
+        .split("\n").map((line) => line.trim()).filter(Boolean);
+      if (!title && !body && !bullets.length) return null;
+      return (
+        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-3xl px-5 py-12">
+          {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
+          {title ? <h2 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h2> : null}
+          {body ? body.split(/\n{2,}/).map((para, k) => (
+            <p key={k} className="mt-4 text-[15px] leading-7 opacity-80">{para}</p>
+          )) : null}
+          {bullets.length ? (
+            <ul className="mt-5 space-y-2">
+              {bullets.map((line, k) => (
+                <li key={k} className="text-[15px] leading-7 opacity-80">• {line}</li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      );
+    },
+
     "hero_banner": (section, home, adverts, saved, mode, limit) => {
       const mediaOnly = isSectionOn(section.mediaOnly, false) || !isSectionOn(section.showText, true);
       const usableBanners = home.banners.filter((banner) => (banner as Banner & { active?: boolean }).active !== false);
