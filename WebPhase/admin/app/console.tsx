@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import * as A from "./api";
 import Editor from "./editor";
+import ProductForm from "./product-form";
 import { People, Team, AuditLog, Errors, Analytics, Payments, Payouts, Refunds,
   Review, Promotions, Collections, Banners, Adverts, ComingSoon } from "./screens";
 
@@ -449,6 +450,8 @@ function Products() {
   const [open, setOpen] = useState<any>(null);
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
+  const [full, setFull] = useState<any>(null);   // the whole form, one product
+  const [creating, setCreating] = useState(false);
 
   const products: any[] = useMemo(() => {
     const all = list.data?.products || [];
@@ -478,6 +481,11 @@ function Products() {
     }
   }
 
+  if (creating || full) {
+    return <ProductForm product={full} onClose={() => { setCreating(false); setFull(null); }}
+      onSaved={() => { setCreating(false); setFull(null); list.reload(); }} />;
+  }
+
   return (
     <>
       <div className="head">
@@ -485,6 +493,9 @@ function Products() {
           <h1>Products</h1>
           <p>{products.length} products in your own catalogue. Change a price and the shop changes with it.</p>
         </div>
+      </div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <button className="btn dark" onClick={() => { setFull(null); setCreating(true); }}>+ New product</button>
       </div>
       <div className="search">
         <span>⌕</span>
@@ -513,6 +524,10 @@ function Products() {
           <input className="input" style={{ marginBottom: 14 }} value={stock}
             onChange={(e) => setStock(e.target.value)} inputMode="numeric" />
           <button className="btn dark full" onClick={save}>Save changes</button>
+          <button className="btn full" style={{ marginTop: 8 }}
+            onClick={() => { const p = open; setOpen(null); setFull(p); }}>
+            Edit everything else
+          </button>
         </Sheet>
       ) : null}
     </>
