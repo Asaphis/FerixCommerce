@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import * as A from "./api";
 import Editor from "./editor";
+import { People, Team, AuditLog, Errors, Analytics, Payments, Payouts, Refunds,
+  Review, Promotions, Collections, Banners, Adverts, ComingSoon } from "./screens";
 
 /* ── little shared bits ───────────────────────────────────────── */
 
@@ -298,11 +300,11 @@ function Photos() {
     <>
       <div className="head">
         <div style={{ flex: 1 }}>
-          <h1>Photos</h1>
-          <p>{assets.length} in the library. Upload from your phone or computer — they appear here at once.</p>
+          <h1>Library</h1>
+          <p>Banners, product photos, logos, icons and video — {assets.length} in here, all reusable across the shop.</p>
         </div>
         <label className="btn dark" style={{ cursor: "pointer" }}>
-          {busy ? "Uploading…" : "+ Upload photos"}
+          {busy ? "Uploading…" : "+ Upload files"}
           <input type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
         </label>
       </div>
@@ -620,10 +622,16 @@ function Switches() {
 /* ── the shell ────────────────────────────────────────────────── */
 
 const NAV: Array<[string, Array<[string, string]>]> = [
-  ["The shop", [["home", "Home"], ["pages", "Pages"], ["media", "Photos"]]],
-  ["Selling", [["products", "Products"], ["departments", "Departments"],
-               ["brands", "Brands"], ["orders", "Orders"]]],
-  ["Settings", [["switches", "On / off switches"]]],
+  ["The shop", [["home", "Home"], ["pages", "Pages"], ["media", "Library"],
+                ["collections", "Collections"], ["banners", "Banners"], ["adverts", "Adverts"]]],
+  ["Selling", [["products", "Products"], ["review", "Review queue"],
+               ["departments", "Departments"], ["brands", "Brands"],
+               ["promotions", "Promotions"], ["orders", "Orders"]]],
+  ["Money", [["payments", "Payments"], ["payouts", "Payouts"], ["refunds", "Refunds"]]],
+  ["People", [["people", "People"], ["team", "Team"]]],
+  ["Keeping an eye", [["analytics", "Analytics"], ["audit", "Audit log"], ["errors", "Errors"]]],
+  ["Settings", [["switches", "Shop settings"]]],
+  ["Not live yet", [["sellers", "Sellers"], ["applications", "Seller applications"]]],
 ];
 
 /** A running number for every place, so the menu reads as a list and not a wall. */
@@ -699,6 +707,25 @@ export default function Console() {
   else if (head === "products") body = <Products />;
   else if (head === "orders") body = <Orders />;
   else if (head === "switches") body = <Switches />;
+  else if (head === "people") body = <People />;
+  else if (head === "team") body = <Team />;
+  else if (head === "audit") body = <AuditLog />;
+  else if (head === "errors") body = <Errors />;
+  else if (head === "analytics") body = <Analytics />;
+  else if (head === "payments") body = <Payments />;
+  else if (head === "payouts") body = <Payouts />;
+  else if (head === "refunds") body = <Refunds />;
+  else if (head === "review") body = <Review />;
+  else if (head === "promotions") body = <Promotions />;
+  else if (head === "collections") body = <Collections />;
+  else if (head === "banners") body = <Banners />;
+  else if (head === "adverts") body = <Adverts />;
+  else if (head === "sellers") body = <ComingSoon title="Sellers"
+      what="The sellers who list on the shop, and their performance."
+      waiting="Waiting for the seller phase: seller accounts, commission terms and payout rules." />;
+  else if (head === "applications") body = <ComingSoon title="Seller applications"
+      what="People who applied to sell on the shop, waiting to be approved."
+      waiting="Waiting for the seller phase, which turns on applications and their review." />;
   else body = <Home go={go} />;
 
   return (
@@ -733,8 +760,8 @@ export default function Console() {
       </div>
 
       <nav className="tabbar">
-        {[["home", "Home"], ["pages", "Pages"], ["media", "Photos"],
-          ["products", "Products"], ["menu", "Menu"]].map(([key, label]) => (
+        {[["home", "Home"], ["pages", "Pages"], ["products", "Products"],
+          ["people", "People"], ["menu", "Menu"]].map(([key, label]) => (
           <button key={key} className={active === key ? "on" : ""}
             onClick={() => (key === "menu" ? setMenu(true) : go(key))}>
             {label}
