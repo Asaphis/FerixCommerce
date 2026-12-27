@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import * as A from "./api";
 import Editor from "./editor";
 import ProductForm from "./product-form";
+import { DepartmentForm, BrandForm } from "./taxonomy-form";
 import { People, Team, AuditLog, Errors, Analytics, Payments, Payouts, Refunds,
   Review, Promotions, Collections, Banners, Adverts, ComingSoon } from "./screens";
 
@@ -342,26 +343,16 @@ function Photos() {
 function Departments() {
   const cats = useData("/admin/catalog/categories");
   const toast = useToast();
+  const [form, setForm] = useState<any>(null);
 
-  async function create() {
-    const name = window.prompt("What is the department called?");
-    if (!name) return;
-    try {
-      await A.api("/admin/catalog/category", {
-        method: "POST",
-        body: JSON.stringify({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") }),
-      });
-      toast("Department added");
-      cats.reload();
-    } catch (err: any) {
-      toast(err.message, true);
-    }
-  }
-
-  async function remove(id: string, name: string) {
+  async function remove(slug: string, name: string) {
     if (!window.confirm(`Delete ${name}? Products keep existing but lose this department.`)) return;
     try {
-      await A.api("/admin/catalog/category?id=" + encodeURIComponent(id), { method: "DELETE" });
+      /* the endpoint reads a body, not a query string — ?id= answered 422 */
+      await A.api("/admin/catalog/category", {
+        method: "DELETE",
+        body: JSON.stringify({ slug }),
+      });
       toast("Department deleted");
       cats.reload();
     } catch (err: any) {
@@ -376,7 +367,7 @@ function Departments() {
           <h1>Departments</h1>
           <p>How the catalogue is grouped. The shop reads these directly.</p>
         </div>
-        <button className="btn dark" onClick={create}>+ New department</button>
+        <button className="btn dark" onClick={() => setForm({})}>+ New department</button>
       </div>
       {cats.loading ? <Loading /> : cats.error ? <Failed message={cats.error} onRetry={cats.reload} /> : (
         <div className="tiles">
@@ -386,13 +377,18 @@ function Departments() {
               <div className="b"><b>{c.name}</b><span>{c.count ?? 0} products</span></div>
               <div className="ctl">
                 <span className={"badge " + (c.status === "active" ? "ok" : "mut")}>{c.status}</span>
-                <button className="mini wide" style={{ marginLeft: "auto" }}
-                  onClick={() => remove(c.id, c.name)}>Remove</button>
+                <button className="mini" style={{ marginLeft: "auto" }} onClick={() => setForm(c)}>Edit</button>
+                <button className="mini wide" onClick={() => remove(c.slug, c.name)}>Remove</button>
               </div>
             </div>
           ))}
         </div>
       )}
+      {form ? (
+        <DepartmentForm department={form.name ? form : null}
+          onClose={() => setForm(null)}
+          onSaved={() => { setForm(null); toast("Department saved"); cats.reload(); }} />
+      ) : null}
     </>
   );
 }
@@ -402,21 +398,7 @@ function Departments() {
 function Brands() {
   const brands = useData("/admin/cms/brands");
   const toast = useToast();
-
-  async function create() {
-    const name = window.prompt("Which brand?");
-    if (!name) return;
-    try {
-      await A.api("/admin/cms/brand", {
-        method: "POST",
-        body: JSON.stringify({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") }),
-      });
-      toast("Brand added");
-      brands.reload();
-    } catch (err: any) {
-      toast(err.message, true);
-    }
-  }
+  const [form, setForm] = useState<any>(null);
 
   return (
     <>
@@ -425,18 +407,29 @@ function Brands() {
           <h1>Brands</h1>
           <p>The brands you carry. They feed the brand row on the shop.</p>
         </div>
-        <button className="btn dark" onClick={create}>+ New brand</button>
+        <button className="btn dark" onClick={() => setForm({})}>+ New brand</button>
       </div>
       {brands.loading ? <Loading /> : brands.error ? <Failed message={brands.error} onRetry={brands.reload} /> : (
         <div className="tiles">
           {(brands.data?.brands || []).map((b: any) => (
             <div key={b.id} className="tile">
-              <img src={pic(b.logo)} alt={b.name} />
-              <div className="b"><b>{b.name}</b><span>{b.status}</span></div>
+              <img src={pic(b.imageUrl || b.logo)} alt={b.name} />
+              <div className="b"><b>{b.name}</b><span>{b.status || (b.visible === false ? "hidden" : "active")}</span></div>
+              <div className="ctl">
+                <span className={"badge " + (b.visible === false ? "mut" : "ok")}>
+                  {b.visible === false ? "hidden" : "visible"}
+                </span>
+                <button className="mini" style={{ marginLeft: "auto" }} onClick={() => setForm(b)}>Edit</button>
+              </div>
             </div>
           ))}
         </div>
       )}
+      {form ? (
+        <BrandForm brand={form.name ? form : null}
+          onClose={() => setForm(null)}
+          onSaved={() => { setForm(null); toast("Brand saved"); brands.reload(); }} />
+      ) : null}
     </>
   );
 }

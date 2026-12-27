@@ -354,7 +354,11 @@ def _brand_fields(data: dict, existing: Optional[dict] = None) -> dict:
         **current,
         "id": str(data.get("id", current.get("id", ""))),
         "name": name, "slug": slug, "description": description,
-        "imageUrl": image_url, "featured": bool(data.get("featured", current.get("featured", False))),
+        "imageUrl": image_url,
+        # the storefront reads `logo`; seeded rows only ever had that key, so an
+        # admin-created brand used to save a picture the shop never looked at
+        "logo": image_url or str(current.get("logo") or ""),
+        "featured": bool(data.get("featured", current.get("featured", False))),
         "visible": bool(data.get("visible", current.get("visible", True))), "position": position,
     }
 
