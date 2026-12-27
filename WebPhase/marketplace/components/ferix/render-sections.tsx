@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ContactForm } from "@/components/ferix/contact-form";
 import Link from "next/link";
 import {
   ArrowRight, BadgeCheck, ShoppingBag, Store as StoreIcon,
@@ -231,6 +232,39 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
   // a component beside it; this renderer stops changing.
   const SECTION_VIEWS: Record<string, (section: Section, home: HomePayload, adverts: Advert[],
     saved: string[], mode: "page" | "product" | "store", limit: number | undefined) => ReactNode> = {
+    "links": (section) => {
+      const items = Array.isArray(section.items) ? section.items.filter((i: any) => i?.title) : [];
+      if (!items.length) return null;
+      const title = String(section.title ?? "").trim();
+      const body = String(section.body ?? "").trim();
+      return (
+        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-3xl px-5 py-10">
+          {title ? <h2 className="text-2xl font-semibold tracking-tight">{title}</h2> : null}
+          {body ? <p className="mt-3 text-[14.5px] leading-7 opacity-75">{body}</p> : null}
+          <div className="mt-5 flex flex-wrap gap-3">
+            {items.map((item: any, k: number) => (
+              <a key={k} href={item.href || "#"}
+                 className="rounded-full border border-line-warm px-4 py-2 text-[13px] font-semibold hover:opacity-70">
+                {item.title}
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    },
+    "contact_form": (section) => {
+      const title = String(section.title ?? "").trim();
+      const body = String(section.body ?? "").trim();
+      return (
+        <section key={String(section.id ?? "contact")} className="mx-auto w-full max-w-3xl px-5 py-10">
+          {title ? <h2 className="text-2xl font-semibold tracking-tight">{title}</h2> : null}
+          {body ? <p className="mt-3 mb-5 text-[14.5px] leading-7 opacity-75">{body}</p> : null}
+          <div className="rounded-[3px] border border-line-warm bg-panel p-4 sm:p-5">
+            <ContactForm />
+          </div>
+        </section>
+      );
+    },
     "steps": (section) => {
       const items = Array.isArray(section.items) ? section.items : [];
       if (!items.length) return null;

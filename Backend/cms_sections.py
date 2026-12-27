@@ -430,6 +430,15 @@ SECTION_FIELDS["faq_list"] = [
     field("items", "Questions and answers", "list",
           items=[["title", "Question"], ["body", "Answer"]]),
 ]
+SECTION_FIELDS["links"] = [
+    field("title", "Heading, if it needs one"),
+    field("body", "The sentence above the buttons"),
+    field("items", "Buttons", "list", items=[["title", "Button text"], ["href", "Where it goes"]]),
+]
+SECTION_FIELDS["contact_form"] = [
+    field("title", "Heading above the form"),
+    field("body", "Any line of explanation above it"),
+]
 SECTION_FIELDS["rich_text"] = [
     field("kicker", "Small label above the heading"),
     field("title", "Heading"),
@@ -479,7 +488,11 @@ PALETTE: list[dict] = [
                  {"id": "steps", "label": "Numbered steps", "type": "steps",
                   "hint": "A list of steps, numbered automatically. Add, reorder and edit as many as you need."},
                  {"id": "faq_list", "label": "Questions and answers", "type": "faq_list",
-                  "hint": "A list of questions with answers. Reorder them and the page follows."}]},
+                  "hint": "A list of questions with answers. Reorder them and the page follows."},
+                 {"id": "links", "label": "Links and buttons", "type": "links",
+                  "hint": "A sentence plus buttons that go somewhere. Add as many as the page needs."},
+                 {"id": "contact_form", "label": "Contact form", "type": "contact_form",
+                  "hint": "The message form customers fill in. It keeps sending to the same inbox."}]},
     {"id": "product_template", "label": "Product page template",
      "hint": "Only meaningful on the product page. Each reads the product being viewed.",
      "entries": [{"id": "product_gallery", "label": "Gallery", "type": "product_gallery",
