@@ -1,1 +1,5 @@
-{"id": "doc_marketplace_explore", "sections": [{"id": "ex0", "type": "promo_strip", "position": 0, "visible": true, "message": "Explore the whole marketplace \u00b7 free delivery over $120, and every seller is reviewed before they list", "ctaLabel": "Browse all", "ctaHref": "/browse"}]}
+{
+  "id": "doc_marketplace_explore",
+  "sections": [],
+  "note": "Explore is the listing engine. It renders its own page; bands are added only when there is something real to say. No default strip."
+}
