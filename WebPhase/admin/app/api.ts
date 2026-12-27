@@ -61,16 +61,14 @@ export const uploadPhoto = (file: File) => {
  * photographs ship inside the storefront's public folder, so /media/demo is
  * served there. Guessing one base for both is how pictures "disappear".
  */
-const STORE = (
-  process.env.NEXT_PUBLIC_FERIX_STOREFRONT ||
-  "http://localhost:3000"
-).replace(/\/$/, "");
-
 export const photo = (value?: string | null) => {
   if (!value) return "";
   if (/^https?:\/\//i.test(value) || value.startsWith("data:")) return value;
   const path = value.startsWith("/") ? value : "/" + value;
-  return (path.startsWith("/media/demo") ? STORE : API) + path;
+  // Demo pictures come back through this app's own /media/demo rewrite, so they
+  // are addressed relatively and survive any change of host.
+  if (path.startsWith("/media/demo")) return path;
+  return API + path;
 };
 
 export const money = (value: unknown, currency = "USD") => {
