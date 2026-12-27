@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import * as A from "./api";
+import { CollectionForm } from "./taxonomy-form";
 
 /* Screens the old console had, restored on this one.
    Every screen talks to an endpoint that already exists. If the server has no
@@ -437,10 +438,31 @@ export function Promotions() {
 export function Collections() {
   const api = useApi("/admin/catalog/collections");
   const rows: any[] = api.data?.collections || [];
+  const [form, setForm] = useState<any>(null);
+  const [note, setNote] = useState("");
+
+  async function remove(slug: string, name: string) {
+    if (!window.confirm(`Delete ${name}? Products keep existing but leave this shelf.`)) return;
+    setNote("");
+    try {
+      await A.api("/admin/catalog/collection", { method: "DELETE", body: JSON.stringify({ slug }) });
+      api.reload();
+    } catch (err: any) {
+      /* the server refuses to delete a shelf that still holds products */
+      setNote(err.message || "Could not delete.");
+    }
+  }
+
   return (
     <>
-      <Head title="Collections" sub="Curated groups of products — the shelves customers browse by theme, not by department." />
+      <div className="head">
+        <div style={{ flex: 1 }}>
+          <Head title="Collections" sub="Curated groups of products — the shelves customers browse by theme, not by department." />
+        </div>
+        <button className="btn dark" onClick={() => setForm({})}>+ New collection</button>
+      </div>
       <State loading={api.loading} error={api.error} again={api.reload} />
+      {note ? <p style={{ color: "#b42318", fontSize: 12.5, margin: "0 0 10px" }}>{note}</p> : null}
       {!api.loading && !api.error && rows.length > 0 && (
         <Table cols={`${rows.length} collections`} rows={rows} render={(col) => (
           <div className="row" key={col.id} style={{ cursor: "default" }}>
@@ -448,11 +470,19 @@ export function Collections() {
               <b>{col.title || col.name}</b>
               <span style={{ whiteSpace: "normal" }}>{col.blurb || col.description || ""}</span>
             </div>
+            <span className="badge mut">{col.count ?? 0} products</span>
             <span className="badge mut">{col.status || (col.visible ? "visible" : "hidden")}</span>
+            <button className="mini" onClick={() => setForm(col)}>Edit</button>
+            <button className="mini wide" onClick={() => remove(col.slug, col.name)}>Remove</button>
           </div>
         )} />
       )}
       {!api.loading && !api.error && rows.length === 0 && <Empty>No collections yet.</Empty>}
+      {form ? (
+        <CollectionForm collection={form.name ? form : null}
+          onClose={() => setForm(null)}
+          onSaved={() => { setForm(null); setNote(""); api.reload(); }} />
+      ) : null}
     </>
   );
 }

@@ -280,3 +280,89 @@ export function BrandForm({ brand, onClose, onSaved }:
     </>
   );
 }
+
+/* ── collection ───────────────────────────────────────────────── */
+
+const blankCollection: any = { name: "", slug: "", blurb: "", image: "", position: 0, visible: true };
+
+export function CollectionForm({ collection, onClose, onSaved }:
+  { collection?: any | null; onClose: () => void; onSaved: () => void }) {
+
+  const editing = !!collection?.slug;
+  const [f, setF] = useState<any>(() => ({ ...blankCollection, ...(collection || {}) }));
+  const [assets, setAssets] = useState<any[]>([]);
+  const [slugTouched, setSlugTouched] = useState(editing);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    A.api("/admin/media").then((d: any) => setAssets(d.assets || [])).catch(() => {});
+  }, []);
+
+  const set = (k: string, v: any) => setF((p: any) => ({ ...p, [k]: v }));
+  const setName = (v: string) => {
+    setF((p: any) => ({ ...p, name: v, slug: slugTouched ? p.slug : slugify(v) }));
+  };
+
+  async function submit() {
+    setErr("");
+    const name = String(f.name || "").trim();
+    const slug = String(f.slug || slugify(name)).trim();
+    if (!name) { setErr("Give the collection a name."); return; }
+    if (!slug) { setErr("That name does not make a usable web address. Add one by hand."); return; }
+    setBusy(true);
+    try {
+      await A.api("/admin/catalog/collection", {
+        method: "POST",
+        body: JSON.stringify({
+          name, slug, blurb: f.blurb || "", image: f.image || "",
+          visible: !!f.visible, position: Number(f.position) || 0,
+        }),
+      });
+      onSaved();
+    } catch (e: any) {
+      setErr(e.message || "Could not save.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div className="sheet-wrap">
+        <div className="sheet">
+          <h3>{editing ? "Edit collection" : "New collection"}</h3>
+          <p className="sub">
+            A collection is a shelf by theme rather than by department — “New season”, “Under $100”.
+            Put products on it from the product form; a product can sit on several.
+          </p>
+
+          <Field label="Name" hint="What customers see on the shelf.">
+            <input value={f.name} onChange={(e) => setName(e.target.value)} placeholder="Under $100" autoFocus />
+          </Field>
+
+          <Field label="Web address" hint={`Collections live at /collection/${f.slug || slugify(f.name) || "…"}`}>
+            <input value={f.slug} onChange={(e) => { setSlugTouched(true); set("slug", slugify(e.target.value)); }}
+              placeholder="under-100" />
+          </Field>
+
+          <Field label="One-line description" hint="Optional. The line under the shelf title.">
+            <input value={f.blurb} onChange={(e) => set("blurb", e.target.value)} placeholder="Useful things that cost less than a hundred." />
+          </Field>
+
+          <Picture value={f.image || ""} assets={assets} onChange={(v) => set("image", v)} />
+
+          <Field label="Order" hint="Lower numbers come first where collections are listed.">
+            <input type="number" value={f.position} onChange={(e) => set("position", e.target.value)} placeholder="0" />
+          </Field>
+
+          <Check label="Visible" hint="Off hides the shelf without deleting it or unassigning its products."
+            checked={!!f.visible} onChange={(v) => set("visible", v)} />
+
+          {err ? <p style={{ color: "#b42318", fontSize: 12.5, margin: "0 0 10px" }}>{err}</p> : null}
+          <Foot busy={busy} editing={editing} onClose={onClose} onSubmit={submit} label="Create collection" />
+        </div>
+      </div>
+    </>
+  );
+}

@@ -175,6 +175,30 @@ export default function ProductForm({ product, onClose, onSaved }:
             {brands.map((b: any) => <option key={b.id} value={b.id}>{b.title || b.name}</option>)}
           </select>
         </Field>
+        {/* Collections were loaded but never rendered, so a product could not be
+            put on a shelf from here at all — the only way was editing the row. */}
+        <Field label="Collections" hint="The themed shelves this product appears on. Pick as many as fit; leave empty for none.">
+          {cols.length === 0 ? (
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>
+              No collections yet — create one under Catalogue → Collections.
+            </span>
+          ) : (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {cols.map((c: any) => {
+                const id = c.slug || c.id;
+                const on = chosenCols.includes(id);
+                return (
+                  <button key={id} type="button"
+                    className={"btn" + (on ? " dark" : "")}
+                    style={{ fontSize: 12, padding: "5px 10px" }}
+                    onClick={() => set("collections", on ? chosenCols.filter((x) => x !== id) : [...chosenCols, id])}>
+                    {on ? "✓ " : ""}{c.title || c.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Field>
         <Field label="Featured on the home page">
           <div className="seg">
             <button className={"btn" + (f.featured ? " dark" : "")} onClick={() => set("featured", !f.featured)} type="button">
