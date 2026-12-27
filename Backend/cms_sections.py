@@ -418,6 +418,18 @@ SECTION_FIELDS: dict[str, list[dict]] = {
     "product_gallery": [], "buy_box": [], "delivery_block": [], "reviews": [],
 }
 SECTION_FIELDS["product_grid"] = SECTION_FIELDS["product_carousel"]
+SECTION_FIELDS["steps"] = [
+    field("kicker", "Small label above the heading"),
+    field("title", "Heading"),
+    field("items", "The steps", "list",
+          items=[["title", "Step title"], ["body", "What happens"]]),
+]
+SECTION_FIELDS["faq_list"] = [
+    field("kicker", "Small label above the heading"),
+    field("title", "Heading"),
+    field("items", "Questions and answers", "list",
+          items=[["title", "Question"], ["body", "Answer"]]),
+]
 SECTION_FIELDS["rich_text"] = [
     field("kicker", "Small label above the heading"),
     field("title", "Heading"),
@@ -463,7 +475,11 @@ PALETTE: list[dict] = [
     {"id": "content", "label": "Text block",
      "hint": "Words, not products. Add as many as a page needs and put them in any order.",
      "entries": [{"id": "rich_text", "label": "Text block", "type": "rich_text",
-                  "hint": "A heading, paragraphs and optional bullet points. For policies, about pages and help."}]},
+                  "hint": "A heading, paragraphs and optional bullet points. For policies, about pages and help."},
+                 {"id": "steps", "label": "Numbered steps", "type": "steps",
+                  "hint": "A list of steps, numbered automatically. Add, reorder and edit as many as you need."},
+                 {"id": "faq_list", "label": "Questions and answers", "type": "faq_list",
+                  "hint": "A list of questions with answers. Reorder them and the page follows."}]},
     {"id": "product_template", "label": "Product page template",
      "hint": "Only meaningful on the product page. Each reads the product being viewed.",
      "entries": [{"id": "product_gallery", "label": "Gallery", "type": "product_gallery",

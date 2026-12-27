@@ -231,6 +231,49 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
   // a component beside it; this renderer stops changing.
   const SECTION_VIEWS: Record<string, (section: Section, home: HomePayload, adverts: Advert[],
     saved: string[], mode: "page" | "product" | "store", limit: number | undefined) => ReactNode> = {
+    "steps": (section) => {
+      const items = Array.isArray(section.items) ? section.items : [];
+      if (!items.length) return null;
+      const kicker = String(section.kicker ?? "").trim();
+      const title = String(section.title ?? "").trim();
+      return (
+        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-[1100px] px-5 py-12">
+          {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
+          {title ? <h2 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h2> : null}
+          <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {items.map((item: any, k: number) => (
+              <li key={k} className="rounded-[3px] border border-line-warm bg-panel p-4">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-60">
+                  {String(k + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-2 text-[14.5px] font-semibold">{item.title}</h3>
+                {item.body ? <p className="mt-1.5 text-[12.5px] leading-relaxed opacity-70">{item.body}</p> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    },
+    "faq_list": (section) => {
+      const items = Array.isArray(section.items) ? section.items : [];
+      if (!items.length) return null;
+      const kicker = String(section.kicker ?? "").trim();
+      const title = String(section.title ?? "").trim();
+      return (
+        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-3xl px-5 py-12">
+          {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
+          {title ? <h2 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h2> : null}
+          <dl className="mt-6 divide-y divide-line-warm border-t border-line-warm">
+            {items.map((item: any, k: number) => (
+              <div key={k} className="py-5">
+                <dt className="text-[15px] font-semibold">{item.title}</dt>
+                {item.body ? <dd className="mt-2 text-[14px] leading-7 opacity-75">{item.body}</dd> : null}
+              </div>
+            ))}
+          </dl>
+        </section>
+      );
+    },
     "rich_text": (section) => {
       const kicker = String(section.kicker ?? "").trim();
       const title = String(section.title ?? "").trim();

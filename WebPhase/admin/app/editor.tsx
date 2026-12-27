@@ -170,6 +170,36 @@ function Field({ field, section, onChange }: {
     );
   }
 
+  if (kind === "list") {
+    const rows: Any[] = Array.isArray(value) ? value : [];
+    const sub: Array<[string, string]> = field.items || [["title", "Title"], ["body", "Text"]];
+    const setRows = (next: Any[]) => onChange(field.key, next);
+    return (
+      <div className="field">
+        <label>{field.label}</label>
+        {field.hint ? <div style={{ fontSize: 10.5, color: "var(--muted)", marginBottom: 6 }}>{field.hint}</div> : null}
+        {rows.map((row, i) => (
+          <div key={i} style={{ border: "1px solid var(--line)", borderRadius: 8, padding: 8, marginBottom: 8 }}>
+            <div style={{ fontSize: 10.5, color: "var(--muted)", marginBottom: 4 }}>
+              {String(i + 1).padStart(2, "0")}
+            </div>
+            {sub.map(([key, label]) => (
+              <input key={key} className="input" placeholder={label} value={row?.[key] ?? ""}
+                style={{ marginBottom: 6 }}
+                onChange={(e) => {
+                  const next = [...rows];
+                  next[i] = { ...next[i], [key]: e.target.value };
+                  setRows(next);
+                }} />
+            ))}
+            <button className="btn" onClick={() => setRows(rows.filter((_, j) => j !== i))}>Remove</button>
+          </div>
+        ))}
+        <button className="btn" onClick={() => setRows([...rows, {}])}>+ Add one</button>
+      </div>
+    );
+  }
+
   if (kind === "choice") {
     const options: Any[] = field.options || [];
     return (
