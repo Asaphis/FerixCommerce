@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import Link from "next/link";
 import { Clock, CreditCard, Mail, Store, Truck } from "lucide-react";
 import { ContactForm } from "@/components/ferix/contact-form";
-import { CmsInfoSections } from "@/components/ferix/cms-info-sections";
 import { Eyebrow } from "@/components/ferix/marks";
 
 export const metadata: Metadata = {
@@ -34,6 +34,7 @@ const DESKS = [
 
 export default function ContactPage() {
   return (
+    <PageBody pageType="marketplace_contact">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Contact Ferixas</h1>
       <p className="mt-2 max-w-[62ch] text-[13.5px] leading-relaxed text-ink-soft">
@@ -106,7 +107,7 @@ export default function ContactPage() {
           Messages about a parcel move faster with the order number in the subject
         </p>
       </section>
-      <CmsInfoSections pageType="marketplace_contact" />
     </div>
+    </PageBody>
   );
 }

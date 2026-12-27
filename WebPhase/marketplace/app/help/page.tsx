@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import Link from "next/link";
 import { ArrowRight, CreditCard, Package, RotateCcw, Store, Truck, UserRound } from "lucide-react";
 import { LinkButton } from "@/components/ferix/marks";
@@ -67,6 +68,7 @@ const TOPICS = [
 
 export default function HelpPage() {
   return (
+    <PageBody pageType="marketplace_help">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Help</h1>
 
@@ -108,5 +110,6 @@ export default function HelpPage() {
         </div>
       </section>
     </div>
+    </PageBody>
   );
 }

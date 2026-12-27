@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import Link from "next/link";
 import { Check, Clock, RotateCcw, ShieldCheck, X } from "lucide-react";
 import { Eyebrow, LinkButton } from "@/components/ferix/marks";
@@ -49,6 +50,7 @@ const NOT_ELIGIBLE = [
 
 export default function ReturnsPage() {
   return (
+    <PageBody pageType="marketplace_returns">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Return policy</h1>
       <p className="mt-2 max-w-[72ch] text-[13.5px] leading-relaxed text-ink-soft">
@@ -150,5 +152,6 @@ export default function ReturnsPage() {
         </p>
       </section>
     </div>
+    </PageBody>
   );
 }

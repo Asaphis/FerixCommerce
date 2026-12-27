@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import Link from "next/link";
 import { Globe, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
 import { Eyebrow, LinkButton } from "@/components/ferix/marks";
@@ -38,6 +39,7 @@ const OPTIONS = [
 
 export default function ShippingPolicyPage() {
   return (
+    <PageBody pageType="marketplace_shipping">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Shipping policy</h1>
       <p className="mt-2 max-w-[72ch] text-[13.5px] leading-relaxed text-ink-soft">
@@ -143,5 +145,6 @@ export default function ShippingPolicyPage() {
         </p>
       </section>
     </div>
+    </PageBody>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import Link from "next/link";
 
 
@@ -111,6 +112,7 @@ const CLAUSES: Clause[] = [
 
 export default function TermsPage() {
   return (
+    <PageBody pageType="marketplace_terms">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Terms of service</h1>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
@@ -174,5 +176,6 @@ export default function TermsPage() {
         </div>
       </div>
     </div>
+    </PageBody>
   );
 }

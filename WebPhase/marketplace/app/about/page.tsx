@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import { getPageContent } from "@/lib/api";
-import { CmsInfoSections } from "@/components/ferix/cms-info-sections";
 import { Globe, Store } from "lucide-react";
 import { LinkButton } from "@/components/ferix/marks";
 
@@ -48,6 +48,7 @@ export default async function AboutPage() {
   const stepsHeading = c.howItWorksHeading ?? "How it works";
   const STEPS_RENDERED = (c.steps && c.steps.length ? c.steps : STEPS);
   return (
+    <PageBody pageType="marketplace_about">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">{heading}</h1>
       <p className="mt-2 max-w-[62ch] text-[13.5px] leading-relaxed text-ink-soft">
@@ -77,7 +78,7 @@ export default async function AboutPage() {
           Browse products
         </LinkButton>
       </div>
-      <CmsInfoSections pageType="marketplace_about" />
     </div>
+    </PageBody>
   );
 }

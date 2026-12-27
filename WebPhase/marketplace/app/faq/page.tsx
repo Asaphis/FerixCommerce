@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { PageBody } from "@/components/ferix/page-body";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { LinkButton } from "@/components/ferix/marks";
-import { CmsInfoSections } from "@/components/ferix/cms-info-sections";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions — Ferixas",
@@ -153,6 +153,7 @@ const GROUPS: Group[] = [
 
 export default function FaqPage() {
   return (
+    <PageBody pageType="marketplace_faq">
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Frequently asked questions</h1>
 
@@ -222,7 +223,7 @@ export default function FaqPage() {
           Privacy
         </Link>
       </p>
-      <CmsInfoSections pageType="marketplace_faq" />
     </div>
+    </PageBody>
   );
 }
