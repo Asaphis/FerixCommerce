@@ -474,6 +474,7 @@ export type CataloguePage = {
     perPage?: number;
     defaultSort?: string;
     showFilters?: boolean;
+    blocks?: { type: string; eyebrow?: string; title?: string; visible?: boolean }[];
   };
 };
 

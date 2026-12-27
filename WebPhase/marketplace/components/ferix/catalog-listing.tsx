@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type Product } from "@/lib/api";
@@ -96,6 +97,7 @@ export async function CatalogListing({
   defaultSort = "relevance",
   intro,
   showFilters = true,
+  blocks,
 }: {
   query: Query;
   basePath: string;
@@ -108,6 +110,8 @@ export async function CatalogListing({
   defaultSort?: string;
   intro?: string;
   showFilters?: boolean;
+  /** The page's blocks, in the order the console gives them. */
+  blocks?: { type: string; eyebrow?: string; title?: string; visible?: boolean }[];
   /** "explore" draws the approved arrangement; "grid" is the plain catalogue. */
   variant?: "grid" | "explore";
 }) {
@@ -230,6 +234,16 @@ export async function CatalogListing({
   if (variant === "explore") {
     const feature = feed.items[0];
     const recommendation = feed.items.slice(0, 6);
+  /* Without stored blocks the arrangement stays exactly as it was. */
+  const stored = (blocks ?? []).filter((block) => block && block.type && block.visible !== false);
+  const blockOrder = stored.length
+    ? [...stored].sort(() => 0)
+    : [
+        { type: "top_pick" },
+        { type: "categories" },
+        { type: "recommendation" },
+        { type: "results" },
+      ];
     return (
       <div className="fxb-root mx-auto max-w-[1100px] pb-8">
         <div className="fxb-exp-pad">
@@ -278,129 +292,152 @@ export async function CatalogListing({
           </div>
         ) : null}
 
-        {feature ? (
-          <>
-            <div className="fxb-sec-head">
-              <div>
-                <span className="fxb-lbl">Top pick</span>
-                <h2>Popular</h2>
+        {/* Four blocks, drawn in the order the console gives. They were literals in
+            this file: "Top pick / Popular", "Shop by / Categories", "For you /
+            Recommendation", and the results grid — so the console could not name,
+            hide, or reorder any of them. The markup is unchanged; only its source
+            of truth moved. */}
+        {blockOrder.map((block) => {
+          if (block.type === "top_pick") {
+            return feature ? (
+              <Fragment key="top_pick">
+                <div className="fxb-sec-head">
+                  <div>
+                    <span className="fxb-lbl">{block.eyebrow || "Top pick"}</span>
+                    <h2>{block.title || "Popular"}</h2>
+                  </div>
+                  <Link href={href({ sort: "best" })} className="fxb-more">
+                    See all
+                  </Link>
+                </div>
+                <div style={{ padding: "0 12px" }}>
+                  <BoardFeatureCard product={feature} />
+                </div>
+              </Fragment>
+            ) : null;
+          }
+
+          if (block.type === "categories") {
+            return (
+              <Fragment key="categories">
+                <div className="fxb-sec-head">
+                  <div>
+                    <span className="fxb-lbl">{block.eyebrow || "Shop by"}</span>
+                    <h2>{block.title || "Categories"}</h2>
+                  </div>
+                  <Link href="/departments" className="fxb-more">
+                    Departments
+                  </Link>
+                </div>
+                <div className="fxb-chips">
+                  <Link href={basePath} className={filters.category ? "fxb-chip" : "fxb-chip fxb-on"}>
+                    All
+                  </Link>
+                  {feed.facets.categories
+                    .filter((category) => category.count > 0)
+                    .map((category) => (
+                      <Link
+                        key={category.slug}
+                        href={href({ category: category.slug })}
+                        className={filters.category === category.slug ? "fxb-chip fxb-on" : "fxb-chip"}
+                      >
+                        {category.name}
+                      </Link>
+                    ))}
+                </div>
+              </Fragment>
+            );
+          }
+
+          if (block.type === "recommendation") {
+            return recommendation.length ? (
+              <Fragment key="recommendation">
+                <div className="fxb-sec-head">
+                  <div>
+                    <span className="fxb-lbl">{block.eyebrow || "For you"}</span>
+                    <h2>{block.title || "Recommendation"}</h2>
+                  </div>
+                  <Link href={href({ sort: "new" })} className="fxb-more">
+                    See all
+                  </Link>
+                </div>
+                {/* Fixed height, scrolls inside: the page does not grow with the list. */}
+                <div className="fxb-scrollbox">
+                  {recommendation.map((product) => (
+                    <BoardListRow key={`row-${product.id ?? product.slug}`} product={product} />
+                  ))}
+                </div>
+              </Fragment>
+            ) : null;
+          }
+
+          return (
+            <Fragment key="results">
+              <div className="fxb-sec-head">
+                <div>
+                  <span className="fxb-lbl">
+                    {block.eyebrow || `${feed.total} ${feed.total === 1 ? "result" : "results"}`}
+                  </span>
+                  <h2>{block.title || "All products"}</h2>
+                </div>
+                <AutoForm action={basePath} method="get" className="flex items-center gap-2">
+                  {filters.search ? <input type="hidden" name="q" value={filters.search} /> : null}
+                  <select
+                    name="sort"
+                    defaultValue={filters.sort}
+                    className="fxb-sort"
+                    aria-label="Sort products"
+                  >
+                    {SORTS.map((sort) => (
+                      <option key={sort.id} value={sort.id}>
+                        {sort.label}
+                      </option>
+                    ))}
+                  </select>
+                  <noscript>
+                    <button type="submit" className="fxb-chip">
+                      Apply
+                    </button>
+                  </noscript>
+                </AutoForm>
               </div>
-              <Link href={href({ sort: "best" })} className="fxb-more">
-                See all
-              </Link>
-            </div>
-            <div style={{ padding: "0 12px" }}>
-              <BoardFeatureCard product={feature} />
-            </div>
-          </>
-        ) : null}
 
-        <div className="fxb-sec-head">
-          <div>
-            <span className="fxb-lbl">Shop by</span>
-            <h2>Categories</h2>
-          </div>
-          <Link href="/departments" className="fxb-more">
-            Departments
-          </Link>
-        </div>
-        <div className="fxb-chips">
-          <Link href={basePath} className={filters.category ? "fxb-chip" : "fxb-chip fxb-on"}>
-            All
-          </Link>
-          {feed.facets.categories
-            .filter((category) => category.count > 0)
-            .map((category) => (
-              <Link
-                key={category.slug}
-                href={href({ category: category.slug })}
-                className={filters.category === category.slug ? "fxb-chip fxb-on" : "fxb-chip"}
-              >
-                {category.name}
-              </Link>
-            ))}
-        </div>
+              {feed.items.length ? (
+                <div className="fxb-grid">
+                  {feed.items.map((product) => (
+                    <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={false} />
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  title="Nothing matches that search"
+                  body="Try a different word, or clear the filters and the catalogue will fill back up."
+                  action={<LinkButton href={basePath}>Clear everything</LinkButton>}
+                />
+              )}
 
-        {recommendation.length ? (
-          <>
-            <div className="fxb-sec-head">
-              <div>
-                <span className="fxb-lbl">For you</span>
-                <h2>Recommendation</h2>
-              </div>
-              <Link href={href({ sort: "new" })} className="fxb-more">
-                See all
-              </Link>
-            </div>
-            {/* Fixed height, scrolls inside: the page does not grow with the list. */}
-            <div className="fxb-scrollbox">
-              {recommendation.map((product) => (
-                <BoardListRow key={`row-${product.id ?? product.slug}`} product={product} />
-              ))}
-            </div>
-          </>
-        ) : null}
-
-        <div className="fxb-sec-head">
-          <div>
-            <span className="fxb-lbl">{feed.total} {feed.total === 1 ? "result" : "results"}</span>
-            <h2>All products</h2>
-          </div>
-          <AutoForm action={basePath} method="get" className="flex items-center gap-2">
-            {filters.search ? <input type="hidden" name="q" value={filters.search} /> : null}
-            <select
-              name="sort"
-              defaultValue={filters.sort}
-              className="fxb-sort"
-              aria-label="Sort products"
-            >
-              {SORTS.map((sort) => (
-                <option key={sort.id} value={sort.id}>
-                  {sort.label}
-                </option>
-              ))}
-            </select>
-            <noscript>
-              <button type="submit" className="fxb-chip">
-                Apply
-              </button>
-            </noscript>
-          </AutoForm>
-        </div>
-
-        {feed.items.length ? (
-          <div className="fxb-grid">
-            {feed.items.map((product) => (
-              <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={false} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="Nothing matches that search"
-            body="Try a different word, or clear the filters and the catalogue will fill back up."
-            action={<LinkButton href={basePath}>Clear everything</LinkButton>}
-          />
-        )}
-
-        {feed.pages > 1 ? (
-          <div className="mt-6 flex items-center justify-between px-3 sm:px-4 lg:px-12">
-            <span className="fxb-lbl">
-              Page {feed.page} of {feed.pages}
-            </span>
-            <div className="flex gap-2">
-              {feed.page > 1 ? (
-                <LinkButton href={href({ page: String(feed.page - 1) })} variant="outline">
-                  Previous
-                </LinkButton>
+              {feed.pages > 1 ? (
+                <div className="mt-6 flex items-center justify-between px-3 sm:px-4 lg:px-12">
+                  <span className="fxb-lbl">
+                    Page {feed.page} of {feed.pages}
+                  </span>
+                  <div className="flex gap-2">
+                    {feed.page > 1 ? (
+                      <LinkButton href={href({ page: String(feed.page - 1) })} variant="outline">
+                        Previous
+                      </LinkButton>
+                    ) : null}
+                    {feed.page < feed.pages ? (
+                      <LinkButton href={href({ page: String(feed.page + 1) })} variant="outline">
+                        Next
+                      </LinkButton>
+                    ) : null}
+                  </div>
+                </div>
               ) : null}
-              {feed.page < feed.pages ? (
-                <LinkButton href={href({ page: String(feed.page + 1) })} variant="outline">
-                  Next
-                </LinkButton>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+            </Fragment>
+          );
+        })}
       </div>
     );
   }

@@ -22,6 +22,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const page = await getCataloguePage("marketplace_explore").catch(() => null);
   const settings = (page?.settings ?? {}) as {
     heading?: string; intro?: string; perPage?: number; defaultSort?: string; showFilters?: boolean;
+    blocks?: { type: string; eyebrow?: string; title?: string; visible?: boolean }[];
   };
   return (
     <>
@@ -35,6 +36,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         intro={settings.intro?.trim() || undefined}
         perPage={settings.perPage ?? 24}
         defaultSort={settings.defaultSort ?? "relevance"}
+        blocks={settings.blocks}
       />
     </>
   );

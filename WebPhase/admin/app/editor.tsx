@@ -263,7 +263,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   /* The product list's own controls. Explore is not only its bands: the list
      below them is part of the page, and leaving it out is why this screen used to
      show "1 section" against a shop page full of products. */
-  const [listing, setListing] = useState<Any>({ heading: "", intro: "", perPage: 24, defaultSort: "relevance" });
+  const [listing, setListing] = useState<Any>({ heading: "", intro: "", perPage: 24, defaultSort: "relevance", blocks: [] });
 
   useEffect(() => {
     if (!page.data?.page) return;
@@ -275,6 +275,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
       intro: stored.intro ?? "",
       perPage: stored.perPage ?? 24,
       defaultSort: stored.defaultSort ?? "relevance",
+      blocks: stored.blocks ?? [],
     });
     setTitle(page.data.page.title || "");
     setSelected(rows[0]?.id || "");
@@ -289,6 +290,24 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   const current = sections.find((s) => s.id === selected) || null;
   const isListingPage = page.data?.page?.documentType === "marketplace_explore";
   const setList = (patch: Any) => { setListing((prev: Any) => ({ ...prev, ...patch })); setDirty(true); };
+  const setBlock = (index: number, patch: Any) => {
+    setListing((prev: Any) => {
+      const blocks = [...(prev.blocks || [])];
+      blocks[index] = { ...blocks[index], ...patch };
+      return { ...prev, blocks };
+    });
+    setDirty(true);
+  };
+  const moveBlock = (index: number, direction: number) => {
+    setListing((prev: Any) => {
+      const blocks = [...(prev.blocks || [])];
+      const target = index + direction;
+      if (target < 0 || target >= blocks.length) return prev;
+      [blocks[index], blocks[target]] = [blocks[target], blocks[index]];
+      return { ...prev, blocks };
+    });
+    setDirty(true);
+  };
 
   function patchSection(next: Any) {
     setSections((rows) => rows.map((s) => (s.id === next.id ? next : s)));
@@ -434,6 +453,32 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
             <textarea rows={2} value={listing.intro} onChange={(e) => setList({ intro: e.target.value })}
               placeholder="Everything we carry, from every seller." />
           </label>
+          <div style={{ marginTop: 4, marginBottom: 12 }}>
+            <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Blocks on this page</span>
+            <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 8 }}>
+              Each block below is a section of the page. Rename them, move them, or switch one off.
+            </span>
+            {(listing.blocks || []).map((block: Any, index: number) => (
+              <div key={block.type} style={{ display: "flex", alignItems: "flex-end", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+                <label style={{ flex: "1 1 120px" }}>
+                  <span style={{ display: "block", fontSize: 11, color: "var(--muted)", marginBottom: 3 }}>Small label</span>
+                  <input value={block.eyebrow ?? ""} onChange={(e) => setBlock(index, { eyebrow: e.target.value })} />
+                </label>
+                <label style={{ flex: "1 1 120px" }}>
+                  <span style={{ display: "block", fontSize: 11, color: "var(--muted)", marginBottom: 3 }}>Title</span>
+                  <input value={block.title ?? ""} onChange={(e) => setBlock(index, { title: e.target.value })} />
+                </label>
+                <div style={{ display: "flex", gap: 4 }}>
+                  <button type="button" className="btn ghost sm" disabled={index === 0} onClick={() => moveBlock(index, -1)} aria-label="Move up">↑</button>
+                  <button type="button" className="btn ghost sm" disabled={index === (listing.blocks || []).length - 1} onClick={() => moveBlock(index, 1)} aria-label="Move down">↓</button>
+                  <button type="button" className={block.visible === false ? "btn ghost sm" : "btn sm"}
+                    onClick={() => setBlock(index, { visible: block.visible === false })}>
+                    {block.visible === false ? "Hidden" : "Shown"}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <label style={{ flex: "1 1 150px" }}>
               <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Products per page</span>

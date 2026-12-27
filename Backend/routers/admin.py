@@ -2954,6 +2954,45 @@ LISTING_SORTS = {"relevance", "best", "new", "price-asc", "price-desc", "rating"
 
 LISTING_SETTING_PAGES = {"marketplace_explore"}
 
+# The four blocks the Explore page draws. They were literals in the storefront, so
+# the console could not name, hide, or move any of them.
+EXPLORE_BLOCKS = ("top_pick", "categories", "recommendation", "results")
+EXPLORE_BLOCK_DEFAULTS = {
+    "top_pick": {"eyebrow": "Top pick", "title": "Popular"},
+    "categories": {"eyebrow": "Shop by", "title": "Categories"},
+    "recommendation": {"eyebrow": "For you", "title": "Recommendation"},
+    "results": {"eyebrow": "", "title": "All products"},
+}
+
+
+def clean_explore_blocks(incoming) -> list[dict]:
+    """Order, naming, and visibility for the blocks the Explore page draws."""
+    if not isinstance(incoming, list) or not incoming:
+        return [{"type": key, "visible": True, **EXPLORE_BLOCK_DEFAULTS[key]} for key in EXPLORE_BLOCKS]
+    cleaned: list[dict] = []
+    seen: set[str] = set()
+    for row in incoming:
+        if not isinstance(row, dict):
+            raise HTTPException(422, "Every block must be an object")
+        kind = str(row.get("type") or "").strip()
+        if kind not in EXPLORE_BLOCKS:
+            raise HTTPException(422, f"'{kind or '(empty)'}' is not a block this page draws")
+        if kind in seen:
+            raise HTTPException(422, f"'{kind}' appears twice; blocks are unique")
+        seen.add(kind)
+        eyebrow = str(row.get("eyebrow", "") or "").strip()
+        title = str(row.get("title", "") or "").strip()
+        if len(eyebrow) > 40:
+            raise HTTPException(422, "A block label must be 40 characters or fewer")
+        if len(title) > 60:
+            raise HTTPException(422, "A block title must be 60 characters or fewer")
+        cleaned.append({"type": kind, "eyebrow": eyebrow, "title": title,
+                        "visible": bool(row.get("visible", True))})
+    for kind in EXPLORE_BLOCKS:
+        if kind not in seen:
+            cleaned.append({"type": kind, "visible": True, **EXPLORE_BLOCK_DEFAULTS[kind]})
+    return cleaned
+
 
 def clean_listing_settings(page_type: str, incoming: dict) -> dict:
     """Validate the controls that belong to the product list itself."""
@@ -2980,6 +3019,7 @@ def clean_listing_settings(page_type: str, incoming: dict) -> dict:
         raise HTTPException(422, "That is not a sort order this storefront offers")
     cleaned["defaultSort"] = sort
     cleaned["showFilters"] = bool(incoming.get("showFilters", True))
+    cleaned["blocks"] = clean_explore_blocks(incoming.get("blocks"))
     return cleaned
 
 
