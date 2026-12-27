@@ -92,6 +92,10 @@ export async function CatalogListing({
   crumbs,
   hero,
   variant = "grid",
+  perPage = 24,
+  defaultSort = "relevance",
+  intro,
+  showFilters = true,
 }: {
   query: Query;
   basePath: string;
@@ -99,6 +103,11 @@ export async function CatalogListing({
   heading: string;
   crumbs?: { label: string; href?: string }[];
   hero?: ListingHero;
+  /** From the page's own settings, so the console and the page agree. */
+  perPage?: number;
+  defaultSort?: string;
+  intro?: string;
+  showFilters?: boolean;
   /** "explore" draws the approved arrangement; "grid" is the plain catalogue. */
   variant?: "grid" | "explore";
 }) {
@@ -113,9 +122,9 @@ export async function CatalogListing({
     rating: one(query.rating),
     inStock: one(query.inStock) === "1" ? "true" : undefined,
     onSale: one(query.onSale) === "1" ? "true" : undefined,
-    sort: one(query.sort) ?? "relevance",
+    sort: one(query.sort) ?? defaultSort,
     page: one(query.page) ?? "1",
-    perPage: "24",
+    perPage: String(perPage),
   };
 
   const [feed, saved] = await Promise.all([listProducts(filters), savedIds()]);
@@ -226,11 +235,14 @@ export async function CatalogListing({
         <div className="fxb-exp-pad">
           <div className="fxb-exp-top">
             <div className="min-w-0">
-              <h1 className="fxb-exp-title">Explore</h1>
+              {/* The title used to be the literal word "Explore", so a heading set
+                  in the console changed nothing on this page. */}
+              <h1 className="fxb-exp-title">{heading}</h1>
               <p className="fxb-exp-meta">
                 {feed.total} product{feed.total === 1 ? "" : "s"} · {feed.facets.categories.length} departments ·{" "}
                 {feed.facets.stores.length} store{feed.facets.stores.length === 1 ? "" : "s"}
               </p>
+              {intro ? <p className="fxb-exp-meta" style={{ marginTop: 4, maxWidth: 560 }}>{intro}</p> : null}
             </div>
             <FilterSheet activeCount={chips.length}>{panel}</FilterSheet>
           </div>
@@ -467,6 +479,11 @@ export async function CatalogListing({
           <h2 style={{ margin: "2px 0 0", fontSize: 19, fontWeight: 800, letterSpacing: "-0.02em", color: "var(--fxb-text)" }}>
             {displayHeading}
           </h2>
+          {intro ? (
+            <p style={{ margin: "6px 0 0", maxWidth: 620, fontSize: 13, lineHeight: 1.6, color: "var(--fxb-muted, #6b6257)" }}>
+              {intro}
+            </p>
+          ) : null}
         </div>
 
         <AutoForm action={basePath} method="get" className="flex items-center gap-2">

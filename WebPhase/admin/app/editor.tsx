@@ -260,11 +260,22 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState<null | { for: "cover" | "slide" | "field"; key?: string }>(null);
+  /* The product list's own controls. Explore is not only its bands: the list
+     below them is part of the page, and leaving it out is why this screen used to
+     show "1 section" against a shop page full of products. */
+  const [listing, setListing] = useState<Any>({ heading: "", intro: "", perPage: 24, defaultSort: "relevance" });
 
   useEffect(() => {
     if (!page.data?.page) return;
     const rows = [...(page.data.page.sections || [])].sort((a: Any, b: Any) => (a.position || 0) - (b.position || 0));
     setSections(rows);
+    const stored = page.data.page.data?.settings || {};
+    setListing({
+      heading: stored.heading ?? "",
+      intro: stored.intro ?? "",
+      perPage: stored.perPage ?? 24,
+      defaultSort: stored.defaultSort ?? "relevance",
+    });
     setTitle(page.data.page.title || "");
     setSelected(rows[0]?.id || "");
     setDirty(false);
@@ -276,6 +287,8 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   }, [types.data]);
 
   const current = sections.find((s) => s.id === selected) || null;
+  const isListingPage = page.data?.page?.documentType === "marketplace_explore";
+  const setList = (patch: Any) => { setListing((prev: Any) => ({ ...prev, ...patch })); setDirty(true); };
 
   function patchSection(next: Any) {
     setSections((rows) => rows.map((s) => (s.id === next.id ? next : s)));
@@ -335,7 +348,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
     try {
       await A.api("/admin/cms/page", {
         method: "PATCH",
-        body: JSON.stringify({ id, title, sections }),
+        body: JSON.stringify({ id, title, sections, settings: isListingPage ? listing : undefined }),
       });
       setDirty(false);
       toast("Saved — the shop shows this now");
@@ -394,6 +407,57 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
           </button>
         </div>
       </div>
+
+      {isListingPage ? (
+        <div className="card" style={{ margin: "0 0 14px", padding: 14 }}>
+          <div className="ph" style={{ marginBottom: 8 }}>
+            <b>The product list</b>
+            <span style={{ fontSize: 10, color: "var(--dim)" }}>everything below the bands</span>
+          </div>
+          <p style={{ fontSize: 11.5, color: "var(--muted)", margin: "0 0 12px", whiteSpace: "normal" }}>
+            The products themselves come from your catalogue automatically. These controls decide how
+            that list presents itself. Bands above the list are added as sections further down.
+          </p>
+          <label style={{ display: "block", marginBottom: 10 }}>
+            <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Heading</span>
+            <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 5 }}>
+              Sits above the results. Empty means “All departments”.
+            </span>
+            <input value={listing.heading} onChange={(e) => setList({ heading: e.target.value })}
+              placeholder="All departments" />
+          </label>
+          <label style={{ display: "block", marginBottom: 10 }}>
+            <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Introduction</span>
+            <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 5 }}>
+              Optional sentence under the heading.
+            </span>
+            <textarea rows={2} value={listing.intro} onChange={(e) => setList({ intro: e.target.value })}
+              placeholder="Everything we carry, from every seller." />
+          </label>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <label style={{ flex: "1 1 150px" }}>
+              <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Products per page</span>
+              <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 5 }}>4 to 96.</span>
+              <input type="number" min={4} max={96} value={listing.perPage}
+                onChange={(e) => setList({ perPage: Number(e.target.value) || 24 })} />
+            </label>
+            <label style={{ flex: "1 1 150px" }}>
+              <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Sort by default</span>
+              <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 5 }}>
+                Shoppers can still change it.
+              </span>
+              <select value={listing.defaultSort} onChange={(e) => setList({ defaultSort: e.target.value })}>
+                <option value="relevance">Most relevant</option>
+                <option value="best">Best selling</option>
+                <option value="new">Newest</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="rating">Top rated</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      ) : null}
 
       <div className="ed">
         {/* sections */}

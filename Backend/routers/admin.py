@@ -2459,6 +2459,7 @@ class CmsPageIn(BaseModel):
     id: str
     title: Optional[str] = None
     sections: Optional[list] = None
+    settings: Optional[dict] = None
     expectedVersion: Optional[int] = None
 
 
@@ -2944,6 +2945,44 @@ def cms_page_section_preview(session: Optional[str] = Header(None, alias="X-Feri
         }
 
 
+
+# The list a page draws is not a section — it is the page's own settings. Explore
+# was showing "1 section" in the console while the shop showed a full catalogue,
+# because everything below the bands came from code. These are the controls that
+# make the screen and the page describe the same thing.
+LISTING_SORTS = {"relevance", "best", "new", "price-asc", "price-desc", "rating"}
+
+LISTING_SETTING_PAGES = {"marketplace_explore"}
+
+
+def clean_listing_settings(page_type: str, incoming: dict) -> dict:
+    """Validate the controls that belong to the product list itself."""
+    if page_type not in LISTING_SETTING_PAGES:
+        return {}
+    cleaned: dict = {}
+    heading = str(incoming.get("heading", "") or "").strip()
+    if len(heading) > 80:
+        raise HTTPException(422, "The list heading must be 80 characters or fewer")
+    cleaned["heading"] = heading
+    intro = str(incoming.get("intro", "") or "").strip()
+    if len(intro) > 300:
+        raise HTTPException(422, "The list introduction must be 300 characters or fewer")
+    cleaned["intro"] = intro
+    try:
+        per_page = int(incoming.get("perPage", 24) or 24)
+    except (TypeError, ValueError):
+        raise HTTPException(422, "Products per page must be a whole number")
+    if not 4 <= per_page <= 96:
+        raise HTTPException(422, "Products per page must be between 4 and 96")
+    cleaned["perPage"] = per_page
+    sort = str(incoming.get("defaultSort", "relevance") or "relevance")
+    if sort not in LISTING_SORTS:
+        raise HTTPException(422, "That is not a sort order this storefront offers")
+    cleaned["defaultSort"] = sort
+    cleaned["showFilters"] = bool(incoming.get("showFilters", True))
+    return cleaned
+
+
 @router.patch("/cms/page")
 def cms_page_save(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: CmsPageIn = Body(...)):
     """Save a page immediately. Version rows are history, not a publish gate."""
@@ -3008,6 +3047,9 @@ def cms_page_save(session: Optional[str] = Header(None, alias="X-Ferix-Session")
                 row.setdefault("visible", True)
                 cleaned.append(row)
             data = _merge_cms_data(data, {"sections": canonicalize_sections(cleaned)})
+        if payload.settings is not None:
+            cleaned_settings = clean_listing_settings(document.document_type, payload.settings)
+            data = _merge_cms_data(data, {"settings": cleaned_settings})
         if payload.title is not None:
             data["__title"] = payload.title.strip()[:200]
         existing = db.scalars(

@@ -467,6 +467,14 @@ export type CataloguePage = {
   sections: CatalogueSection[];
   placements?: Record<string, Product[]>;
   content?: Record<string, unknown>;
+  /** The product list's own controls, edited in the console. */
+  settings?: {
+    heading?: string;
+    intro?: string;
+    perPage?: number;
+    defaultSort?: string;
+    showFilters?: boolean;
+  };
 };
 
 export type Advert = {

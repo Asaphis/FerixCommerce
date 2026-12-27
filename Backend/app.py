@@ -1766,7 +1766,7 @@ def catalogue_page(id: Optional[str] = None, type: Optional[str] = None):
         if document is None and type:
             document = db.scalar(select(ContentDocument).where(ContentDocument.document_type == type))
         if not document or document.owner_type != "platform" or document.status != "published":
-            return {"page": None, "sections": [], "placements": {}}
+                return {"page": None, "sections": [], "placements": {}, "settings": {}}
         stored = sorted((document.data or {}).get("sections") or [],
                         key=lambda section: section.get("position", 0))
         # A section outside its own window is not on the shop at all. That is how
@@ -1775,6 +1775,9 @@ def catalogue_page(id: Optional[str] = None, type: Optional[str] = None):
         sections = [section for section in stored
                     if isinstance(section, dict) and section_is_live(section)]
         content = (document.data or {}).get("content") or {}
+        # The product list's own controls travel with the page, so the storefront
+        # renders what the console promised instead of its own hardcoded defaults.
+        settings = (document.data or {}).get("settings") or {}
         items = [product for product in product_rows(db) if marketplace_product_available(db, product)]
         decorated = decorate(db, items)
         public_by_id = {item["id"]: item for item in public_products(db, decorated)}
@@ -1820,6 +1823,7 @@ def catalogue_page(id: Optional[str] = None, type: Optional[str] = None):
             "sections": sections,
             "placements": placements,
             "content": content,
+            "settings": settings,
         }
 
 # ── Public Seller Profile & Follow System ──────────────────────────────────

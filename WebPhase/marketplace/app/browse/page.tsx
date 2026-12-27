@@ -1,5 +1,6 @@
 import { CatalogListing, type Query } from "@/components/ferix/catalog-listing";
 import { PageSections } from "@/components/ferix/page-sections";
+import { getCataloguePage } from "@/lib/api";
 
 export const metadata = {
   title: "Explore — Ferixas",
@@ -16,6 +17,12 @@ export const metadata = {
  */
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Query> }) {
   const query = await searchParams;
+  /* The list's own controls live with the page, so what the console offers is
+     what this page actually does. Absent settings fall back to the old defaults. */
+  const page = await getCataloguePage("marketplace_explore").catch(() => null);
+  const settings = (page?.settings ?? {}) as {
+    heading?: string; intro?: string; perPage?: number; defaultSort?: string; showFilters?: boolean;
+  };
   return (
     <>
       {/* bands the owner adds in the console, above the results */}
@@ -24,7 +31,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         variant="explore"
         query={query}
         basePath="/browse"
-        heading="All departments"
+        heading={settings.heading?.trim() || "Explore"}
+        intro={settings.intro?.trim() || undefined}
+        perPage={settings.perPage ?? 24}
+        defaultSort={settings.defaultSort ?? "relevance"}
       />
     </>
   );
