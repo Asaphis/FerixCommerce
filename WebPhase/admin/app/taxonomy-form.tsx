@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import * as A from "./api";
+import { slugify, Field, Check, Picture, Foot } from "./form-kit";
 
 /* Create and edit forms for the two things products depend on: departments and
    brands. Both used to be a single window.prompt asking for a name, which meant
@@ -10,86 +11,6 @@ import * as A from "./api";
 
    One component each, used for both new and existing rows, so there is no second
    code path to drift. */
-
-function slugify(s: string) {
-  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function Field({ label, hint, children }: { label: string; hint?: string; children: any }) {
-  return (
-    <label className="field" style={{ display: "block", marginBottom: 14 }}>
-      <span style={{ display: "block", fontWeight: 700, fontSize: 12.5, marginBottom: 3 }}>{label}</span>
-      {hint ? (
-        <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 6, whiteSpace: "normal" }}>
-          {hint}
-        </span>
-      ) : null}
-      {children}
-    </label>
-  );
-}
-
-function Check({ label, hint, checked, onChange }:
-  { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 12, cursor: "pointer" }}>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)}
-        style={{ marginTop: 3, width: 16, height: 16, flex: "0 0 auto" }} />
-      <span>
-        <b style={{ display: "block", fontSize: 12.5 }}>{label}</b>
-        <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", whiteSpace: "normal" }}>{hint}</span>
-      </span>
-    </label>
-  );
-}
-
-/** A picture field: shows the current one, offers whatever is in the library,
- *  and still accepts a path typed by hand while the library is being filled. */
-function Picture({ value, assets, onChange }:
-  { value: string; assets: any[]; onChange: (v: string) => void }) {
-  return (
-    <Field label="Picture" hint="Shown on the department tile or in the brand row. Pick from the library, or paste a path.">
-      <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
-        {value ? <img src={A.photo(value)} alt="" style={{ width: 46, height: 46, objectFit: "cover", borderRadius: 6 }} />
-              : <div style={{ width: 46, height: 46, borderRadius: 6, background: "var(--line-soft, #eee)" }} />}
-        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="/media/…" style={{ flex: 1 }} />
-        {value ? <button type="button" className="mini" onClick={() => onChange("")}>Clear</button> : null}
-      </div>
-      {assets.length ? (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", maxHeight: 132, overflowY: "auto" }}>
-          {assets.slice(0, 24).map((a: any) => {
-            const url = a.url || a.path || "";
-            if (!url) return null;
-            return (
-              <button key={a.id || url} type="button" onClick={() => onChange(url)}
-                title={a.name || url}
-                style={{ padding: 0, border: url === value ? "2px solid var(--ink, #111)" : "1px solid var(--line, #ddd)",
-                  borderRadius: 6, overflow: "hidden", background: "none", cursor: "pointer", lineHeight: 0 }}>
-                <img src={A.photo(url)} alt="" style={{ width: 40, height: 40, objectFit: "cover" }} />
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
-          No pictures in the library yet — paste a path above for now.
-        </span>
-      )}
-    </Field>
-  );
-}
-
-function Foot({ busy, editing, onClose, onSubmit, label }:
-  { busy: boolean; editing: boolean; onClose: () => void; onSubmit: () => void; label: string }) {
-  return (
-    <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
-      <button className="btn dark" style={{ flex: 1 }} disabled={busy} onClick={onSubmit}>
-        {busy ? "Saving…" : editing ? "Save changes" : label}
-      </button>
-      <button className="btn" onClick={onClose} disabled={busy}>Cancel</button>
-    </div>
-  );
-}
 
 /* ── department ───────────────────────────────────────────────── */
 

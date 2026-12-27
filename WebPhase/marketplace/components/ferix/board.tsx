@@ -437,10 +437,20 @@ export function BoardStores({ section, stores }: { section: AnySection; stores: 
  * scrim is what makes that readable - white type on a bright photograph is the
  * usual way this pattern goes wrong.
  */
-export function BoardBanner({ section }: { section: AnySection }) {
-  const title = String(section.title ?? "").trim();
-  if (!title) return null;
-  const art = assetUrl((section.bannerUrl as string) || null);
+export function BoardBanner({ section, banner }: { section: AnySection; banner?: any }) {
+  /* A section can carry its own words and art, or point at a banner from the
+     banner library. The library wins only where the section is silent, so a
+     section's own copy still governs. Without this, a banner chosen in the
+     console never appeared here at all: the home page renders through this
+     component, and this component only ever looked at the section. */
+  const title = String(banner?.headline ?? section.title ?? "").trim();
+  const art = assetUrl((banner?.mediaUrl as string) || (section.bannerUrl as string) || null);
+  const kicker = String(banner?.eyebrow ?? section.kicker ?? "").trim();
+  const subtitle = String(banner?.body ?? section.subtitle ?? "").trim();
+  const ctaLabel = String(banner?.ctaLabel ?? section.ctaLabel ?? "").trim();
+  const ctaHref = (banner?.ctaHref ?? section.ctaHref) as string | undefined;
+  const showText = banner?.showText !== false;
+  if (!title && !art) return null;
   return (
     <div className="fxb-banner">
       {art ? (
@@ -449,21 +459,25 @@ export function BoardBanner({ section }: { section: AnySection }) {
           <img src={art} alt="" loading="lazy" />
         </div>
       ) : null}
-      <div className="fxb-banner-scrim" />
-      <div className="fxb-banner-in">
-        {String(section.kicker ?? "").trim() ? (
-          <span className="fxb-lbl" style={{ color: "#e7c08a" }}>
-            {String(section.kicker)}
-          </span>
-        ) : null}
-        <h3>{title}</h3>
-        {String(section.subtitle ?? "").trim() ? <p>{String(section.subtitle)}</p> : null}
-        {String(section.ctaLabel ?? "").trim() ? (
-          <Link href={safeSectionHref(section.ctaHref, "/stores")} className="fxb-pill">
-            {String(section.ctaLabel)}
-          </Link>
-        ) : null}
-      </div>
+      {showText ? (
+        <>
+          <div className="fxb-banner-scrim" />
+          <div className="fxb-banner-in">
+            {kicker ? (
+              <span className="fxb-lbl" style={{ color: banner?.accent || "#e7c08a" }}>
+                {kicker}
+              </span>
+            ) : null}
+            {title ? <h3>{title}</h3> : null}
+            {subtitle ? <p>{subtitle}</p> : null}
+            {ctaLabel ? (
+              <Link href={safeSectionHref(ctaHref, "/stores")} className="fxb-pill">
+                {ctaLabel}
+              </Link>
+            ) : null}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -529,8 +543,12 @@ export function BoardSections({
             return <BoardBrands key={section.id ?? index} section={row} brands={home.brands ?? []} />;
           case "featured_stores":
             return <BoardStores key={section.id ?? index} section={row} stores={home.stores ?? []} />;
-          case "hero_slim":
-            return <BoardBanner key={section.id ?? index} section={row} />;
+          case "hero_slim": {
+            const linked = row.bannerId
+              ? (home.banners ?? []).find((b: any) => b.id === row.bannerId)
+              : undefined;
+            return <BoardBanner key={section.id ?? index} section={row} banner={linked} />;
+          }
           case "footer":
             // The layout owns the footer; a page document may not draw one.
             return null;

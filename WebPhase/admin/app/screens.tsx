@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import * as A from "./api";
 import { CollectionForm } from "./taxonomy-form";
+import { BannerForm } from "./banner-form";
 
 /* Screens the old console had, restored on this one.
    Every screen talks to an endpoint that already exists. If the server has no
@@ -490,20 +491,60 @@ export function Collections() {
 export function Banners() {
   const api = useApi("/admin/cms/banners");
   const rows: any[] = api.data?.banners || [];
+  const [form, setForm] = useState<any>(null);
+  const [note, setNote] = useState("");
+
+  async function remove(id: string, name: string) {
+    if (!window.confirm(`Delete the banner “${name}”? Any section pointing at it will fall back to its own media.`)) return;
+    setNote("");
+    try {
+      await A.api("/admin/cms/banner", { method: "DELETE", body: JSON.stringify({ id }) });
+      api.reload();
+    } catch (err: any) {
+      setNote(err.message || "Could not delete.");
+    }
+  }
+
   return (
     <>
-      <Head title="Banners" sub="The wide images that sit across the top of pages and departments." />
+      <div className="head">
+        <div style={{ flex: 1 }}>
+          <Head title="Banners" sub="Wide pictures and videos with words over them. Build one here, then use it in a hero section or reuse it by name." />
+        </div>
+        <button className="btn dark" onClick={() => setForm({})}>+ New banner</button>
+      </div>
       <State loading={api.loading} error={api.error} again={api.reload} />
+      {note ? <p style={{ color: "#b42318", fontSize: 12.5, margin: "0 0 10px" }}>{note}</p> : null}
       {!api.loading && !api.error && rows.length > 0 && (
-        <Table cols={`${rows.length} banners`} rows={rows} render={(b) => (
-          <div className="row" key={b.id} style={{ cursor: "default" }}>
-            <div className="t"><b>{b.title || b.id}</b><span>{b.placement || b.status || ""}</span></div>
-          </div>
-        )} />
+        <div className="tiles">
+          {rows.map((b: any) => (
+            <div key={b.id} className="tile">
+              {b.mediaUrl
+                ? <img src={A.photo(b.mediaUrl)} alt={b.headline || b.id} />
+                : <div style={{ height: 96, background: "var(--line-soft, #eee)" }} />}
+              <div className="b">
+                <b>{b.headline || b.eyebrow || b.id}</b>
+                <span>{b.kind === "video" ? "Video" : "Picture"} · {b.position ?? 0}</span>
+              </div>
+              <div className="ctl">
+                <span className={"badge " + (b.active === false ? "mut" : "ok")}>
+                  {b.active === false ? "off the shop" : "live"}
+                </span>
+                <button className="mini" style={{ marginLeft: "auto" }} onClick={() => setForm(b)}>Edit</button>
+                <button className="mini wide" onClick={() => remove(b.id, b.headline || b.eyebrow || b.id)}>Remove</button>
+              </div>
+            </div>
+          ))}
+        </div>
       )}
       {!api.loading && !api.error && rows.length === 0 && (
-        <Empty>No banners yet. Banners you upload land in the Library too.</Empty>
+        <Empty>No banners yet. A banner you upload also lands in the Library.</Empty>
       )}
+      {form ? (
+        <BannerForm banner={form.id ? form : null}
+          onClose={() => setForm(null)}
+          onSaved={() => { setForm(null); setNote(""); api.reload(); }} />
+      ) : null}
     </>
   );
 }
