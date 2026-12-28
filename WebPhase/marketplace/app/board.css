@@ -1637,3 +1637,189 @@ body {
 /* the department and collection cards: the scrim is dark, so is their type */
 .fxb-offer strong { color: #fff; }
 .fxb-offer .fxb-offer-body { color: #fff; }
+
+/* ── departments as an overlapping deck ────────────────────────────────────
+   Each card covers the one before it, so the row reads as a hand of cards
+   rather than a wall of tiles. The overlap is one number: the negative margin
+   on .fxb-cat. Everything else — the lift, the dimming behind — follows.
+   It stays a plain horizontal scroller, so momentum and swipe are the
+   browser's, and with no JavaScript it is still a row you can drag. */
+.fxb-deckwrap {
+  position: relative;
+  padding: 0 0 4px;
+}
+
+.fxb-deck {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 22px 12px 34px;
+  cursor: grab;
+}
+.fxb-deck::-webkit-scrollbar {
+  display: none;
+}
+.fxb-deck.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.fxb-deck.is-dragging .fxb-cat {
+  transition: none;
+}
+.fxb-deck:focus-visible {
+  outline: 2px solid var(--fxb-amber);
+  outline-offset: 2px;
+}
+
+.fxb-cat {
+  position: relative;
+  display: block;
+  flex: 0 0 168px;
+  height: 212px;
+  margin-left: -56px;
+  border-radius: 14px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(2px) scale(0.94);
+  transform-origin: 50% 100%;
+  box-shadow: 0 8px 18px rgba(20, 18, 14, 0.16), 0 0 0 1px rgba(20, 18, 14, 0.05);
+  transition: transform 0.32s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.32s;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.fxb-cat:first-child {
+  margin-left: 0;
+}
+.fxb-cat img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  color: transparent;
+  font-size: 0;
+  pointer-events: none;
+}
+.fxb-cat-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.06) 42%, rgba(20, 16, 13, 0.86) 100%);
+  transition: background 0.3s;
+}
+.fxb-cat-body {
+  position: absolute;
+  left: 12px;
+  right: 10px;
+  bottom: 11px;
+  display: block;
+}
+.fxb-cat-body b {
+  display: block;
+  font-family: var(--fxb-mono, monospace);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+.fxb-cat-body strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.16;
+}
+.fxb-cat-body small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  opacity: 0.7;
+  line-height: 1.3;
+}
+.fxb-cat-body em {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--fxb-mono, monospace);
+  font-size: 8.5px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* the front card lifts and comes forward; the ones behind sit back */
+/* Without JavaScript the first card is still the one in front. */
+.fxb-cat:first-child,
+.fxb-cat.is-front,
+.fxb-cat:first-child:hover {
+  transform: translateY(-8px) scale(1.03);
+  z-index: 4;
+  box-shadow: 0 18px 32px rgba(20, 18, 14, 0.24), 0 0 0 1px rgba(20, 18, 14, 0.06);
+}
+.fxb-cat.is-front .fxb-cat-body em,
+.fxb-cat:hover .fxb-cat-body em {
+  opacity: 0.95;
+}
+.fxb-cat.is-back .fxb-cat-scrim {
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.16) 0%, rgba(20, 16, 13, 0.88) 100%);
+}
+.fxb-cat:hover {
+  z-index: 5;
+}
+
+.fxb-deck-arrows {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .fxb-deck {
+    padding: 26px 48px 38px;
+  }
+  .fxb-cat {
+    flex-basis: 214px;
+    height: 268px;
+    margin-left: -70px;
+  }
+  .fxb-cat-body strong {
+    font-size: 16px;
+  }
+  .fxb-deck-arrows {
+    display: flex;
+    position: absolute;
+    top: 10px;
+    right: 48px;
+    gap: 6px;
+  }
+  .fxb-deck-arrows button {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--fxb-line);
+    background: #fff;
+    color: var(--fxb-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .fxb-deck-arrows button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fxb-cat,
+  .fxb-cat-body em,
+  .fxb-cat-scrim {
+    transition: none;
+  }
+}

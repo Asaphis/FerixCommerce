@@ -4,6 +4,7 @@ import { assetUrl } from "@/lib/api";
 import { money } from "@/lib/format";
 import { AddToCartForm } from "@/components/ferix/add-to-cart";
 import { RenderSections, isSectionOn, safeSectionHref, type HomePayload, type Section } from "@/components/ferix/render-sections";
+import { CategoryDeck } from "@/components/ferix/category-deck";
 
 /**
  * The storefront, drawn to the approved board.
@@ -202,11 +203,9 @@ export function BoardDepartments({
         href="/browse"
         linkLabel="All"
       />
-      <div className="fxb-offers">
-        {shown.map((category) => (
-          <BoardDepartmentCard key={category.slug} category={category} />
-        ))}
-      </div>
+      {/* The departments overlap and slide. The records, the order and the limit
+          are the same ones the grid used, so the console still drives it. */}
+      <CategoryDeck categories={shown} />
     </section>
   );
 }
