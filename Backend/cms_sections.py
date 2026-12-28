@@ -450,60 +450,51 @@ PRODUCT_TEMPLATE_TYPES = ("product_gallery", "buy_box", "delivery_block", "revie
 
 #: The add-section palette: families first, Product configured rather than preset.
 PALETTE: list[dict] = [
-    {"id": "hero", "label": "Hero section",
-     "hint": "Create a hero or banner block and select shared media or a saved banner.",
-     "entries": [{"id": "hero_banner", "label": "Hero banner", "type": "hero_banner",
-                  "hint": "Full hero with two buttons or a banner carousel."},
+    # Grouped by what the owner is trying to do, not by the table behind it. The
+    # old menu had six groups for nine things ("Hero section", "Product section",
+    # "Category section", "Brand section", "Store section", "Other sections") and a
+    # content page got one group called "Text block" holding five different blocks.
+    {"id": "hero", "label": "Top of the page",
+     "hint": "The wide thing customers see first.",
+     "entries": [{"id": "hero_banner", "label": "Big banner", "type": "hero_banner",
+                  "hint": "Full-width picture or video, with two buttons or a carousel."},
                  {"id": "hero_slim", "label": "Slim banner", "type": "hero_slim",
-                  "hint": "Compact band with one button."}]},
-    {"id": "product", "label": "Product section",
-     "hint": "Name a product section, choose manual or automatic, then declare what it asks of each product.",
-     "entries": [{"id": "product_section", "label": "Configure product section", "type": "product_carousel",
-                  "hint": "Manual sections are filled from the product form; feeds fill themselves.",
+                  "hint": "A narrow band with one button. Good between sections."}]},
+    {"id": "product", "label": "Products",
+     "hint": "Shelves of products. Add as many as the page needs, each with its own heading.",
+     "entries": [{"id": "product_section", "label": "Product shelf", "type": "product_carousel",
+                  "hint": "Chosen by hand from the product form, or filled automatically from a department, collection or best sellers.",
                   "asksSource": True, "defaultSource": ASSIGNED_SOURCE}]},
-    {"id": "category", "label": "Category section",
-     "hint": "Displays shared categories from the Category manager; configure only its presentation.",
+    {"id": "places", "label": "Departments, brands and stores",
+     "hint": "These are drawn from what you already created, so there is nothing to retype here.",
      "entries": [{"id": "category_grid", "label": "Department tiles", "type": "category_grid",
-                  "hint": "Every visible department, from the department manager."}]},
-    {"id": "brand", "label": "Brand section",
-     "hint": "Displays shared brands from the Brand manager; configure only its presentation.",
-     "entries": [{"id": "brand_carousel", "label": "Brand row", "type": "brand_carousel",
-                  "hint": "Visible brands, from the brand manager."}]},
-    {"id": "store", "label": "Store section",
-     "hint": "Displays active seller/store records; configure only its presentation.",
-     "entries": [{"id": "featured_stores", "label": "Stores", "type": "featured_stores",
+                  "hint": "Every visible department."},
+                 {"id": "brand_carousel", "label": "Brand row", "type": "brand_carousel",
+                  "hint": "Your visible brands."},
+                 {"id": "featured_stores", "label": "Stores", "type": "featured_stores",
                   "hint": "Active sellers worth following."}]},
-    {"id": "other", "label": "Other sections",
-     "hint": "Advert and page-furniture sections use their existing sources.",
+    {"id": "other", "label": "Notices",
+     "hint": "Short messages and the line that closes the page.",
      "entries": [{"id": "promo_strip", "label": "Message strip", "type": "promo_strip",
                   "hint": "One line of reassurance, with its own colour, icon and link."},
-                 {"id": "promo_slots", "label": "Advert slots", "type": "promo_slots",
-                  "hint": "Placed adverts, from the advert manager."},
+                 {"id": "promo_slots", "label": "Advert slots", "type": "promo_slots", "hidden": True,
+                  "hint": "Placed adverts. Not in use: there is no sponsored-placement model yet."},
                  {"id": "closing_note", "label": "Closing note", "type": "footer",
-                  "hint": "One line of closing text. The site footer itself is drawn by the layout, not by a page."}]},
-    {"id": "content", "label": "Text block",
-     "hint": "Words, not products. Add as many as a page needs and put them in any order.",
-     "entries": [{"id": "rich_text", "label": "Text block", "type": "rich_text",
-                  "hint": "A heading, paragraphs and optional bullet points. For policies, about pages and help."},
+                  "hint": "One line of closing text. The site footer itself is drawn by the layout."}]},
+    {"id": "content", "label": "Words",
+     "hint": "Text, forms and links. A page can hold as many of these as it needs, in any order.",
+     "entries": [{"id": "rich_text", "label": "Heading and paragraphs", "type": "rich_text",
+                  "hint": "For policies, about pages and help."},
                  {"id": "steps", "label": "Numbered steps", "type": "steps",
-                  "hint": "A list of steps, numbered automatically. Add, reorder and edit as many as you need."},
+                  "hint": "Numbered automatically. Add, reorder and edit freely."},
                  {"id": "faq_list", "label": "Questions and answers", "type": "faq_list",
-                  "hint": "A list of questions with answers. Reorder them and the page follows."},
+                  "hint": "A list of questions with answers, in your order."},
                  {"id": "links", "label": "Links and buttons", "type": "links",
-                  "hint": "A sentence plus buttons that go somewhere. Add as many as the page needs."},
+                  "hint": "A sentence plus buttons that go somewhere."},
                  {"id": "contact_form", "label": "Contact form", "type": "contact_form",
-                  "hint": "The message form customers fill in. It keeps sending to the same inbox."}]},
-    {"id": "product_template", "label": "Product page template",
-     "hint": "Only meaningful on the product page. Each reads the product being viewed.",
-     "entries": [{"id": "product_gallery", "label": "Gallery", "type": "product_gallery",
-                  "hint": "The product's own images."},
-                 {"id": "buy_box", "label": "Buy box", "type": "buy_box",
-                  "hint": "Price, stock and add to cart."},
-                 {"id": "delivery_block", "label": "Delivery and returns", "type": "delivery_block",
-                  "hint": "Shipping and return copy."},
-                 {"id": "reviews", "label": "Reviews", "type": "reviews",
-                  "hint": "Reviews left for the product."}]},
+                  "hint": "The form customers fill in to reach you."}]},
 ]
+
 
 #: Which page kind each family belongs to, so a family is never offered where it
 #: cannot draw.
@@ -527,6 +518,7 @@ FAMILY_PAGE_KINDS: dict[str, tuple] = {
     "category": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "brand": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "store": ("marketplace_home", "marketplace_explore", "marketplace_store"),
+    "places": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "other": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "product_template": ("marketplace_product",),
     # Both vocabularies are listed on purpose: the palette is asked by document
@@ -692,7 +684,15 @@ def palette_for(document_type: str) -> list[dict]:
     kind = str(document_type or "").strip()
     if not kind:
         return PALETTE
-    return [group for group in PALETTE if kind in FAMILY_PAGE_KINDS.get(group["id"], ())]
+    groups = [group for group in PALETTE if kind in FAMILY_PAGE_KINDS.get(group["id"], ())]
+    # Entries marked hidden stay valid for pages that already use them, but are not
+    # offered in the menu while the feature behind them does not exist.
+    out = []
+    for group in groups:
+        entries = [e for e in group.get("entries", []) if not e.get("hidden")]
+        if entries:
+            out.append({**group, "entries": entries})
+    return out
 
 
 def requirement_preset(section: dict) -> str:
