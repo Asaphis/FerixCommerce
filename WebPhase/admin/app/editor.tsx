@@ -141,10 +141,212 @@ function Preview({ section, lib, selected, onSelect }: {
     );
   }
 
+  /* ── The written blocks ───────────────────────────────────────────────
+     Privacy, Terms, Returns, Shipping, FAQ, Help, About and Contact are made
+     of these. Until now every one of them fell through to the grey box below,
+     which printed the block's internal name — so a policy of twelve paragraphs
+     previewed as twelve boxes called "rich_text". Each one now draws what it
+     actually holds, in the shape the shop uses. */
+  const lines = (value: Any): string[] =>
+    Array.isArray(value)
+      ? value.map((row: Any) => String(row ?? "")).filter(Boolean)
+      : String(value ?? "").split("\n").map((row) => row.trim()).filter(Boolean);
+
+  const bodyParas = (value: Any): string[] =>
+    Array.isArray(value)
+      ? value.map((row: Any) => String(row ?? "")).filter(Boolean)
+      : String(value ?? "").split(/\n{2,}/).map((row) => row.trim()).filter(Boolean);
+
+  const kicker = (text?: string) =>
+    text ? (
+      <div style={{ fontSize: 8.5, letterSpacing: ".1em", textTransform: "uppercase",
+        color: "#9a8f7f", fontWeight: 700, marginBottom: 2 }}>{text}</div>
+    ) : null;
+
+  const para = { fontSize: 10, lineHeight: 1.65, color: "#4a443c", margin: "4px 0 0" } as React.CSSProperties;
+
+  if (section.type === "rich_text") {
+    const paras = bodyParas(section.body);
+    const bullets = lines(section.bullets);
+    return wrap(
+      <>
+        {kicker(section.kicker)}
+        <div className="pv-h">{section.title || "Your heading"}</div>
+        {paras.length ? (
+          paras.map((text, i) => <p key={i} style={para}>{text}</p>)
+        ) : (
+          <div className="pv-slot" style={{ marginTop: 5 }}>no words yet</div>
+        )}
+        {bullets.length ? (
+          <ul style={{ margin: "6px 0 0", paddingLeft: 16, fontSize: 10, lineHeight: 1.7, color: "#4a443c" }}>
+            {bullets.map((row, i) => <li key={i}>{row}</li>)}
+          </ul>
+        ) : null}
+      </>
+    );
+  }
+
+  if (section.type === "steps") {
+    const items = lines(section.items);
+    return wrap(
+      <>
+        {kicker(section.kicker)}
+        <div className="pv-h">{section.title || "Numbered steps"}</div>
+        {items.length ? (
+          <ol style={{ margin: "5px 0 0", paddingLeft: 0, listStyle: "none",
+            fontSize: 10, lineHeight: 1.6, color: "#4a443c" }}>
+            {items.map((row, i) => (
+              <li key={i} style={{ display: "flex", gap: 7, padding: "3px 0" }}>
+                <span style={{ flex: "0 0 14px", height: 14, borderRadius: 99, background: "#efe7da",
+                  fontSize: 8, fontWeight: 800, display: "grid", placeItems: "center" }}>{i + 1}</span>
+                <span>{row}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="pv-slot" style={{ marginTop: 5 }}>no steps yet</div>
+        )}
+      </>
+    );
+  }
+
+  if (section.type === "faq_list") {
+    const items = lines(section.items);
+    return wrap(
+      <>
+        {kicker(section.kicker)}
+        <div className="pv-h">{section.title || "Questions"}</div>
+        {items.length ? (
+          items.map((row, i) => (
+            <div key={i} style={{ borderTop: i ? "1px solid #eee7db" : "none", padding: "5px 0",
+              fontSize: 10, color: "#4a443c", display: "flex", justifyContent: "space-between", gap: 8 }}>
+              <span>{row}</span>
+              <span style={{ color: "#b3a795" }}>+</span>
+            </div>
+          ))
+        ) : (
+          <div className="pv-slot" style={{ marginTop: 5 }}>no questions yet</div>
+        )}
+      </>
+    );
+  }
+
+  if (section.type === "links") {
+    const items = lines(section.items);
+    return wrap(
+      <>
+        <div className="pv-h">{section.title || "Links and buttons"}</div>
+        {bodyParas(section.body).map((text, i) => <p key={i} style={para}>{text}</p>)}
+        {items.length ? (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 7 }}>
+            {items.map((row, i) => (
+              <span key={i} style={{ fontSize: 9.5, fontWeight: 700, padding: "4px 9px", borderRadius: 99,
+                background: i === 0 ? "#1d1d1f" : "#fff", color: i === 0 ? "#fff" : "#3d372f",
+                border: "1px solid " + (i === 0 ? "#1d1d1f" : "#ded5c7") }}>{row}</span>
+            ))}
+          </div>
+        ) : (
+          <div className="pv-slot" style={{ marginTop: 5 }}>no buttons yet</div>
+        )}
+      </>
+    );
+  }
+
+  if (section.type === "contact_form") {
+    return wrap(
+      <>
+        <div className="pv-h">{section.title || "Contact form"}</div>
+        {bodyParas(section.body).map((text, i) => <p key={i} style={para}>{text}</p>)}
+        <div style={{ display: "grid", gap: 5, marginTop: 7, opacity: .75 }}>
+          {["Your name", "Email address", "Order number (optional)"].map((label) => (
+            <div key={label} style={{ height: 20, borderRadius: 6, border: "1px solid #e2d9ca",
+              background: "#fff", fontSize: 8.5, color: "#b0a595", display: "flex",
+              alignItems: "center", padding: "0 7px" }}>{label}</div>
+          ))}
+          <div style={{ height: 34, borderRadius: 6, border: "1px solid #e2d9ca", background: "#fff",
+            fontSize: 8.5, color: "#b0a595", padding: "5px 7px" }}>How can we help?</div>
+          <div style={{ height: 20, borderRadius: 6, background: "#1d1d1f", color: "#fff",
+            fontSize: 8.5, fontWeight: 700, display: "grid", placeItems: "center" }}>Send message</div>
+        </div>
+      </>
+    );
+  }
+
+  if (section.type === "closing_note") {
+    return wrap(
+      <p style={{ ...para, textAlign: "center", fontSize: 9.5 }}>
+        {section.body || section.title || "Closing note"}
+      </p>
+    );
+  }
+
+  /* ── The product page's fixed blocks ──────────────────────────────────
+     These hold no words of their own: they draw whatever product the visitor
+     opened. The preview shows that with the first product in your catalogue, so
+     you can see the shape rather than a placeholder. */
+  const sample: Any = (lib.products || [])[0];
+
+  if (section.type === "product_gallery") {
+    const shots = (sample?.images || [sample?.image]).filter(Boolean).slice(0, 3);
+    return wrap(
+      <>
+        <div style={{ height: 92, borderRadius: 8, background: "#f5f1ea", overflow: "hidden" }}>
+          {shots[0] ? <img src={A.photo(shots[0])} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null}
+        </div>
+        <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
+          {shots.map((src: string, i: number) => (
+            <img key={i} src={A.photo(src)} alt=""
+              style={{ width: 26, height: 26, borderRadius: 5, objectFit: "cover",
+                border: i === 0 ? "1.5px solid #1d1d1f" : "1px solid #e5ddd0" }} />
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  if (section.type === "buy_box") {
+    return wrap(
+      <>
+        <div className="pv-h" style={{ fontSize: 12 }}>{sample?.title || "Product name"}</div>
+        <div style={{ fontSize: 12, fontWeight: 800, marginTop: 2 }}>{sample ? A.money(sample.price) : "—"}</div>
+        <div style={{ fontSize: 9, color: "#7a7183", marginTop: 1 }}>
+          {sample?.stock != null ? `${sample.stock} in stock` : "stock from the product"}
+        </div>
+        <div style={{ height: 22, borderRadius: 6, background: "#1d1d1f", color: "#fff", fontSize: 9,
+          fontWeight: 700, display: "grid", placeItems: "center", marginTop: 6 }}>Add to cart</div>
+        <div style={{ height: 22, borderRadius: 6, border: "1px solid #ded5c7", background: "#fff",
+          fontSize: 9, fontWeight: 700, display: "grid", placeItems: "center", marginTop: 4 }}>Save for later</div>
+      </>
+    );
+  }
+
+  if (section.type === "delivery_block") {
+    return wrap(
+      <>
+        <div className="pv-h" style={{ fontSize: 11 }}>Delivery and returns</div>
+        <div style={{ fontSize: 9.5, color: "#4a443c", marginTop: 4, lineHeight: 1.6 }}>
+          Dispatched from the seller’s location · tracked · returns per the returns policy.
+        </div>
+      </>
+    );
+  }
+
+  if (section.type === "reviews") {
+    return wrap(
+      <>
+        <div className="pv-h" style={{ fontSize: 11 }}>Reviews</div>
+        <div style={{ fontSize: 9.5, color: "#4a443c", marginTop: 4, lineHeight: 1.6 }}>
+          Shown only once a product has one. A product with no reviews draws nothing here.
+        </div>
+      </>
+    );
+  }
+
+  /* Anything still not drawn says so plainly rather than pretending. */
   return wrap(
     <>
       <div className="pv-h">{section.title || section.type}</div>
-      <div className="pv-slot" style={{ marginTop: 5 }}>{section.type}</div>
+      <div className="pv-slot" style={{ marginTop: 5 }}>{section.type} — not drawn in preview</div>
     </>,
   );
 }
