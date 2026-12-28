@@ -1,6 +1,7 @@
 import { getCategories } from "@/lib/api";
 import { BoardDepartmentCard } from "@/components/ferix/board";
 import { PageBand } from "@/components/ferix/marks";
+import { PageSections, listingText } from "@/components/ferix/page-sections";
 
 export const metadata = {
   title: "Departments — Ferixas",
@@ -9,16 +10,24 @@ export const metadata = {
 
 export default async function DepartmentsPage() {
   const { categories } = await getCategories().catch(() => ({ categories: [] }));
+  /* The heading and intro come from this page's console entry; the wording below
+     is only the fallback for a blank field. */
+  const text = await listingText("marketplace_departments", {
+    heading: "All departments",
+    intro: "Every department the marketplace team has published. A department can appear here before its first products go live.",
+  });
   const tiles = categories.filter(
     (category) => category.showAsTile !== false && String(category.showAsTile) !== "false",
   );
 
   return (
     <main className="fxb-root">
+      {/* bands the owner adds in the console, above the departments */}
+      <PageSections pageType="marketplace_departments" />
       <PageBand
         eyebrow="Shop by department"
-        title="All departments"
-        body="Every department the marketplace team has published. A department can appear here before its first products go live."
+        title={text.heading}
+        body={text.intro}
         aside={
           <div className="rounded-[14px] border border-line-warm bg-bone px-5 py-3.5 text-center">
             <p className="font-display text-[22px] font-bold leading-none text-ember">{tiles.length}</p>

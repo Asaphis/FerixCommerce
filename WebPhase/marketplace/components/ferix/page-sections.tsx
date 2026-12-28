@@ -8,6 +8,39 @@ import {
 } from "@/components/ferix/render-sections";
 
 /**
+ * The heading and intro a listing page was given in the console.
+ *
+ * Eight listing pages had their titles typed into the page files, so an owner
+ * could rename the homepage but not the page listing every department. Each now
+ * has a document of its own; this reads it and falls back to the page's own
+ * wording when the field is blank, so a page can never lose its name by being
+ * saved empty.
+ */
+export async function listingText(
+  pageType: string,
+  fallback: { heading: string; intro?: string },
+): Promise<{
+  heading: string;
+  intro?: string;
+  perPage?: number;
+  defaultSort?: string;
+  showFilters?: boolean;
+}> {
+  const page = await getCataloguePage(pageType).catch(() => null);
+  const settings = (page?.settings ?? {}) as {
+    heading?: string; intro?: string; perPage?: number;
+    defaultSort?: string; showFilters?: boolean;
+  };
+  return {
+    heading: settings.heading?.trim() || fallback.heading,
+    intro: settings.intro?.trim() || fallback.intro,
+    perPage: settings.perPage,
+    defaultSort: settings.defaultSort,
+    showFilters: settings.showFilters,
+  };
+}
+
+/**
  * Bands above a working page, without taking the page over.
  *
  * PageBody replaces a page with its blocks — right for policies, which are only

@@ -268,16 +268,35 @@ function Pages({ go }: { go: (route: string) => void }) {
             (pages.data?.pages || []).length === 0 ? (
               <div className="empty"><b>No pages yet</b>Create one to begin.</div>
             ) : (pages.data.pages || []).map((p: any) => (
-              <button key={p.id} className="row" onClick={() => go("page/" + p.id)}>
+              /* A row, not a button: it now holds a real link to the page as well as
+                 the way into the editor, and a link inside a button cannot be
+                 clicked on its own. */
+              <div key={p.id} className="row" role="button" tabIndex={0}
+                onClick={() => go("page/" + p.id)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") go("page/" + p.id); }}>
                 <div className="t">
                   <b>{p.title}</b>
-                  <span>{p.documentType} · {p.sectionCount} sections · {p.visibleCount} showing</span>
+                  {/* The address, in plain text. This used to print the database
+                      name, which tells a manager nothing and is not something they
+                      could ever look at. */}
+                  <span>
+                    <code>{p.path || "—"}</code>
+                    {" · "}{p.sectionCount} {p.sectionCount === 1 ? "block" : "blocks"}
+                    {" · "}{p.visibleCount} showing
+                  </span>
                 </div>
                 <div className="r">
                   <span className={"badge " + (p.status === "published" ? "ok" : "mut")}>{p.status}</span>
+                  {p.pathExample ? (
+                    <a href={p.pathExample} target="_blank" rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      style={{ fontSize: 11, color: "var(--accent, #b4532a)", textDecoration: "underline" }}>
+                      View ↗
+                    </a>
+                  ) : null}
                   <small>Open ›</small>
                 </div>
-              </button>
+              </div>
             ))}
         </div>
       </div>

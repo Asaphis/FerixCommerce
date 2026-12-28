@@ -1,4 +1,5 @@
 import { getHome } from "@/lib/api";
+import { PageSections, listingText } from "@/components/ferix/page-sections";
 import { CatalogListing } from "@/components/ferix/catalog-listing";
 import { EmptyState, LinkButton } from "@/components/ferix/marks";
 
@@ -27,18 +28,27 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
     );
   }
   const name = brand.name;
+  const text = await listingText("marketplace_brand", { heading: name });
 
   return (
-    <CatalogListing
+    <>
+      {/* bands the owner adds in the console, above the listing */}
+      <PageSections pageType="marketplace_brand" />
+      <CatalogListing
       query={{}}
       basePath={`/brands/${slug}`}
       locked={{ brand: slug }}
       heading={name}
+        intro={text.intro}
+        perPage={text.perPage}
+        defaultSort={text.defaultSort}
+        showFilters={text.showFilters}
       crumbs={[
         { label: "Home", href: "/" },
         { label: "Explore", href: "/browse" },
         { label: name },
       ]}
-    />
+      />
+    </>
   );
 }

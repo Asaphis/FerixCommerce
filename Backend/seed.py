@@ -31,6 +31,18 @@ PLATFORM_PAGES: tuple[tuple[str, str, str, str], ...] = (
     ("doc_marketplace_shipping", "marketplace_shipping", "Shipping policy", "information"),
     ("doc_marketplace_privacy", "marketplace_privacy", "Privacy policy", "information"),
     ("doc_marketplace_terms", "marketplace_terms", "Terms", "information"),
+    # The pages that list things. Their headings and intro lines were literals in
+    # the storefront, so an owner could not touch them at all.
+    ("doc_marketplace_departments", "marketplace_departments", "Departments", "managed"),
+    ("doc_marketplace_collections", "marketplace_collections", "Collections", "managed"),
+    ("doc_marketplace_brands", "marketplace_brands", "Brands", "managed"),
+    ("doc_marketplace_stores", "marketplace_stores", "All stores", "managed"),
+    ("doc_marketplace_search", "marketplace_search", "Search results", "managed"),
+    # One page each, shared by every department, collection and brand. Editing it
+    # changes the template; the name and contents still come from the record.
+    ("doc_marketplace_department", "marketplace_department", "A department's page", "managed"),
+    ("doc_marketplace_collection", "marketplace_collection", "A collection's page", "managed"),
+    ("doc_marketplace_brand", "marketplace_brand", "A brand's page", "managed"),
 )
 
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { assetUrl, getBrands } from "@/lib/api";
 import { PageBand } from "@/components/ferix/marks";
+import { PageSections, listingText } from "@/components/ferix/page-sections";
 import { BoardBrandBadge } from "@/components/ferix/board";
 
 export const metadata = {
@@ -10,13 +11,18 @@ export const metadata = {
 
 export default async function BrandsPage() {
   const { brands } = await getBrands().catch(() => ({ brands: [] }));
+  /* Heading and intro come from this page's console entry; the wording here is
+     the fallback for a blank field. */
+  const text = await listingText("marketplace_brands", { heading: "Shop by brand", intro: "Explore the brands managed by Ferixas and browse everything each one has in the catalogue." });
 
   return (
     <main>
+      {/* bands the owner adds in the console, above the list */}
+      <PageSections pageType="marketplace_brands" />
       <PageBand
         eyebrow="Brand directory"
-        title="Shop by brand"
-        body="Explore the brands managed by Ferixas and browse everything each one has in the catalogue."
+        title={text.heading}
+        body={text.intro}
         aside={
           <div className="rounded-[14px] border border-line-warm bg-bone px-5 py-3.5 text-center">
             <p className="font-display text-[22px] font-bold leading-none text-ember">{brands.length}</p>

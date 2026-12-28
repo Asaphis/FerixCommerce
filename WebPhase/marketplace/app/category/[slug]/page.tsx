@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { getCategories } from "@/lib/api";
 import { CatalogListing, type Query } from "@/components/ferix/catalog-listing";
+import { PageSections, listingText } from "@/components/ferix/page-sections";
 import { Eyebrow } from "@/components/ferix/marks";
 import { assetUrl } from "@/lib/api";
 
@@ -36,6 +37,9 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   const siblings = feed.categories.filter((item) => item.slug !== category.slug).slice(0, 7);
+  /* The template's intro line and list controls come from the console entry for
+     "A department's page"; the name is the record's name. */
+  const text = await listingText("marketplace_department", { heading: category.name });
 
   return (
     <>
@@ -107,11 +111,17 @@ export default async function CategoryPage({
         </div>
       </section>
 
+      {/* bands the owner adds in the console, above the listing */}
+      <PageSections pageType="marketplace_department" />
       <CatalogListing
         query={query}
         basePath={`/category/${category.slug}`}
         locked={{ category: category.slug }}
         heading={category.name}
+        intro={text.intro}
+        perPage={text.perPage}
+        defaultSort={text.defaultSort}
+        showFilters={text.showFilters}
       />
     </>
   );

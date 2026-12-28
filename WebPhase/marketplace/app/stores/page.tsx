@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listStores } from "@/lib/api";
 import { StoreCard } from "@/components/ferix/cards";
 import { PageBand } from "@/components/ferix/marks";
+import { PageSections, listingText } from "@/components/ferix/page-sections";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 
 export const metadata = {
@@ -16,13 +17,18 @@ export default async function StoresPage({
 }) {
   const { q, sort } = await searchParams;
   const { stores, total } = await listStores({ search: q, sort: sort ?? "top" });
+  /* Heading and intro come from this page's console entry; the wording here is
+     the fallback for a blank field. */
+  const text = await listingText("marketplace_stores", { heading: "Every store on Ferixas", intro: "Each store runs its own branded shopfront, and the same catalogue feeds the marketplace. Buy from several in one order and they ship separately." });
 
   return (
     <main>
+      {/* bands the owner adds in the console, above the list */}
+      <PageSections pageType="marketplace_stores" />
       <PageBand
         eyebrow="Merchant stores"
-        title="Every store on Ferixas"
-        body="Each store runs its own branded shopfront, and the same catalogue feeds the marketplace. Buy from several in one order and they ship separately."
+        title={text.heading}
+        body={text.intro}
         aside={
           <div className="rounded-[14px] border border-line-warm bg-bone px-5 py-3.5 text-center">
             <p className="font-display text-[22px] font-bold leading-none text-ember">{total}</p>

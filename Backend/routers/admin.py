@@ -2492,10 +2492,17 @@ def _page_summary(document) -> dict:
     kind = str(data.get("kind") or "managed").lower()
     if kind not in ("managed", "information"):
         kind = "managed"
+    template_path, example_path = PAGE_PATHS.get(document.document_type, ("", ""))
     return {
         "id": document.id,
         "title": document.title,
         "documentType": document.document_type,
+        # Where this page lives, and a real address you can open to see it. A
+        # template such as /product/<product> is a pattern, not a link, so the
+        # example is sent alongside it.
+        "path": template_path,
+        "pathExample": example_path,
+        "listCaps": sorted(LISTING_PAGE_CAPS.get(document.document_type, set())),
         "kind": kind,
         "status": document.status,
         "sectionCount": len(sections),
@@ -2952,7 +2959,55 @@ def cms_page_section_preview(session: Optional[str] = Header(None, alias="X-Feri
 # make the screen and the page describe the same thing.
 LISTING_SORTS = {"relevance", "best", "new", "price-asc", "price-desc", "rating"}
 
-LISTING_SETTING_PAGES = {"marketplace_explore"}
+# Every page that draws something from the catalogue has its own list controls, not
+# just Explore. Before this, eight pages with headings, intros and grids had no
+# console presence at all: the heading was a literal in the page file, so an owner
+# could rewrite every policy and the homepage but not the page listing their
+# departments.
+#
+# Two shapes, because they are two different jobs:
+#   products  a grid of products, so it has per-page, sort, filters
+#   directory a grid of departments, collections, brands or stores, so only a
+#             heading and an intro make sense
+LISTING_PAGE_CAPS: dict[str, set[str]] = {
+    "marketplace_explore":      {"heading", "intro", "products", "blocks"},
+    "marketplace_search":       {"heading", "intro", "products"},
+    "marketplace_department":   {"heading", "intro", "products"},
+    "marketplace_collection":   {"heading", "intro", "products"},
+    "marketplace_brand":        {"heading", "intro", "products"},
+    "marketplace_departments":  {"heading", "intro"},
+    "marketplace_collections":  {"heading", "intro"},
+    "marketplace_brands":       {"heading", "intro"},
+    "marketplace_stores":       {"heading", "intro"},
+}
+
+LISTING_SETTING_PAGES = set(LISTING_PAGE_CAPS)
+
+# Where each page lives on the shop. The console listed twelve pages by name and
+# never said which address each one was, so a manager had no way to look at what
+# they were editing.
+PAGE_PATHS: dict[str, tuple[str, str]] = {
+    "marketplace_home":         ("/", "/"),
+    "marketplace_explore":      ("/browse", "/browse"),
+    "marketplace_search":       ("/search?q=", "/search?q=headphones"),
+    "marketplace_product":      ("/product/<product>", "/product/wh-1000xm5-wireless-headphones"),
+    "marketplace_store":        ("/store/<seller>", "/stores"),
+    "marketplace_departments":  ("/departments", "/departments"),
+    "marketplace_department":   ("/category/<department>", "/departments"),
+    "marketplace_collections":  ("/collections", "/collections"),
+    "marketplace_collection":   ("/collection/<collection>", "/collections"),
+    "marketplace_brands":       ("/brands", "/brands"),
+    "marketplace_brand":        ("/brands/<brand>", "/brands"),
+    "marketplace_stores":       ("/stores", "/stores"),
+    "marketplace_about":        ("/about", "/about"),
+    "marketplace_contact":      ("/contact", "/contact"),
+    "marketplace_faq":          ("/faq", "/faq"),
+    "marketplace_help":         ("/help", "/help"),
+    "marketplace_privacy":      ("/privacy", "/privacy"),
+    "marketplace_returns":      ("/returns", "/returns"),
+    "marketplace_shipping":     ("/shipping-policy", "/shipping-policy"),
+    "marketplace_terms":        ("/terms", "/terms"),
+}
 
 # The four blocks the Explore page draws. They were literals in the storefront, so
 # the console could not name, hide, or move any of them.
@@ -2995,8 +3050,13 @@ def clean_explore_blocks(incoming) -> list[dict]:
 
 
 def clean_listing_settings(page_type: str, incoming: dict) -> dict:
-    """Validate the controls that belong to the product list itself."""
-    if page_type not in LISTING_SETTING_PAGES:
+    """Validate the controls that belong to the page's own list.
+
+    Only the controls that page actually draws are stored, so the console can
+    never save a sort order onto a page that has no product grid.
+    """
+    caps = LISTING_PAGE_CAPS.get(page_type)
+    if not caps:
         return {}
     cleaned: dict = {}
     heading = str(incoming.get("heading", "") or "").strip()
@@ -3007,19 +3067,21 @@ def clean_listing_settings(page_type: str, incoming: dict) -> dict:
     if len(intro) > 300:
         raise HTTPException(422, "The list introduction must be 300 characters or fewer")
     cleaned["intro"] = intro
-    try:
-        per_page = int(incoming.get("perPage", 24) or 24)
-    except (TypeError, ValueError):
-        raise HTTPException(422, "Products per page must be a whole number")
-    if not 4 <= per_page <= 96:
-        raise HTTPException(422, "Products per page must be between 4 and 96")
-    cleaned["perPage"] = per_page
-    sort = str(incoming.get("defaultSort", "relevance") or "relevance")
-    if sort not in LISTING_SORTS:
-        raise HTTPException(422, "That is not a sort order this storefront offers")
-    cleaned["defaultSort"] = sort
-    cleaned["showFilters"] = bool(incoming.get("showFilters", True))
-    cleaned["blocks"] = clean_explore_blocks(incoming.get("blocks"))
+    if "products" in caps:
+        try:
+            per_page = int(incoming.get("perPage", 24) or 24)
+        except (TypeError, ValueError):
+            raise HTTPException(422, "Products per page must be a whole number")
+        if not 4 <= per_page <= 96:
+            raise HTTPException(422, "Products per page must be between 4 and 96")
+        cleaned["perPage"] = per_page
+        sort = str(incoming.get("defaultSort", "relevance") or "relevance")
+        if sort not in LISTING_SORTS:
+            raise HTTPException(422, "That is not a sort order this storefront offers")
+        cleaned["defaultSort"] = sort
+        cleaned["showFilters"] = bool(incoming.get("showFilters", True))
+    if "blocks" in caps:
+        cleaned["blocks"] = clean_explore_blocks(incoming.get("blocks"))
     return cleaned
 
 

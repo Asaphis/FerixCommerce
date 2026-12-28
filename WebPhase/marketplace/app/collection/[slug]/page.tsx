@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getCollections } from "@/lib/api";
 import { CatalogListing, type Query } from "@/components/ferix/catalog-listing";
 import { Eyebrow } from "@/components/ferix/marks";
+import { PageSections, listingText } from "@/components/ferix/page-sections";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -26,9 +27,14 @@ export default async function CollectionPage({
   const feed = await getCollections().catch(() => ({ collections: [] }));
   const collection = feed.collections.find((item) => item.slug === slug);
   if (!collection) notFound();
+  /* The template's intro line and list controls come from the console entry for
+     "A collection's page"; the name itself is always the record's name. */
+  const text = await listingText("marketplace_collection", { heading: collection.name });
 
   return (
     <>
+      {/* bands the owner adds in the console, above the listing */}
+      <PageSections pageType="marketplace_collection" />
       <section className="border-b border-line-warm bg-gradient-to-b from-panel to-bone">
         <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 pb-6 pt-5 lg:px-6 lg:pb-8 lg:pt-7">
           <Link
@@ -59,6 +65,10 @@ export default async function CollectionPage({
         basePath={`/collection/${collection.slug}`}
         locked={{ collection: collection.slug }}
         heading={collection.name}
+        intro={text.intro}
+        perPage={text.perPage}
+        defaultSort={text.defaultSort}
+        showFilters={text.showFilters}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Collections", href: "/collections" },

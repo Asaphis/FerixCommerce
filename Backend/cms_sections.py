@@ -529,6 +529,16 @@ FAMILY_PAGE_KINDS: dict[str, tuple] = {
                 "marketplace_privacy", "marketplace_terms", "information"),
 }
 
+#: The listing pages hold their own grid, so they take bands above it and nothing
+#: that would try to draw a second catalogue inside the first. A banner, a message
+#: strip and some words are what an owner actually adds to a list page.
+for _listing_kind in ("marketplace_search", "marketplace_departments", "marketplace_collections",
+                      "marketplace_brands", "marketplace_stores", "marketplace_department",
+                      "marketplace_collection", "marketplace_brand"):
+    FAMILY_PAGE_KINDS["hero"] = FAMILY_PAGE_KINDS["hero"] + (_listing_kind,)
+    FAMILY_PAGE_KINDS["other"] = FAMILY_PAGE_KINDS["other"] + (_listing_kind,)
+    FAMILY_PAGE_KINDS["content"] = FAMILY_PAGE_KINDS["content"] + (_listing_kind,)
+
 
 # ── Windows ────────────────────────────────────────────────────────────────
 

@@ -288,7 +288,13 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   }, [types.data]);
 
   const current = sections.find((s) => s.id === selected) || null;
-  const isListingPage = page.data?.page?.documentType === "marketplace_explore";
+  /* Every page that draws a list owns that list's controls, not only Explore. The
+     server sends which of them apply, so a directory page is never offered a sort
+     order it has no grid for. */
+  const caps: string[] = page.data?.page?.listCaps || [];
+  const isListingPage = caps.length > 0;
+  const hasProducts = caps.includes("products");
+  const hasBlocks = caps.includes("blocks");
   const setList = (patch: Any) => { setListing((prev: Any) => ({ ...prev, ...patch })); setDirty(true); };
   const setBlock = (index: number, patch: Any) => {
     setListing((prev: Any) => {
@@ -430,20 +436,21 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
       {isListingPage ? (
         <div className="card" style={{ margin: "0 0 14px", padding: 14 }}>
           <div className="ph" style={{ marginBottom: 8 }}>
-            <b>The product list</b>
+            <b>{hasProducts ? "The product list" : "The list on this page"}</b>
             <span style={{ fontSize: 10, color: "var(--dim)" }}>everything below the bands</span>
           </div>
           <p style={{ fontSize: 11.5, color: "var(--muted)", margin: "0 0 12px", whiteSpace: "normal" }}>
-            The products themselves come from your catalogue automatically. These controls decide how
-            that list presents itself. Bands above the list are added as sections further down.
+            {hasProducts
+              ? "The products themselves come from your catalogue automatically. These controls decide how that list presents itself. Bands above the list are added as sections further down."
+              : "What is listed here comes from what you created elsewhere, so there is nothing to retype. These controls decide only the heading and the line under it. Bands above the list are added as sections further down."}
           </p>
           <label style={{ display: "block", marginBottom: 10 }}>
             <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Heading</span>
             <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 5 }}>
-              Sits above the results. Empty means “All departments”.
+              Sits above the list. Leave it empty to keep the page's own wording.
             </span>
             <input value={listing.heading} onChange={(e) => setList({ heading: e.target.value })}
-              placeholder="All departments" />
+              placeholder="Leave empty for the page's own heading" />
           </label>
           <label style={{ display: "block", marginBottom: 10 }}>
             <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Introduction</span>
@@ -453,6 +460,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
             <textarea rows={2} value={listing.intro} onChange={(e) => setList({ intro: e.target.value })}
               placeholder="Everything we carry, from every seller." />
           </label>
+          {hasBlocks ? (
           <div style={{ marginTop: 4, marginBottom: 12 }}>
             <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Blocks on this page</span>
             <span style={{ display: "block", fontSize: 11.5, color: "var(--muted)", marginBottom: 8 }}>
@@ -479,6 +487,8 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
               </div>
             ))}
           </div>
+          ) : null}
+          {hasProducts ? (
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <label style={{ flex: "1 1 150px" }}>
               <span style={{ display: "block", fontWeight: 700, fontSize: 12, marginBottom: 3 }}>Products per page</span>
@@ -501,6 +511,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
               </select>
             </label>
           </div>
+          ) : null}
         </div>
       ) : null}
 
