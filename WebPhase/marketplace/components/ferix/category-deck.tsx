@@ -28,6 +28,12 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     const cards = Array.from(node.querySelectorAll<HTMLElement>("[data-card]"));
     const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
     const edge = node.getBoundingClientRect().left + pad;
+    // Hard against either end, the answer is decided: it is the first or the
+    // last card. Left to the nearest-edge rule, the end of the row leaves no
+    // card near the left edge and the wrong one ends up in front.
+    if (node.scrollLeft <= 2) return 0;
+    if (node.scrollLeft >= node.scrollWidth - node.clientWidth - 2) return cards.length - 1;
+
     let best = 0;
     let bestGap = Number.POSITIVE_INFINITY;
     cards.forEach((card, index) => {
@@ -159,6 +165,9 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       settle.current = window.setTimeout(() => {
         const node = deck.current;
         if (!node || programmatic.current) return;
+        const atStart = node.scrollLeft <= 2;
+        const atEnd = node.scrollLeft >= node.scrollWidth - node.clientWidth - 2;
+        if (atStart || atEnd) return;  // already where it belongs
         const step = pitch();
         const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
         snapTo(Math.round((node.scrollLeft + pad) / step));
@@ -174,6 +183,7 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     node.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", paint);
 
+    node.classList.add("is-live");
     snapTo(0, false);
     paint();
 
