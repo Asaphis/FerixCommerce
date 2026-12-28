@@ -462,11 +462,31 @@ export type CatalogueSection = {
   showAsTile?: boolean | string;
 };
 
+/** One band of the Explore page, as the console named it. */
+export type ExploreBlock = {
+  id: string;
+  label: string;
+  title: string;
+  visible: boolean;
+  position: number;
+};
+
+/** Explore's own controls: the heading, page size, sort and its four bands. */
+export type ExploreSettings = {
+  heading?: string;
+  intro?: string;
+  perPage?: number;
+  defaultSort?: string;
+  showFilters?: boolean;
+  blocks?: ExploreBlock[];
+};
+
 export type CataloguePage = {
   page: { id: string; title: string; documentType: string } | null;
   sections: CatalogueSection[];
   placements?: Record<string, Product[]>;
   content?: Record<string, unknown>;
+  settings?: ExploreSettings;
 };
 
 export type Advert = {

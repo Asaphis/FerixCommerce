@@ -260,6 +260,9 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState<null | { for: "cover" | "slide" | "field"; key?: string }>(null);
+  // Explore is not a stack of sections. Its own controls live here: a heading,
+  // how many products a page, the sort, and the four bands it is built from.
+  const [explore, setExplore] = useState<Any | null>(null);
 
   useEffect(() => {
     if (!page.data?.page) return;
@@ -267,6 +270,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
     setSections(rows);
     setTitle(page.data.page.title || "");
     setSelected(rows[0]?.id || "");
+    setExplore(page.data.page.data?.settings || null);
     setDirty(false);
   }, [page.data]);
 
@@ -330,12 +334,44 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
     toast("Section added — now give it a picture and words");
   }
 
+  const documentType = page.data?.page?.documentType || "";
+  const isExplore = documentType === "marketplace_explore";
+
+  /** Change one Explore control. Every edit keeps the page dirty until saved. */
+  function setExploreField(key: string, value: unknown) {
+    setExplore((row: Any) => ({ ...(row || {}), [key]: value }));
+    setDirty(true);
+  }
+
+  /** Change one of the four bands: its label, its title, or whether it shows. */
+  function setBand(id: string, key: string, value: unknown) {
+    setExplore((row: Any) => {
+      const bands = (row?.blocks || []).map((band: Any) =>
+        band.id === id ? { ...band, [key]: value } : band);
+      return { ...(row || {}), blocks: bands };
+    });
+    setDirty(true);
+  }
+
+  /** Move a band up or down; the shop reads them in position order. */
+  function moveBand(index: number, by: number) {
+    setExplore((row: Any) => {
+      const bands = [...(row?.blocks || [])];
+      const to = index + by;
+      if (to < 0 || to >= bands.length) return row;
+      const [moved] = bands.splice(index, 1);
+      bands.splice(to, 0, moved);
+      return { ...(row || {}), blocks: bands.map((band: Any, i: number) => ({ ...band, position: i + 1 })) };
+    });
+    setDirty(true);
+  }
+
   async function save() {
     setSaving(true);
     try {
       await A.api("/admin/cms/page", {
         method: "PATCH",
-        body: JSON.stringify({ id, title, sections }),
+        body: JSON.stringify(isExplore ? { id, title, sections, settings: explore } : { id, title, sections }),
       });
       setDirty(false);
       toast("Saved — the shop shows this now");
@@ -372,6 +408,112 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
 
   if (page.loading) return <div className="empty"><b>Opening the page…</b></div>;
   if (page.error) return <div className="empty"><b>That page did not open</b>{page.error}</div>;
+
+  /* ── Explore ─────────────────────────────────────────────────────────────
+     This page is a fixed shape, so it gets its own form instead of the section
+     list. Everything the shop draws on /browse is set here: the heading, the
+     line under it, how many products a page, the sort it opens on, whether the
+     filter button appears, and the four bands — each one switchable, renamable
+     and re-orderable. */
+  if (isExplore) {
+    const bands: Any[] = [...(explore?.blocks || [])]
+      .sort((a: Any, b: Any) => (a.position || 0) - (b.position || 0));
+    const SORTS = [
+      ["relevance", "Most relevant"], ["best", "Best selling"], ["new", "Newest"],
+      ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"],
+      ["rating", "Top rated"],
+    ];
+    const field: React.CSSProperties = { display: "block", width: "100%", marginTop: 4 };
+    const lbl: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: ".04em",
+      textTransform: "uppercase", color: "var(--dim)" };
+    return (
+      <>
+        <div className="head">
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <button className="btn ghost sm" onClick={() => go("pages")}>← All pages</button>
+            <h1 style={{ margin: "8px 0 0" }}>Explore</h1>
+            <p>The page that lists the whole catalogue — everything on it is set below.</p>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
+            <button className="btn dark" onClick={save} disabled={saving || !dirty}>
+              {saving ? <span className="spin" /> : null}
+              {saving ? "Saving" : dirty ? "Save changes" : "Saved"}
+            </button>
+          </div>
+        </div>
+
+        <div className="card" style={{ marginBottom: 14 }}>
+          <div className="cb">
+            <b style={{ display: "block", marginBottom: 10 }}>How the page starts</b>
+            <label style={lbl}>Heading
+              <input className="input" style={field} value={explore?.heading ?? "Explore"}
+                onChange={(e) => setExploreField("heading", e.target.value)} />
+            </label>
+            <label style={{ ...lbl, marginTop: 12, display: "block" }}>Line under the heading
+              <input className="input" style={field} value={explore?.intro ?? ""}
+                placeholder="Leave blank to just show the product and store counts"
+                onChange={(e) => setExploreField("intro", e.target.value)} />
+            </label>
+          </div>
+        </div>
+
+        <div className="card" style={{ marginBottom: 14 }}>
+          <div className="cb">
+            <b style={{ display: "block", marginBottom: 10 }}>The product list</b>
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+              <label style={{ ...lbl, flex: "0 0 150px" }}>Products a page
+                <input className="input" style={field} type="number" min={4} max={120}
+                  value={explore?.perPage ?? 24}
+                  onChange={(e) => setExploreField("perPage", Number(e.target.value))} />
+              </label>
+              <label style={{ ...lbl, flex: "1 1 190px" }}>Opens sorted by
+                <select className="input" style={field} value={explore?.defaultSort ?? "relevance"}
+                  onChange={(e) => setExploreField("defaultSort", e.target.value)}>
+                  {SORTS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                </select>
+              </label>
+            </div>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 12.5 }}>
+              <input type="checkbox" checked={explore?.showFilters !== false}
+                onChange={(e) => setExploreField("showFilters", e.target.checked)} />
+              Show the filter button above the results
+            </label>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="cb">
+            <b style={{ display: "block" }}>The four bands</b>
+            <p style={{ fontSize: 11.5, color: "var(--muted)", margin: "3px 0 12px", whiteSpace: "normal" }}>
+              These are the parts of the page, top to bottom. Switch one off and it leaves
+              the shop; change its words and the shop follows.
+            </p>
+            {bands.map((band: Any, i: number) => (
+              <div key={band.id} style={{ display: "flex", gap: 8, alignItems: "flex-end",
+                padding: "8px 0", borderTop: i ? "1px solid var(--line)" : "none",
+                opacity: band.visible === false ? .5 : 1 }}>
+                <span style={{ fontSize: 11, color: "var(--dim)", width: 14 }}>{i + 1}</span>
+                <label style={{ ...lbl, flex: "0 0 110px" }}>Small label
+                  <input className="input" style={field} value={band.label ?? ""}
+                    onChange={(e) => setBand(band.id, "label", e.target.value)} />
+                </label>
+                <label style={{ ...lbl, flex: 1 }}>Title
+                  <input className="input" style={field} value={band.title ?? ""}
+                    onChange={(e) => setBand(band.id, "title", e.target.value)} />
+                </label>
+                <button className="mini" onClick={() => moveBand(i, -1)} title="Move up">↑</button>
+                <button className="mini" onClick={() => moveBand(i, 1)} title="Move down">↓</button>
+                <button className="mini" title={band.visible === false ? "Show" : "Hide"}
+                  onClick={() => setBand(band.id, "visible", band.visible === false)}>
+                  {band.visible === false ? "◌" : "◉"}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

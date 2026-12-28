@@ -20,7 +20,7 @@ from core import ContentDocument, now
 #   information - fixed layout, editable text fields
 PLATFORM_PAGES: tuple[tuple[str, str, str, str], ...] = (
     ("doc_marketplace_home", "marketplace_home", "Homepage", "managed"),
-    ("doc_marketplace_explore", "marketplace_explore", "Explore & Search", "managed"),
+    ("doc_marketplace_explore", "marketplace_explore", "Explore", "listing"),
     ("doc_marketplace_product", "marketplace_product", "Product page", "managed"),
     ("doc_marketplace_store", "marketplace_store", "Storefront", "managed"),
     ("doc_marketplace_about", "marketplace_about", "About", "information"),

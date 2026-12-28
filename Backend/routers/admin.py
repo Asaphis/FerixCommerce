@@ -2445,7 +2445,101 @@ class CmsPageIn(BaseModel):
     id: str
     title: Optional[str] = None
     sections: Optional[list] = None
+    # Pages that draw a list of their own (Explore) own a set of controls that is
+    # not a stack of sections: a heading, how many products per page, the sort,
+    # and the four named bands the page is built from.
+    settings: Optional[dict] = None
     expectedVersion: Optional[int] = None
+
+
+# ── The Explore list ───────────────────────────────────────────────────────
+# Explore is not a stack of sections. It is a fixed shape — a heading, a search
+# box, then four named bands — so it gets its own small contract rather than
+# pretending to be a page of blocks. The four names below are the bands the page
+# actually draws, in the order it draws them.
+EXPLORE_BLOCKS: list[tuple[str, str, str]] = [
+    ("top_pick", "Top pick", "Popular"),
+    ("categories", "Shop by", "Categories"),
+    ("recommendation", "For you", "Recommendation"),
+    ("results", "", "All products"),
+]
+
+EXPLORE_SORTS = {"relevance", "best", "new", "price-asc", "price-desc", "rating"}
+
+
+def _explore_defaults() -> dict:
+    return {
+        "heading": "Explore",
+        "intro": "",
+        "perPage": 24,
+        "defaultSort": "relevance",
+        "showFilters": True,
+        "blocks": [
+            {"id": bid, "label": label, "title": title, "visible": True, "position": index + 1}
+            for index, (bid, label, title) in enumerate(EXPLORE_BLOCKS)
+        ],
+    }
+
+
+def clean_explore_settings(incoming) -> dict:
+    """Validate Explore's own controls, keeping any band the caller leaves out.
+
+    A band is never dropped because the form forgot to send it: the stored order,
+    label and title are carried forward and only the fields actually supplied are
+    replaced. Otherwise a half-filled form would silently delete a band from the
+    shop.
+    """
+    if not isinstance(incoming, dict):
+        return _explore_defaults()
+    cleaned = _explore_defaults()
+
+    heading = str(incoming.get("heading", "") or "").strip()
+    if len(heading) > 60:
+        raise HTTPException(422, "The Explore heading must be 60 characters or fewer")
+    cleaned["heading"] = heading or "Explore"
+
+    intro = str(incoming.get("intro", "") or "").strip()
+    if len(intro) > 160:
+        raise HTTPException(422, "The line under the heading must be 160 characters or fewer")
+    cleaned["intro"] = intro
+
+    try:
+        per_page = int(incoming.get("perPage") or 24)
+    except (TypeError, ValueError):
+        raise HTTPException(422, "Products per page must be a number")
+    if per_page < 4 or per_page > 120:
+        raise HTTPException(422, "Products per page must be between 4 and 120")
+    cleaned["perPage"] = per_page
+
+    sort = str(incoming.get("defaultSort") or "relevance").strip().lower()
+    cleaned["defaultSort"] = sort if sort in EXPLORE_SORTS else "relevance"
+    cleaned["showFilters"] = bool(incoming.get("showFilters", True))
+
+    supplied = incoming.get("blocks")
+    if isinstance(supplied, list):
+        by_id = {str(row.get("id") or ""): row for row in supplied if isinstance(row, dict)}
+        merged = []
+        for default in cleaned["blocks"]:
+            row = by_id.get(default["id"], {})
+            label = str(row.get("label", default["label"]) or "").strip()
+            title = str(row.get("title", default["title"]) or "").strip()
+            if len(label) > 40 or len(title) > 60:
+                raise HTTPException(422, "A block label or title is too long")
+            default = dict(default)
+            default["label"] = label
+            default["title"] = title
+            default["visible"] = bool(row.get("visible", True))
+            try:
+                default["position"] = int(row.get("position") or default["position"])
+            except (TypeError, ValueError):
+                pass
+            merged.append(default)
+        # Order is whatever the console sent, renumbered so positions stay clean.
+        merged.sort(key=lambda row: row["position"])
+        for index, row in enumerate(merged):
+            row["position"] = index + 1
+        cleaned["blocks"] = merged
+    return cleaned
 
 
 class PageCreate(BaseModel):
@@ -2475,16 +2569,25 @@ def _page_summary(document) -> dict:
     # with no kind default to managed, which is what they were.
     data = document.data or {}
     kind = str(data.get("kind") or "managed").lower()
-    if kind not in ("managed", "information"):
+    if kind not in ("managed", "information", "listing"):
         kind = "managed"
+    # Explore draws four named bands that live in its own settings rather than in
+    # sections. Counting only sections made the page read "0 blocks" while the
+    # shop showed a top pick, departments, a recommendation and a grid.
+    explore_blocks = ((data.get("settings") or {}).get("blocks")
+                      if document.document_type == "marketplace_explore" else None)
+    block_count = len(sections) + (len(explore_blocks) if isinstance(explore_blocks, list) else 0)
+    block_visible = sum(1 for s in sections if s.get("visible", True))
+    if isinstance(explore_blocks, list):
+        block_visible += sum(1 for row in explore_blocks if row.get("visible", True))
     return {
         "id": document.id,
         "title": document.title,
         "documentType": document.document_type,
         "kind": kind,
         "status": document.status,
-        "sectionCount": len(sections),
-        "visibleCount": sum(1 for s in sections if s.get("visible", True)),
+        "sectionCount": block_count,
+        "visibleCount": block_visible,
         "sections": [_section_summary(s, i) for i, s in enumerate(sections)],
         # The whole document data is returned so an information page's
         # content fields reach the editor. Sections-only pages ignore it.
@@ -2994,6 +3097,10 @@ def cms_page_save(session: Optional[str] = Header(None, alias="X-Ferix-Session")
                 row.setdefault("visible", True)
                 cleaned.append(row)
             data = _merge_cms_data(data, {"sections": canonicalize_sections(cleaned)})
+        if payload.settings is not None:
+            if document.document_type != "marketplace_explore":
+                raise HTTPException(422, "This page does not have list settings")
+            data = _merge_cms_data(data, {"settings": clean_explore_settings(payload.settings)})
         if payload.title is not None:
             data["__title"] = payload.title.strip()[:200]
         existing = db.scalars(

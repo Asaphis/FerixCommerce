@@ -1820,6 +1820,10 @@ def catalogue_page(id: Optional[str] = None, type: Optional[str] = None):
             "sections": sections,
             "placements": placements,
             "content": content,
+            # Explore's own controls — its heading, page size, sort and the four
+            # bands it is built from. Sent for every page so the shop reads one
+            # shape; only Explore uses it.
+            "settings": (document.data or {}).get("settings") or {},
         }
 
 # ── Public Seller Profile & Follow System ──────────────────────────────────
