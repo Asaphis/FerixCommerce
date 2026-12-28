@@ -18,7 +18,6 @@ import {
   Search,
   Settings,
   Star,
-  UserPlus,
   Store,
   X,
 } from "lucide-react";
@@ -136,8 +135,8 @@ export function FerixMobileMenu({
                     <Link href="/login" className="fxb-account-card">
                       <span className="fxb-avatar">A</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <b>Sign in</b>
-                        <small>Orders, addresses and saved items</small>
+                        <b>Account</b>
+                        <small>Sign in · orders, addresses, saved items</small>
                       </span>
                       <ChevronRight width={18} height={18} className="fxb-chev" />
                     </Link>
@@ -186,15 +185,7 @@ export function FerixMobileMenu({
                         </Link>
                       ))}
                     </div>
-                  ) : (
-                    <div className="fxb-group">
-                      <Link href="/register" className="fxb-row">
-                        <UserPlus width={19} height={19} />
-                        <span className="fxb-row-t">Create an account</span>
-                        <ChevronRight width={16} height={16} className="fxb-chev" />
-                      </Link>
-                    </div>
-                  )}
+                  ) : null}
 
                   <div className="fxb-group">
                     <p className="fxb-glabel">Help</p>
