@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Product page — sample</title>
+<style>
+  :root{
+    --ember:#EA6A16; --ember-soft:#FDF1E7; --ink:#1C1917; --muted:#6B6257;
+    --line:#ECE7E0; --bg:#FFFFFF; --shell:#F7F4F0; --ok:#1F7A4D;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--shell); color:var(--ink);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .phone{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:92px}
+
+  /* ── the note strip, so this reads as a sample and not the live shop ── */
+  .note{background:#1C1917;color:#F7F4F0;padding:10px 14px;font-size:11.5px;line-height:1.45;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .note b{font-weight:700}
+  .note button{flex:none;border:1px solid #4a443f;background:transparent;color:#F7F4F0;border-radius:8px;padding:5px 9px;font:inherit;font-size:11px;cursor:pointer}
+  .note button[aria-pressed="true"]{background:#F7F4F0;color:#1C1917;border-color:#F7F4F0}
+
+  /* ── shop chrome ── */
+  .top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:8px;padding:9px 12px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--ember);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+  .search{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;gap:7px;padding:0 10px;color:var(--muted);font-size:12.5px;background:#fff}
+  .icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:none;position:relative;cursor:pointer}
+  .badge{position:absolute;top:-5px;right:-5px;background:var(--ember);color:#fff;font-size:9.5px;font-weight:800;border-radius:9px;padding:1px 4px;min-width:15px;text-align:center}
+
+  /* ── block label used by the annotations ── */
+  .blk{position:relative}
+  .tag{display:none;position:absolute;top:6px;left:8px;z-index:20;background:var(--ink);color:#fff;font-size:9.5px;font-weight:700;
+       letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px}
+  body.annotate .tag{display:block}
+  body.annotate .blk{outline:1.5px dashed #C9BEB2;outline-offset:-1px}
+
+  /* ── gallery ── */
+  .hero{position:relative;background:#F1ECE6;aspect-ratio:1/1}
+  .hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero .heart{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:rgba(28,25,23,.55);border:0;
+                display:grid;place-items:center;cursor:pointer}
+  .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;gap:5px;justify-content:center}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(28,25,23,.25)}
+  .dots i.on{background:var(--ink);width:16px;border-radius:3px}
+  .thumbs{display:flex;gap:8px;padding:10px 12px 0;overflow:auto}
+  .thumbs img{width:54px;height:54px;border-radius:11px;object-fit:cover;border:1.5px solid var(--line);flex:none}
+  .thumbs img.on{border-color:var(--ember)}
+
+  .pad{padding:0 14px}
+  .lbl{display:block;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── buy box ── */
+  .buy{padding:14px 14px 4px}
+  .seller{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .seller b{color:var(--ember);font-weight:700}
+  h1{font-size:21px;line-height:1.22;letter-spacing:-.025em;margin:6px 0 6px;font-weight:800}
+  .stars{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .stars i{color:var(--ember);font-style:normal;letter-spacing:1px}
+  .price{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+  .price b{font-size:26px;letter-spacing:-.03em}
+  .price s{color:var(--muted);font-size:13.5px}
+  .save{background:var(--ember-soft);color:#A34A0C;font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 6px}
+  .stock{font-size:11.5px;color:var(--ok);font-weight:650;margin:2px 0 14px}
+
+  .opt{margin:0 0 13px}
+  .opt-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .qty button{width:38px;height:38px;background:#fff;border:0;font-size:16px;cursor:pointer;color:var(--ink)}
+  .qty span{width:34px;text-align:center;font-size:13px;font-weight:700}
+
+  .actions{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+  .btn{height:50px;border-radius:14px;border:0;font:inherit;font-size:14.5px;font-weight:750;cursor:pointer}
+  .btn.primary{background:var(--ember);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn small{display:block;font-size:10.5px;font-weight:600;opacity:.85;margin-top:1px}
+
+  /* ── rows / cards ── */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:0 12px 10px;padding:14px}
+  .card h3{margin:0 0 10px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .line{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45}
+  .line:last-child{border-bottom:0;padding-bottom:0}
+  .line svg{flex:none;margin-top:1px}
+  .line b{font-weight:700}
+  .line span{color:var(--muted)}
+  details.rd summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ember);margin-top:10px}
+  details.rd summary::-webkit-details-marker{display:none}
+
+  ul.bul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.62;color:#2E2A26}
+  ul.bul li{margin-bottom:5px}
+
+  .spec{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .spec:last-child{border-bottom:0}
+  .spec dt{color:var(--muted)}
+  .spec dd{margin:0;font-weight:650;text-align:right}
+
+  /* ── reviews ── */
+  .rev-top{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+  .score{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .bars{flex:1}
+  .bar{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin-bottom:3px}
+  .bar u{flex:1;height:5px;border-radius:3px;background:#EFEAE3;text-decoration:none;overflow:hidden}
+  .bar u i{display:block;height:100%;background:var(--ember)}
+  .empty{font-size:12px;color:var(--muted);background:#FAF8F5;border-radius:12px;padding:12px;text-align:center}
+
+  /* ── related ── */
+  .rail{display:flex;gap:10px;overflow:auto;padding:0 12px 4px;scroll-snap-type:x mandatory}
+  .rcard{flex:none;width:132px;scroll-snap-align:start}
+  .rcard .im{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#F1ECE6}
+  .rcard .im img{width:100%;height:100%;object-fit:cover}
+  .rcard b{display:block;font-size:11.5px;line-height:1.3;margin:6px 0 2px;font-weight:650}
+  .rcard span{font-size:12px;font-weight:800}
+
+  /* ── sticky action bar: the decision, on a phone ── */
+  .sticky{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:rgba(255,255,255,.97);
+          backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+          display:flex;gap:9px;align-items:center;z-index:40}
+  .sticky .p{flex:none}
+  .sticky .p b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .sticky .p span{font-size:10px;color:var(--muted)}
+  .sticky .btn{flex:1;height:44px;font-size:13.5px}
+
+  .nav{display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1px solid var(--line);padding:8px 4px;font-size:9.5px;color:var(--muted);font-weight:650}
+  .nav a{display:grid;justify-items:center;gap:3px;text-decoration:none;color:inherit}
+  .nav .mid{width:44px;height:44px;border-radius:50%;background:var(--ember);color:#fff;display:grid;place-items:center;margin-top:-16px}
+</style>
+</head>
+<style>
+  :root{
+    --ember:#EA6A16; --ember-soft:#FDF1E7; --ink:#1C1917; --muted:#6B6257;
+    --line:#ECE7E0; --bg:#FFFFFF; --shell:#F7F4F0; --ok:#1F7A4D;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--shell); color:var(--ink);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .phone{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;padding-bottom:92px}
+
+  /* ── the note strip, so this reads as a sample and not the live shop ── */
+  .note{background:#1C1917;color:#F7F4F0;padding:10px 14px;font-size:11.5px;line-height:1.45;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .note b{font-weight:700}
+  .note button{flex:none;border:1px solid #4a443f;background:transparent;color:#F7F4F0;border-radius:8px;padding:5px 9px;font:inherit;font-size:11px;cursor:pointer}
+  .note button[aria-pressed="true"]{background:#F7F4F0;color:#1C1917;border-color:#F7F4F0}
+
+  /* ── shop chrome ── */
+  .top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+       display:flex;align-items:center;gap:8px;padding:9px 12px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--ember);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+  .search{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;gap:7px;padding:0 10px;color:var(--muted);font-size:12.5px;background:#fff}
+  .icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:none;position:relative;cursor:pointer}
+  .badge{position:absolute;top:-5px;right:-5px;background:var(--ember);color:#fff;font-size:9.5px;font-weight:800;border-radius:9px;padding:1px 4px;min-width:15px;text-align:center}
+
+  /* ── block label used by the annotations ── */
+  .blk{position:relative}
+  .tag{display:none;position:absolute;top:6px;left:8px;z-index:20;background:var(--ink);color:#fff;font-size:9.5px;font-weight:700;
+       letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px}
+  body.annotate .tag{display:block}
+  body.annotate .blk{outline:1.5px dashed #C9BEB2;outline-offset:-1px}
+
+  /* ── gallery ── */
+  .hero{position:relative;background:#F1ECE6;aspect-ratio:1/1}
+  .hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero .heart{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:rgba(28,25,23,.55);border:0;
+                display:grid;place-items:center;cursor:pointer}
+  .dots{position:absolute;bottom:12px;left:0;right:0;display:flex;gap:5px;justify-content:center}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(28,25,23,.25)}
+  .dots i.on{background:var(--ink);width:16px;border-radius:3px}
+  .thumbs{display:flex;gap:8px;padding:10px 12px 0;overflow:auto}
+  .thumbs img{width:54px;height:54px;border-radius:11px;object-fit:cover;border:1.5px solid var(--line);flex:none}
+  .thumbs img.on{border-color:var(--ember)}
+
+  .pad{padding:0 14px}
+  .lbl{display:block;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── buy box ── */
+  .buy{padding:14px 14px 4px}
+  .seller{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .seller b{color:var(--ember);font-weight:700}
+  h1{font-size:21px;line-height:1.22;letter-spacing:-.025em;margin:6px 0 6px;font-weight:800}
+  .stars{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .stars i{color:var(--ember);font-style:normal;letter-spacing:1px}
+  .price{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+  .price b{font-size:26px;letter-spacing:-.03em}
+  .price s{color:var(--muted);font-size:13.5px}
+  .save{background:var(--ember-soft);color:#A34A0C;font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 6px}
+  .stock{font-size:11.5px;color:var(--ok);font-weight:650;margin:2px 0 14px}
+
+  .opt{margin:0 0 13px}
+  .opt-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .qty button{width:38px;height:38px;background:#fff;border:0;font-size:16px;cursor:pointer;color:var(--ink)}
+  .qty span{width:34px;text-align:center;font-size:13px;font-weight:700}
+
+  .actions{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+  .btn{height:50px;border-radius:14px;border:0;font:inherit;font-size:14.5px;font-weight:750;cursor:pointer}
+  .btn.primary{background:var(--ember);color:#fff}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn small{display:block;font-size:10.5px;font-weight:600;opacity:.85;margin-top:1px}
+
+  /* ── rows / cards ── */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:0 12px 10px;padding:14px}
+  .card h3{margin:0 0 10px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .line{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45}
+  .line:last-child{border-bottom:0;padding-bottom:0}
+  .line svg{flex:none;margin-top:1px}
+  .line b{font-weight:700}
+  .line span{color:var(--muted)}
+  details.rd summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ember);margin-top:10px}
+  details.rd summary::-webkit-details-marker{display:none}
+
+  ul.bul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.62;color:#2E2A26}
+  ul.bul li{margin-bottom:5px}
+
+  .spec{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .spec:last-child{border-bottom:0}
+  .spec dt{color:var(--muted)}
+  .spec dd{margin:0;font-weight:650;text-align:right}
+
+  /* ── reviews ── */
+  .rev-top{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+  .score{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .bars{flex:1}
+  .bar{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin-bottom:3px}
+  .bar u{flex:1;height:5px;border-radius:3px;background:#EFEAE3;text-decoration:none;overflow:hidden}
+  .bar u i{display:block;height:100%;background:var(--ember)}
+  .empty{font-size:12px;color:var(--muted);background:#FAF8F5;border-radius:12px;padding:12px;text-align:center}
+
+  /* ── related ── */
+  .rail{display:flex;gap:10px;overflow:auto;padding:0 12px 4px;scroll-snap-type:x mandatory}
+  .rcard{flex:none;width:132px;scroll-snap-align:start}
+  .rcard .im{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#F1ECE6}
+  .rcard .im img{width:100%;height:100%;object-fit:cover}
+  .rcard b{display:block;font-size:11.5px;line-height:1.3;margin:6px 0 2px;font-weight:650}
+  .rcard span{font-size:12px;font-weight:800}
+
+  /* ── sticky action bar: the decision, on a phone ── */
+  .sticky{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:rgba(255,255,255,.97);
+          backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+          display:flex;gap:9px;align-items:center;z-index:40}
+  .sticky .p{flex:none}
+  .sticky .p b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .sticky .p span{font-size:10px;color:var(--muted)}
+  .sticky .btn{flex:1;height:44px;font-size:13.5px}
+
+  .nav{display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1px solid var(--line);padding:8px 4px;font-size:9.5px;color:var(--muted);font-weight:650}
+  .nav a{display:grid;justify-items:center;gap:3px;text-decoration:none;color:inherit}
+  .nav .mid{width:44px;height:44px;border-radius:50%;background:var(--ember);color:#fff;display:grid;place-items:center;margin-top:-16px}
+</style></head>
+<body>
+<div class="phone">
+
+  <div class="note">
+    <div><b>Simple version</b> — 5 blocks, one button. Still only a drawing.</div>
+    <button id="t" aria-pressed="true">Labels on</button>
+  </div>
+
+  <div class="top">
+    <div class="mark">F</div>
+    <div class="search">Search products, brands, stores</div>
+    <div class="icon-btn"><span class="badge">0</span>&#128717;</div>
+    <div class="icon-btn">&#9776;</div>
+  </div>
+
+  <section class="blk hero">
+    <span class="tag">1 &middot; Photos</span>
+    <img src="/media/demo/headphones-1-900x900.jpg" alt="Wireless headphones"
+         onerror="this.parentNode.style.background='linear-gradient(135deg,#E7DED2,#CFC2B2)';this.style.display='none'">
+    <button class="heart" aria-label="Save">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+    </button>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+  </section>
+  <div class="thumbs">
+    <img class="on" src="/media/demo/headphones-1-900x900.jpg" onerror="this.style.background='#E7DED2'">
+    <img src="/media/demo/headphones-2-900x900.jpg" onerror="this.style.background='#DFD3C4'">
+    <img src="/media/demo/headphones-3-900x900.jpg" onerror="this.style.background='#D6C9B8'">
+  </div>
+
+  <!-- the whole decision, in one screen -->
+  <section class="blk buy">
+    <span class="tag">2 &middot; Buy box</span>
+    <div class="seller">Sold by <b>Ferixas</b> &middot; electronics</div>
+    <h1>WH-1000XM5 Wireless Headphones</h1>
+    <div class="stars"><i>&#9733;&#9733;&#9733;&#9733;&#9733;</i> No reviews yet</div>
+
+    <div class="price"><b>$379</b><s>$429</s><span class="save">Save 12%</span></div>
+    <div class="stock">In stock &middot; 24 available</div>
+
+    <div class="actions">
+      <button class="btn primary">Add to cart</button>
+    </div>
+    <p style="margin:-6px 0 14px;font-size:11px;color:var(--muted);text-align:center">
+      Free delivery over $120 &middot; 30 days to return
+    </p>
+  </section>
+
+  <section class="blk card">
+    <span class="tag">3 &middot; Delivery</span>
+    <h3>Delivery and returns</h3>
+    <div class="line">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA6A16" stroke-width="2"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+      <div><b>Arrives 31 Dec &ndash; 3 Jan</b><br><span>Ships in 2&ndash;4 days</span></div>
+    </div>
+    <div class="line">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA6A16" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>
+      <div><b>30 days to return</b><br><span>Unopened, in original packaging &middot; <a href="#" style="color:var(--ember);font-weight:650;text-decoration:none">policy</a></span></div>
+    </div>
+  </section>
+
+  <section class="blk card">
+    <span class="tag">4 &middot; About</span>
+    <h3>Why people buy it</h3>
+    <ul class="bul">
+      <li>Industry-leading noise cancelling, tuned for travel and open offices</li>
+      <li>30-hour battery; a 3-minute charge gives 3 hours of listening</li>
+      <li>Multipoint pairing &mdash; phone and laptop at the same time</li>
+    </ul>
+    <details class="rd"><summary>Read the full description</summary>
+      <p style="font-size:12.5px;line-height:1.62;color:#2E2A26;margin:8px 0 0">
+        The full description typed in the product form appears here, paragraphs kept as written.
+      </p>
+    </details>
+  </section>
+
+  <section class="blk" style="padding-top:8px">
+    <span class="tag">5 &middot; Related</span>
+    <div class="pad" style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+      <h3 style="margin:0;font-size:13.5px;font-weight:800">You may also like</h3>
+      <span style="font-size:11.5px;color:var(--ember);font-weight:700">See all</span>
+    </div>
+    <div class="rail">
+      <div class="rcard"><div class="im"><img src="/media/demo/tablet-1-900x900.jpg" onerror="this.style.background='#E3DACE'" alt=""></div><b>Galaxy Tab S9 11-inch</b><span>$649</span></div>
+      <div class="rcard"><div class="im"><img src="/media/demo/smartwatch-1-900x900.jpg" onerror="this.style.background='#DCD2C4'" alt=""></div><b>Ultraboost Light</b><span>$189</span></div>
+      <div class="rcard"><div class="im"><img src="/media/demo/airfryer-1-900x900.jpg" onerror="this.style.background='#D5C9B9'" alt=""></div><b>Airfryer XL</b><span>$139</span></div>
+    </div>
+  </section>
+
+  <div style="height:16px"></div>
+
+  <nav class="nav">
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+    <a href="#"><span class="mid"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 2 2-5z"/></svg></span></a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>Saved</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart</a>
+    <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v9h16v-9"/><path d="M3 10l2-5h14l2 5"/></svg>Stores</a>
+  </nav>
+</div>
+
+<script>
+  const body = document.body, btn = document.getElementById('t');
+  body.classList.add('annotate');
+  btn.addEventListener('click', () => {
+    body.classList.toggle('annotate');
+    const on = body.classList.contains('annotate');
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? 'Labels on' : 'Labels off';
+  });
+</script>
+</body>
+</html>
