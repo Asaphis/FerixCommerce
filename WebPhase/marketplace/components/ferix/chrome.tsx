@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, ShoppingBag } from "lucide-react";
+import { Search, ShoppingBag, UserRound } from "lucide-react";
 import type { AccountUser, Category } from "@/lib/api";
 import { FerixMark } from "@/components/ferix/marks";
 import { money } from "@/lib/format";
@@ -53,6 +53,17 @@ export function FerixHeader({
         >
           <ShoppingBag width={16} height={16} />
           <span className="fxb-n">{cartCount > 99 ? "99+" : cartCount}</span>
+        </Link>
+
+        {/* The menu below is the phone's navigation and is hidden from lg up. Without
+            this the header had no way into an account on a desktop at all. */}
+        <Link
+          href={user ? "/account" : "/login"}
+          className="fxb-ico hidden lg:grid"
+          aria-label={user ? "Your account" : "Sign in"}
+          title={user ? "Your account" : "Sign in"}
+        >
+          <UserRound width={16} height={16} />
         </Link>
 
         <FerixMobileMenu categories={categories} counts={menuCounts} user={user} />
