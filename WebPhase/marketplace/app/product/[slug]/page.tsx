@@ -241,7 +241,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             </button>
           </form>
 
-          <p className="mt-5 text-[14px] leading-relaxed text-ink-soft">{product.description}</p>
+          {/* Description and bullets were loose text under the buttons. Given a
+              heading they read as their own part of the page, which is what they
+              are. No new block type: this page's types are fixed. */}
+          <div className="mt-6 border-t border-line-warm pt-4">
+            <Eyebrow>About this item</Eyebrow>
+            <p className="mt-2.5 text-[14px] leading-relaxed text-ink-soft">{product.description}</p>
+          </div>
           <ul className="mt-4 grid gap-2">
             {(product.bullets ?? []).map((bullet) => (
               <li key={bullet} className="flex items-start gap-2.5 text-[13.5px] text-ink">
@@ -272,7 +278,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               <span className="text-[13px] text-ink">Dispatched from {merchant.location}</span>
             </div>
           </section> : null}
-      {sectionVisible("reviews") ? <section style={{ order: sectionPosition("reviews") }} className="mt-8 grid gap-10 lg:col-span-2 lg:grid-cols-[280px_1fr]">
+      {sectionVisible("reviews") && reviews.length > 0 ? <section style={{ order: sectionPosition("reviews") }} className="mt-8 grid gap-10 lg:col-span-2 lg:grid-cols-[280px_1fr]">
         <div>
           <Eyebrow>Ratings</Eyebrow>
           <div className="mt-3">
