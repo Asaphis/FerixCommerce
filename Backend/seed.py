@@ -64,12 +64,12 @@ def _home_sections() -> list[dict]:
             # The board's order, section for section: hero, promo bar, departments,
             # picks, seller banner, new arrivals, brands, stores. Positions are the
             # only thing that decides the order, so this list is the page.
-            "id": "sec_home_strip", "type": "promo_strip", "position": 1, "visible": True,
+            "id": "sec_home_strip", "type": "promo_strip", "position": 2, "visible": True,
             "message": "Free delivery over $120", "subtitle": "Orders before 3pm ship today",
             "ctaLabel": "Shop now", "href": "/shipping-policy",
         },
         {
-            "id": "sec_home_departments", "type": "category_grid", "position": 2, "visible": True,
+            "id": "sec_home_departments", "type": "category_grid", "position": 3, "visible": True,
             "kicker": "Shop by", "title": "Departments", "limit": 6,
         },
         {
@@ -92,7 +92,7 @@ def _home_sections() -> list[dict]:
             "presentation": "standard", "limit": 4,
         },
         {
-            "id": "sec_home_brands", "type": "brand_carousel", "position": 6, "visible": True,
+            "id": "sec_home_brands", "type": "brand_carousel", "position": 1, "visible": True,
             "kicker": "Brands", "title": "Shop by brand", "limit": 8,
         },
         {

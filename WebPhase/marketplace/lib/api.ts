@@ -117,8 +117,14 @@ export type Category = {
 };
 export type CatalogueBrand = {
   id: string; slug: string; name: string; description?: string; imageUrl?: string | null;
-  /** The API returns this field; the badge draws it inside the circle. */
+  /** The API returns this field; the card draws it on the brand's colour. */
   logo?: string | null;
+  /** Read out of the logo when the brand was saved, never typed in. */
+  brandColor?: string | null;
+  brandCard?: string | null;
+  brandInk?: string | null;
+  /** True when the logo already carries its own coloured shape. */
+  brandPlate?: boolean | null;
   featured?: boolean; visible?: boolean; position?: number;
 };
 export type Collection = { slug: string; name: string; blurb: string; count: number; image?: string | null; products?: Product[] };

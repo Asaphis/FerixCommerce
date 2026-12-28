@@ -5,6 +5,7 @@ import { money } from "@/lib/format";
 import { AddToCartForm } from "@/components/ferix/add-to-cart";
 import { RenderSections, isSectionOn, safeSectionHref, type HomePayload, type Section } from "@/components/ferix/render-sections";
 import { CategoryDeck } from "@/components/ferix/category-deck";
+import { BrandRail } from "@/components/ferix/brand-rail";
 
 /**
  * The storefront, drawn to the approved board.
@@ -183,7 +184,7 @@ export function BoardDepartments({
         label={String(section.kicker ?? "Shop by")}
         title={String(section.title ?? "Departments")}
         href="/browse"
-        linkLabel="All"
+        linkLabel="See all"
       />
       {/* The departments overlap and slide. The records, the order and the limit
           are the same ones the grid used, so the console still drives it. */}
@@ -346,11 +347,7 @@ export function BoardBrands({ section, brands }: { section: AnySection; brands: 
         href="/browse"
         linkLabel="All"
       />
-      <div className="fxb-badges">
-        {brands.slice(0, Number(section.limit) || 8).map((brand) => (
-          <BoardBrandBadge key={brand.slug} brand={brand} />
-        ))}
-      </div>
+      <BrandRail brands={brands.slice(0, Number(section.limit) || 8)} />
     </section>
   );
 }

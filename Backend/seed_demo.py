@@ -14,6 +14,9 @@ from sqlalchemy.orm import Session
 
 from sqlalchemy import select
 
+from brand_colour import NEUTRAL, palette_for_logo
+from pathlib import Path as _Path
+PUBLIC_ROOT = _Path(__file__).resolve().parents[1] / "WebPhase" / "marketplace" / "public"
 from core import Catalog, now, put_row
 
 PHOTO = "/media/demo/{seed}-900x900.jpg"
@@ -109,8 +112,18 @@ def seed_demo_catalogue(db: Session) -> dict:
     for slug, name in BRANDS:
         if _exists(db, f"brand:{slug}"):
             continue
-        put_row(db, "brand", slug, {"id": slug, "name": name, "title": name, "slug": slug,
-                                    "status": "active", "logo": PHOTO.format(seed=f"brand-{slug}")})
+        # A brand's card colour is read out of its own logo, so a seeded brand
+        # arrives already coloured. Without a logo it stays neutral rather than
+        # inventing a colour, and the card falls back to the initial.
+        record = {"id": slug, "name": name, "title": name, "slug": slug, "status": "active"}
+        logo = f"/media/brands/{slug}.png"
+        palette = palette_for_logo(logo, [PUBLIC_ROOT]) if PUBLIC_ROOT else None
+        if palette:
+            record.update({"logo": logo, **palette})
+        else:
+            record.update({"logo": "", "brandColor": NEUTRAL, "brandCard": NEUTRAL,
+                           "brandInk": "#FFFFFF", "brandPlate": False})
+        put_row(db, "brand", slug, record)
         created["brands"] += 1
 
     for slug, name, blurb, photo_seed in COLLECTIONS:

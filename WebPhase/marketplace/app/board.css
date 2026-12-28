@@ -1820,3 +1820,92 @@ body {
     transition: none;
   }
 }
+
+/* ── brands as filled cards ────────────────────────────────────────────────
+   A rounded square carrying the brand's own colour, the mark on the colour,
+   the name inside at the bottom, and the row scrolls sideways with the next
+   card cut at the edge. The colour arrives on the record; nothing is chosen
+   here. */
+.fxb-brands {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 12px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.fxb-brands::-webkit-scrollbar {
+  display: none;
+}
+
+.fxb-bcard {
+  position: relative;
+  flex: 0 0 auto;
+  width: 106px;
+  height: 122px;
+  border-radius: 26px;
+  overflow: hidden;
+  text-decoration: none;
+  box-shadow: 0 6px 14px rgba(20, 18, 14, 0.13);
+  transition: transform 0.2s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.2s;
+}
+.fxb-bcard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(20, 18, 14, 0.2);
+}
+.fxb-bcard-pic {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  transform: translate(-50%, -50%);
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+}
+.fxb-bcard-pic img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+}
+.fxb-bcard-pic em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  font-family: var(--fxb-display, inherit);
+}
+.fxb-bcard b {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 10px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+}
+
+@media (min-width: 900px) {
+  .fxb-brands {
+    padding: 2px 48px 10px;
+    gap: 12px;
+  }
+  .fxb-bcard {
+    width: 118px;
+    height: 136px;
+    border-radius: 28px;
+  }
+  .fxb-bcard-pic {
+    width: 74px;
+    height: 74px;
+  }
+  .fxb-bcard b {
+    font-size: 10px;
+  }
+}

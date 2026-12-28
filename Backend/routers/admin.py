@@ -332,6 +332,22 @@ def parse(value, fallback=None):
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=_timezone.utc)
 
 
+def brand_ink(colour: str) -> str:
+    """White lettering on a dark card, near-black on a light one."""
+    from brand_colour import readable_ink
+    return readable_ink(colour)
+
+
+def _brand_colour_safe(logo: str) -> dict:
+    """Read a logo's colour, never letting a bad file break a save."""
+    from brand_colour import palette_for_logo
+    from core import MEDIA_ROOT, UPLOAD_ROOT
+    try:
+        return palette_for_logo(logo, [MEDIA_ROOT, UPLOAD_ROOT]) or {}
+    except Exception:
+        return {}
+
+
 def _brand_fields(data: dict, existing: Optional[dict] = None) -> dict:
     """Normalize and validate the stable cross-surface brand contract."""
     current = existing or {}
@@ -350,10 +366,30 @@ def _brand_fields(data: dict, existing: Optional[dict] = None) -> dict:
     position = data.get("position", current.get("position", 0))
     if not isinstance(position, int) or position < 0 or position > 100000:
         raise HTTPException(422, "Brand position must be between 0 and 100000")
+    logo = str(data.get("logo", current.get("logo", "")) or "").strip()
+    if len(logo) > 2048 or (logo and not is_safe_media_url(logo)):
+        raise HTTPException(422, "Brand logo must be a relative path or http(s) URL under 2048 characters")
+
+    # The card draws the brand in its own colour. Unless someone has set one by
+    # hand, it is read from the logo, so uploading a mark gives the brand its
+    # colour without another field to fill.
+    brand_colour = _brand_colour_safe(logo)
+    colours = {
+        "brandColor": brand_colour.get("brandColor", current.get("brandColor", "")),
+        "brandInk": brand_colour.get("brandInk", current.get("brandInk", "")),
+        "brandCard": brand_colour.get("brandCard", current.get("brandCard", "")),
+        "brandPlate": brand_colour.get("brandPlate", current.get("brandPlate", False)),
+    }
+    if str(data.get("brandColor", "") or "").strip():
+        colours["brandColor"] = str(data["brandColor"]).strip()
+        colours["brandCard"] = colours["brandColor"]
+        colours["brandInk"] = brand_ink(colours["brandColor"])
+
     return {
         **current,
+        **colours,
         "id": str(data.get("id", current.get("id", ""))),
-        "name": name, "slug": slug, "description": description,
+        "name": name, "slug": slug, "description": description, "logo": logo,
         "imageUrl": image_url, "featured": bool(data.get("featured", current.get("featured", False))),
         "visible": bool(data.get("visible", current.get("visible", True))), "position": position,
     }

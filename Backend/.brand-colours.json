@@ -1,0 +1,50 @@
+{
+ "nike": {
+  "logo": "/media/brands/nike.png",
+  "brandColor": "#080808",
+  "brandInk": "#FFFFFF",
+  "brandPlate": false
+ },
+ "adidas": {
+  "logo": "/media/brands/adidas.png",
+  "brandColor": "#080808",
+  "brandInk": "#FFFFFF",
+  "brandPlate": false
+ },
+ "samsung": {
+  "logo": "/media/brands/samsung.png",
+  "brandColor": "#1828A8",
+  "brandInk": "#FFFFFF",
+  "brandPlate": false
+ },
+ "lg": {
+  "logo": "/media/brands/lg.png",
+  "brandColor": "#A80838",
+  "brandInk": "#FFFFFF",
+  "brandPlate": true
+ },
+ "sony": {
+  "logo": "/media/brands/sony.png",
+  "brandColor": "#080808",
+  "brandInk": "#FFFFFF",
+  "brandPlate": false
+ },
+ "nivea": {
+  "logo": "/media/brands/nivea.png",
+  "brandColor": "#0838A8",
+  "brandInk": "#FFFFFF",
+  "brandPlate": true
+ },
+ "philips": {
+  "logo": "/media/brands/philips.png",
+  "brandColor": "#0888C8",
+  "brandInk": "#FFFFFF",
+  "brandPlate": false
+ },
+ "apple": {
+  "logo": "/media/brands/apple.png",
+  "brandColor": "#080808",
+  "brandInk": "#FFFFFF",
+  "brandPlate": false
+ }
+}
