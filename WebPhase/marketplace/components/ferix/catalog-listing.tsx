@@ -372,12 +372,11 @@ export async function CatalogListing({
           <div className="fxb-exp-top">
             <div className="min-w-0">
               <h1 className="fxb-exp-title">{explore.heading || "Explore"}</h1>
+              {/* One honest number: how much there is to look at. The department
+                  and store tallies said nothing useful to a shopper. */}
               <p className="fxb-exp-meta">
-                {explore.intro ? (
-                  <>{explore.intro} · </>
-                ) : null}
-                {feed.total} product{feed.total === 1 ? "" : "s"} · {feed.facets.categories.length} departments ·{" "}
-                {feed.facets.stores.length} store{feed.facets.stores.length === 1 ? "" : "s"}
+                {explore.intro ? `${explore.intro} · ` : ""}
+                {feed.total} {feed.total === 1 ? "product" : "products"}
               </p>
             </div>
             {explore.showFilters === false ? null : (

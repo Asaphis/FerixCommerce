@@ -308,17 +308,35 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
         </section>
       );
     },
-    "rich_text": (section) => {
+    /* A written page is one document, not a stack of homepage strips. Rendered
+       as a homepage section, every paragraph block carried 96px of padding above
+       and below and its own 3xl heading — so a policy of twelve blocks printed
+       as twelve slabs with huge gaps. In page mode it now reads as prose. */
+    "rich_text": (section, _home, _adverts, _saved, mode) => {
       const kicker = String(section.kicker ?? "").trim();
       const title = String(section.title ?? "").trim();
       const body = String(section.body ?? "").trim();
       const bullets = String(section.bullets ?? "")
         .split("\n").map((line) => line.trim()).filter(Boolean);
       if (!title && !body && !bullets.length) return null;
+      // A written page is one document, not a stack of homepage strips. As a
+      // homepage section every block carried 96px of padding above and below and
+      // its own 3xl heading, so a policy of twelve blocks printed as twelve slabs
+      // with huge gaps between them.
+      const prose = mode === "page";
       return (
-        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-3xl px-5 py-12">
+        <section
+          key={String(section.id ?? title)}
+          className={prose
+            ? "mx-auto w-full max-w-2xl px-5 py-2.5"
+            : "mx-auto w-full max-w-3xl px-5 py-12"}
+        >
           {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
-          {title ? <h2 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h2> : null}
+          {title ? (
+            <h2 className={prose
+              ? "mt-1 text-[17px] font-semibold tracking-tight"
+              : "mt-2 text-3xl font-semibold tracking-tight"}>{title}</h2>
+          ) : null}
           {body ? body.split(/\n{2,}/).map((para, k) => (
             <p key={k} className="mt-4 text-[15px] leading-7 opacity-80">{para}</p>
           )) : null}

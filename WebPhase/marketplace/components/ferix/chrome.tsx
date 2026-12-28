@@ -68,7 +68,7 @@ export function FerixHeader({
  * carried a `footer` section the product showed two, so the seeded documents no
  * longer publish one and the listing renderer drops any it is handed.
  */
-export function FerixFooter({ freeShippingOver = 0 }: { freeShippingOver?: number }) {
+export function FerixFooter({ freeShippingOver = 0, signedIn = false }: { freeShippingOver?: number; signedIn?: boolean }) {
   return (
     <footer className="fxb-footer">
       <Link href="/" className="fxb-logo" style={{ marginBottom: 12 }}>
@@ -103,10 +103,21 @@ export function FerixFooter({ freeShippingOver = 0 }: { freeShippingOver?: numbe
         </div>
         <div>
           <h4>Account</h4>
-          <Link href="/login">Sign in</Link>
-          <Link href="/track-order">Track order</Link>
-          <Link href="/account/wishlist">Wishlist</Link>
-          <Link href="/account/orders">Orders</Link>
+          {signedIn ? (
+            <>
+              <Link href="/account">Your account</Link>
+              <Link href="/account/orders">Orders</Link>
+              <Link href="/account/wishlist">Wishlist</Link>
+              <Link href="/track-order">Track order</Link>
+            </>
+          ) : (
+            <>
+              <Link href="/login">Sign in</Link>
+              <Link href="/register">Create an account</Link>
+              <Link href="/track-order">Track an order</Link>
+              <Link href="/help">Get help</Link>
+            </>
+          )}
         </div>
       </div>
       <p className="fxb-fnote" style={{ marginTop: 22, fontSize: 11 }}>© {new Date().getFullYear()} Ferixas Commerce</p>

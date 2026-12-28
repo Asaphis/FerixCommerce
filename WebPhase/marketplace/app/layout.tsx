@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             menuCounts={menuCounts}
           />
           <main className="flex-1">{children}</main>
-          <FerixFooter freeShippingOver={shipping.freeShippingOver} />
+          <FerixFooter freeShippingOver={shipping.freeShippingOver} signedIn={Boolean(user)} />
           <FerixMobileNav cartCount={cartCount} />
         </div>
         <Toaster position="top-center" />
