@@ -2483,6 +2483,35 @@ def _ordered_sections(document) -> list:
     return sorted(sections, key=lambda s: s.get("position", 0))
 
 
+def _listing_block_count(document) -> int:
+    """How many blocks the page's own list contributes.
+
+    Explore draws four (top pick, departments, recommendation, results); every
+    other listing page draws one grid. A content page draws none, because its
+    sections are the whole page.
+    """
+    caps = LISTING_PAGE_CAPS.get(document.document_type)
+    if not caps:
+        return 0
+    if "blocks" in caps:
+        stored = ((document.data or {}).get("settings") or {}).get("blocks")
+        return len(stored) if isinstance(stored, list) and stored else len(EXPLORE_BLOCKS)
+    return 1
+
+
+def _visible_listing_blocks(document) -> int:
+    """The same count, minus the list blocks the owner switched off."""
+    caps = LISTING_PAGE_CAPS.get(document.document_type)
+    if not caps:
+        return 0
+    if "blocks" in caps:
+        stored = ((document.data or {}).get("settings") or {}).get("blocks")
+        if isinstance(stored, list) and stored:
+            return sum(1 for b in stored if isinstance(b, dict) and b.get("visible", True) is not False)
+        return len(EXPLORE_BLOCKS)
+    return 1
+
+
 def _page_summary(document) -> dict:
     sections = _ordered_sections(document)
     # The kind tells the CMS list whether a page is built from sections
@@ -2505,8 +2534,15 @@ def _page_summary(document) -> dict:
         "listCaps": sorted(LISTING_PAGE_CAPS.get(document.document_type, set())),
         "kind": kind,
         "status": document.status,
-        "sectionCount": len(sections),
-        "visibleCount": sum(1 for s in sections if s.get("visible", True)),
+        # The list a listing page draws is a block on that page, so it is counted
+        # with the others. Explore was reading "0 blocks" while the shop showed a
+        # top pick, departments, a recommendation and a full grid, because those
+        # four live in the page's settings and were never counted here. A card
+        # that reports a page as empty when it is not is the same fault as one
+        # that hides a section.
+        "sectionCount": len(sections) + _listing_block_count(document),
+        "visibleCount": sum(1 for s in sections if s.get("visible", True))
+                        + _visible_listing_blocks(document),
         "sections": [_section_summary(s, i) for i, s in enumerate(sections)],
         # The whole document data is returned so an information page's
         # content fields reach the editor. Sections-only pages ignore it.
