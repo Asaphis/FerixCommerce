@@ -149,6 +149,159 @@ function Preview({ section, lib, selected, onSelect }: {
   );
 }
 
+/* ── Explore, drawn the same way the homepage is ─────────────────
+   The homepage editor shows the blocks, a live picture of the page and the
+   fields for whatever is selected. Explore is built the same way here: the
+   header and the four bands as a list, a preview that uses the real catalogue,
+   and the controls for one thing at a time. */
+
+function ExplorePreview({
+  blocks, settings, lib, selected, onSelect,
+}: {
+  blocks: Any[]; settings: Any; lib: Any; selected: string; onSelect: (id: string) => void;
+}) {
+  const products: Any[] = lib.products || [];
+  const cats: Any[] = lib.categories || [];
+  const feature = products[0];
+  const visible = blocks.filter((band: Any) => band.visible !== false);
+  const count = Math.min(Number(settings?.perPage) || 24, 8);
+
+  const wrap = (id: string, inner: React.ReactNode) => (
+    <div className={"pv" + (selected === id ? " sel" : "")} onClick={() => onSelect(id)}>
+      <span className="tag">Editing</span>
+      {inner}
+    </div>
+  );
+
+  const head = (band: Any) => (
+    <>
+      <div className="pv-h">{band.title || band.id}</div>
+      {band.label ? (
+        <div style={{ fontSize: 9, letterSpacing: ".08em", textTransform: "uppercase",
+          color: "#8a7f74", marginTop: 1 }}>{band.label}</div>
+      ) : null}
+    </>
+  );
+
+  return (
+    <>
+      {wrap("page_header", (
+        <div style={{ padding: "10px 12px" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-.02em" }}>
+                {settings?.heading || "Explore"}
+              </div>
+              <div style={{ fontSize: 9.5, color: "#8a7f74", marginTop: 2 }}>
+                {settings?.intro ? settings.intro + " · " : ""}
+                {products.length} products · {cats.length} departments
+              </div>
+            </div>
+            {settings?.showFilters === false ? null : (
+              <span style={{ fontSize: 9.5, border: "1px solid #ddd5c9", borderRadius: 99,
+                padding: "3px 8px", color: "#5b5347" }}>Filters</span>
+            )}
+          </div>
+          <div style={{ marginTop: 8, height: 26, borderRadius: 8, background: "#f1ece4",
+            border: "1px solid #e6ded1", display: "flex", alignItems: "center",
+            padding: "0 8px", fontSize: 9.5, color: "#a99e8f" }}>
+            Search products, brands, stores
+          </div>
+        </div>
+      ))}
+
+      {visible.map((band: Any) => {
+        if (band.id === "top_pick") {
+          return (
+            <div key={band.id}>
+              {wrap(band.id, (
+                <>
+                  {head(band)}
+                  {feature ? (
+                    <div style={{ display: "flex", gap: 8, marginTop: 6, padding: "0 2px" }}>
+                      <img src={A.photo(feature.image)} alt=""
+                        style={{ width: 62, height: 62, objectFit: "cover", borderRadius: 8 }} />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 700 }}>{feature.title}</div>
+                        <div style={{ fontSize: 10, color: "#8a7f74" }}>{A.money(feature.price)}</div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="pv-slot" style={{ marginTop: 6 }}>no products yet</div>
+                  )}
+                </>
+              ))}
+            </div>
+          );
+        }
+        if (band.id === "categories") {
+          return (
+            <div key={band.id}>
+              {wrap(band.id, (
+                <>
+                  {head(band)}
+                  <div className="pv-cats" style={{ marginTop: 5 }}>
+                    {cats.slice(0, 6).map((c: Any) => (
+                      <div key={c.id}><img src={A.photo(c.image)} alt="" /><span>{c.name}</span></div>
+                    ))}
+                  </div>
+                </>
+              ))}
+            </div>
+          );
+        }
+        if (band.id === "recommendation") {
+          return (
+            <div key={band.id}>
+              {wrap(band.id, (
+                <>
+                  {head(band)}
+                  <div className="pv-prods" style={{ marginTop: 5 }}>
+                    {products.slice(0, 3).map((p: Any) => (
+                      <div className="pv-prod" key={p.id}>
+                        <img src={A.photo(p.image)} alt="" />
+                        <b>{p.title}</b>
+                        <span>{A.money(p.price)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ))}
+            </div>
+          );
+        }
+        return (
+          <div key={band.id}>
+            {wrap(band.id, (
+              <>
+                {head(band)}
+                <div className="pv-prods" style={{ marginTop: 5 }}>
+                  {products.slice(0, count > 3 ? 3 : count).map((p: Any) => (
+                    <div className="pv-prod" key={p.id}>
+                      <img src={A.photo(p.image)} alt="" />
+                      <b>{p.title}</b>
+                      <span>{A.money(p.price)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ fontSize: 9, color: "#8a7f74", marginTop: 4 }}>
+                  {count} a page · sorted {settings?.defaultSort || "relevance"}
+                </div>
+              </>
+            ))}
+          </div>
+        );
+      })}
+
+      {visible.length === 0 ? (
+        <div style={{ color: "#8a7f74", fontSize: 10, textAlign: "center", padding: 24 }}>
+          Every band is switched off.
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 /* ── one control per field the backend declares ────────────────── */
 
 function Field({ field, section, onChange }: {
@@ -269,7 +422,8 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
     const rows = [...(page.data.page.sections || [])].sort((a: Any, b: Any) => (a.position || 0) - (b.position || 0));
     setSections(rows);
     setTitle(page.data.page.title || "");
-    setSelected(rows[0]?.id || "");
+    const isListing = page.data.page.documentType === "marketplace_explore";
+    setSelected(isListing ? "page_header" : (rows[0]?.id || ""));
     setExplore(page.data.page.data?.settings || null);
     setDirty(false);
   }, [page.data]);
@@ -410,29 +564,34 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   if (page.error) return <div className="empty"><b>That page did not open</b>{page.error}</div>;
 
   /* ── Explore ─────────────────────────────────────────────────────────────
-     This page is a fixed shape, so it gets its own form instead of the section
-     list. Everything the shop draws on /browse is set here: the heading, the
-     line under it, how many products a page, the sort it opens on, whether the
-     filter button appears, and the four bands — each one switchable, renamable
-     and re-orderable. */
+     Built the same way as the homepage: a list of what is on the page, a
+     picture of the page using the real catalogue, and the controls for the one
+     thing you have selected. */
   if (isExplore) {
     const bands: Any[] = [...(explore?.blocks || [])]
       .sort((a: Any, b: Any) => (a.position || 0) - (b.position || 0));
+    const band = bands.find((row: Any) => row.id === selected) || null;
+    const onHeader = selected === "page_header";
     const SORTS = [
       ["relevance", "Most relevant"], ["best", "Best selling"], ["new", "Newest"],
       ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"],
       ["rating", "Top rated"],
     ];
-    const field: React.CSSProperties = { display: "block", width: "100%", marginTop: 4 };
-    const lbl: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: ".04em",
-      textTransform: "uppercase", color: "var(--dim)" };
+    const lbl: React.CSSProperties = { fontSize: 10, fontWeight: 700, letterSpacing: ".06em",
+      textTransform: "uppercase", color: "var(--dim)", display: "block" };
+
     return (
       <>
         <div className="head">
           <div style={{ flex: 1, minWidth: 220 }}>
             <button className="btn ghost sm" onClick={() => go("pages")}>← All pages</button>
-            <h1 style={{ margin: "8px 0 0" }}>Explore</h1>
-            <p>The page that lists the whole catalogue — everything on it is set below.</p>
+            <input
+              className="input"
+              value={title}
+              onChange={(e) => { setTitle(e.target.value); setDirty(true); }}
+              style={{ marginTop: 8, fontSize: 18, fontWeight: 800, height: 42, border: "1px solid transparent", background: "transparent", paddingLeft: 0 }}
+            />
+            <p>{bands.length + 1} blocks · the header and four bands · changes are live once you save</p>
           </div>
           <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
             <button className="btn dark" onClick={save} disabled={saving || !dirty}>
@@ -442,79 +601,124 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
           </div>
         </div>
 
-        <div className="card" style={{ marginBottom: 14 }}>
-          <div className="cb">
-            <b style={{ display: "block", marginBottom: 10 }}>How the page starts</b>
-            <label style={lbl}>Heading
-              <input className="input" style={field} value={explore?.heading ?? "Explore"}
-                onChange={(e) => setExploreField("heading", e.target.value)} />
-            </label>
-            <label style={{ ...lbl, marginTop: 12, display: "block" }}>Line under the heading
-              <input className="input" style={field} value={explore?.intro ?? ""}
-                placeholder="Leave blank to just show the product and store counts"
-                onChange={(e) => setExploreField("intro", e.target.value)} />
-            </label>
-          </div>
-        </div>
-
-        <div className="card" style={{ marginBottom: 14 }}>
-          <div className="cb">
-            <b style={{ display: "block", marginBottom: 10 }}>The product list</b>
-            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-              <label style={{ ...lbl, flex: "0 0 150px" }}>Products a page
-                <input className="input" style={field} type="number" min={4} max={120}
-                  value={explore?.perPage ?? 24}
-                  onChange={(e) => setExploreField("perPage", Number(e.target.value))} />
-              </label>
-              <label style={{ ...lbl, flex: "1 1 190px" }}>Opens sorted by
-                <select className="input" style={field} value={explore?.defaultSort ?? "relevance"}
-                  onChange={(e) => setExploreField("defaultSort", e.target.value)}>
-                  {SORTS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
-                </select>
-              </label>
+        <div className="ed">
+          {/* the blocks on the page */}
+          <div className="pane">
+            <div className="ph">
+              <b>Blocks on this page</b>
+              <span style={{ fontSize: 10, color: "var(--dim)" }}>{bands.length + 1}</span>
             </div>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: 12.5 }}>
-              <input type="checkbox" checked={explore?.showFilters !== false}
-                onChange={(e) => setExploreField("showFilters", e.target.checked)} />
-              Show the filter button above the results
-            </label>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="cb">
-            <b style={{ display: "block" }}>The four bands</b>
-            <p style={{ fontSize: 11.5, color: "var(--muted)", margin: "3px 0 12px", whiteSpace: "normal" }}>
-              These are the parts of the page, top to bottom. Switch one off and it leaves
-              the shop; change its words and the shop follows.
-            </p>
-            {bands.map((band: Any, i: number) => (
-              <div key={band.id} style={{ display: "flex", gap: 8, alignItems: "flex-end",
-                padding: "8px 0", borderTop: i ? "1px solid var(--line)" : "none",
-                opacity: band.visible === false ? .5 : 1 }}>
-                <span style={{ fontSize: 11, color: "var(--dim)", width: 14 }}>{i + 1}</span>
-                <label style={{ ...lbl, flex: "0 0 110px" }}>Small label
-                  <input className="input" style={field} value={band.label ?? ""}
-                    onChange={(e) => setBand(band.id, "label", e.target.value)} />
-                </label>
-                <label style={{ ...lbl, flex: 1 }}>Title
-                  <input className="input" style={field} value={band.title ?? ""}
-                    onChange={(e) => setBand(band.id, "title", e.target.value)} />
-                </label>
-                <button className="mini" onClick={() => moveBand(i, -1)} title="Move up">↑</button>
-                <button className="mini" onClick={() => moveBand(i, 1)} title="Move down">↓</button>
-                <button className="mini" title={band.visible === false ? "Show" : "Hide"}
-                  onClick={() => setBand(band.id, "visible", band.visible === false)}>
-                  {band.visible === false ? "◌" : "◉"}
-                </button>
+            <div className="slist">
+              <div className={"sec-item" + (onHeader ? " on" : "")} onClick={() => setSelected("page_header")}>
+                <span className="num">1</span>
+                <span className="nm">Page header<span className="ty">always on top</span></span>
               </div>
-            ))}
+              {bands.map((row: Any, i: number) => (
+                <div key={row.id}
+                  className={"sec-item" + (row.id === selected ? " on" : "") + (row.visible === false ? " off" : "")}
+                  onClick={() => setSelected(row.id)}>
+                  <span className="num">{i + 2}</span>
+                  <span className="nm">{row.title || row.id}
+                    {row.label ? <span className="ty">{row.label}</span> : null}
+                  </span>
+                  <button className="mini" onClick={(e) => { e.stopPropagation(); moveBand(i, -1); }}>↑</button>
+                  <button className="mini" onClick={(e) => { e.stopPropagation(); moveBand(i, 1); }}>↓</button>
+                  <button className="mini" title={row.visible === false ? "Show" : "Hide"}
+                    onClick={(e) => { e.stopPropagation(); setBand(row.id, "visible", row.visible === false); }}>
+                    {row.visible === false ? "◌" : "◉"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* the page as the shop draws it */}
+          <div className="pane">
+            <div className="ph"><b>What the shop will show</b></div>
+            <div className="stage">
+              <div className="viewport">
+                <div className="vp-body">
+                  <ExplorePreview blocks={bands} settings={explore || {}} lib={lib}
+                    selected={selected} onSelect={setSelected} />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* the controls for what is selected */}
+          <div className="pane">
+            <div className="ph"><b>{onHeader ? "Page header" : band ? (band.title || band.id) : "Nothing selected"}</b></div>
+            <div className="props">
+              {onHeader ? (
+                <>
+                  <div className="field">
+                    <label style={lbl}>Heading</label>
+                    <input className="input" value={explore?.heading || "Explore"}
+                      onChange={(e) => setExploreField("heading", e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label style={lbl}>Line under the heading</label>
+                    <input className="input" value={explore?.intro || ""}
+                      placeholder="Blank shows the product and store counts"
+                      onChange={(e) => setExploreField("intro", e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label style={lbl}>Products a page</label>
+                    <input className="input" type="number" min={4} max={120}
+                      value={explore?.perPage ?? 24}
+                      onChange={(e) => setExploreField("perPage", Number(e.target.value))} />
+                  </div>
+                  <div className="field">
+                    <label style={lbl}>Opens sorted by</label>
+                    <select className="input" value={explore?.defaultSort || "relevance"}
+                      onChange={(e) => setExploreField("defaultSort", e.target.value)}>
+                      {SORTS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label style={lbl}>Filter button</label>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+                      <input type="checkbox" checked={explore?.showFilters !== false}
+                        onChange={(e) => setExploreField("showFilters", e.target.checked)} />
+                      Show it above the results
+                    </label>
+                  </div>
+                </>
+              ) : band ? (
+                <>
+                  <div className="field">
+                    <label style={lbl}>Small label</label>
+                    <input className="input" value={band.label || ""}
+                      onChange={(e) => setBand(band.id, "label", e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label style={lbl}>Title</label>
+                    <input className="input" value={band.title || ""}
+                      onChange={(e) => setBand(band.id, "title", e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label style={lbl}>Showing</label>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+                      <input type="checkbox" checked={band.visible !== false}
+                        onChange={(e) => setBand(band.id, "visible", e.target.checked)} />
+                      Draw this band on the shop
+                    </label>
+                  </div>
+                  <div style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>
+                    Use the arrows on the left to move it up or down the page.
+                  </div>
+                </>
+              ) : (
+                <p style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6 }}>
+                  Pick a block on the left, or tap one in the picture.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </>
     );
   }
-
   return (
     <>
       <div className="head">
