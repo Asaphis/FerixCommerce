@@ -53,24 +53,6 @@ export function BoardSectionHead({
   );
 }
 
-export function BoardChips({ categories }: { categories: Category[] }) {
-  return (
-    <div className="fxb-chips">
-      <Link href="/browse" className="fxb-chip fxb-on">
-        All
-      </Link>
-      {categories
-        .filter((category) => category.showInNav !== false)
-        .slice(0, 8)
-        .map((category) => (
-          <Link key={category.slug} href={`/category/${category.slug}`} className="fxb-chip">
-            {category.name}
-          </Link>
-        ))}
-    </div>
-  );
-}
-
 // ── hero ──────────────────────────────────────────────────────────────────
 
 export function BoardHero({ section }: { section: AnySection }) {
@@ -507,12 +489,10 @@ export function BoardSections({
           case "hero_banner":
             return <BoardHero key={section.id ?? index} section={row} />;
           case "promo_strip":
-            return (
-              <div key={section.id ?? index}>
-                <BoardPromo section={row} />
-                <BoardChips categories={home.categories ?? []} />
-              </div>
-            );
+            // The text chip row that used to sit here repeated, as bare labels,
+            // the departments the deck now shows as cards. Removing it leaves one
+            // statement of the departments instead of two.
+            return <BoardPromo key={section.id ?? index} section={row} />;
           case "category_grid":
             return (
               <BoardDepartments

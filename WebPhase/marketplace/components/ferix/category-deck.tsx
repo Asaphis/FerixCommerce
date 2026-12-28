@@ -17,6 +17,9 @@ import { assetUrl, type Category } from "@/lib/api";
  */
 export function CategoryDeck({ categories }: { categories: Category[] }) {
   const deck = useRef<HTMLDivElement | null>(null);
+  /** True while we are driving the scroll ourselves, so we do not re-settle it. */
+  const programmatic = useRef(false);
+  const settle = useRef<number | null>(null);
 
   /** The front card is the one whose left edge is nearest the start of the row. */
   const frontIndex = useCallback(() => {
@@ -52,15 +55,31 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     if (next) next.disabled = node.scrollLeft >= end - 2;
   }, [frontIndex]);
 
-  const snapTo = useCallback((index: number, smooth = true) => {
+  /** Distance from one card to the next, which is what a step actually is. */
+  const pitch = useCallback(() => {
     const node = deck.current;
-    if (!node) return;
+    if (!node) return 1;
     const cards = Array.from(node.querySelectorAll<HTMLElement>("[data-card]"));
-    const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
-    if (!card) return;
-    const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
-    node.scrollTo({ left: card.offsetLeft - pad, behavior: smooth ? "smooth" : "auto" });
+    if (cards.length < 2) return 1;
+    return Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft);
   }, []);
+
+  const snapTo = useCallback(
+    (index: number, smooth = true) => {
+      const node = deck.current;
+      if (!node) return;
+      const cards = Array.from(node.querySelectorAll<HTMLElement>("[data-card]"));
+      const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
+      if (!card) return;
+      const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
+      programmatic.current = true;
+      node.scrollTo({ left: card.offsetLeft - pad, behavior: smooth ? "smooth" : "auto" });
+      window.setTimeout(() => {
+        programmatic.current = false;
+      }, smooth ? 520 : 40);
+    },
+    [],
+  );
 
   useEffect(() => {
     const node = deck.current;
@@ -113,8 +132,8 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
         node.scrollLeft = startLeft; // a click, not a drag
         return;
       }
-      const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
-      snapTo(Math.round(node.scrollLeft / step));
+      const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
+      snapTo(Math.round((node.scrollLeft + pad) / pitch()));
     };
 
     // A drag must not open the card it happened to end on.
@@ -131,13 +150,28 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       snapTo(frontIndex() + (event.key === "ArrowRight" ? 1 : -1));
     };
 
+    /* When the row stops moving, walk it to the nearest card. Doing this in code
+       rather than with CSS snap means a flick lands one card on, not three. */
+    const onScroll = () => {
+      paint();
+      if (programmatic.current) return;
+      if (settle.current) window.clearTimeout(settle.current);
+      settle.current = window.setTimeout(() => {
+        const node = deck.current;
+        if (!node || programmatic.current) return;
+        const step = pitch();
+        const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
+        snapTo(Math.round((node.scrollLeft + pad) / step));
+      }, 140);
+    };
+
     node.addEventListener("pointerdown", onDown);
     node.addEventListener("pointermove", onMove);
     node.addEventListener("pointerup", onUp);
     node.addEventListener("pointercancel", onUp);
     node.addEventListener("click", onClick, true);
     node.addEventListener("keydown", onKey);
-    node.addEventListener("scroll", paint, { passive: true });
+    node.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", paint);
 
     snapTo(0, false);
@@ -150,10 +184,10 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       node.removeEventListener("pointercancel", onUp);
       node.removeEventListener("click", onClick, true);
       node.removeEventListener("keydown", onKey);
-      node.removeEventListener("scroll", paint);
+      node.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", paint);
     };
-  }, [frontIndex, paint, snapTo]);
+  }, [frontIndex, paint, pitch, snapTo]);
 
   if (!categories.length) return null;
 
