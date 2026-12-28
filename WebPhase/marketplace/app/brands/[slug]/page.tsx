@@ -22,7 +22,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   if (!brand) {
     return (
       <div className="mx-auto max-w-[620px] px-4 py-20">
-        <EmptyState title="Brand not found" body="That brand is not listed on Ferixas, or its page has moved." action={<LinkButton href="/brands">Browse all brands</LinkButton>} />
+        <EmptyState title="Brand not found" body="That brand is not listed on Ferixas, or its page has moved." action={<LinkButton href="/browse">Explore the catalogue</LinkButton>} />
       </div>
     );
   }

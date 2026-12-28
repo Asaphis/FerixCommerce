@@ -68,7 +68,14 @@ const TOPICS = [
 
 export default function HelpPage() {
   return (
-    <PageBody pageType="marketplace_help">
+    <PageBody
+      pageType="marketplace_help"
+      document={{
+        title: "Help",
+        updated: undefined,
+        intro: "Start with the topic that matches what went wrong. Each one leads to the page or the person who can fix it.",
+      }}
+    >
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Help</h1>
 

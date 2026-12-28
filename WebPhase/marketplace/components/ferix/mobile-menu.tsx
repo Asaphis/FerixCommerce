@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
-  Layers,
   ChevronRight,
   Heart,
   HelpCircle,
@@ -145,22 +144,26 @@ export function FerixMobileMenu({
 
                   <div className="fxb-group">
                     <p className="fxb-glabel">Shop</p>
-                    <Link href="/departments" className="fxb-row">
-                      <LayoutGrid width={19} height={19} />
-                      <span className="fxb-row-t">Departments</span>
-                      <span className="fxb-row-meta">{counts?.departments ?? categories.length}</span>
+                    {/* The departments themselves, not a counter pointing at a
+                        directory page. This is where a shopper expects them. */}
+                    {categories
+                      .filter((category) => category.slug && category.name)
+                      .slice(0, 6)
+                      .map((category) => (
+                        <Link key={category.slug} href={`/category/${category.slug}`} className="fxb-row">
+                          <LayoutGrid width={19} height={19} />
+                          <span className="fxb-row-t">{category.name}</span>
+                          <ChevronRight width={16} height={16} className="fxb-chev" />
+                        </Link>
+                      ))}
+                    <Link href="/browse" className="fxb-row">
+                      <span className="fxb-row-t">All departments</span>
                       <ChevronRight width={16} height={16} className="fxb-chev" />
                     </Link>
                     <Link href="/stores" className="fxb-row">
                       <Store width={19} height={19} />
                       <span className="fxb-row-t">Stores</span>
                       <span className="fxb-row-meta">{counts?.stores ?? 0}</span>
-                      <ChevronRight width={16} height={16} className="fxb-chev" />
-                    </Link>
-                    <Link href="/brands" className="fxb-row">
-                      <Layers width={19} height={19} />
-                      <span className="fxb-row-t">Brands</span>
-                      <span className="fxb-row-meta">{counts?.brands ?? 0}</span>
                       <ChevronRight width={16} height={16} className="fxb-chev" />
                     </Link>
                     <Link href="/collections" className="fxb-row">

@@ -39,7 +39,14 @@ const OPTIONS = [
 
 export default function ShippingPolicyPage() {
   return (
-    <PageBody pageType="marketplace_shipping">
+    <PageBody
+      pageType="marketplace_shipping"
+      document={{
+        title: "Shipping policy",
+        updated: undefined,
+        intro: "Every merchant on Ferixas packs and dispatches their own items, so delivery is a promise between you and the seller — backed by the platform. Here is what the timelines, prices and tracking actually mean.",
+      }}
+    >
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Shipping policy</h1>
       <p className="mt-2 max-w-[72ch] text-[13.5px] leading-relaxed text-ink-soft">

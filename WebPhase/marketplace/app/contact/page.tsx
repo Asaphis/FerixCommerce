@@ -34,7 +34,14 @@ const DESKS = [
 
 export default function ContactPage() {
   return (
-    <PageBody pageType="marketplace_contact">
+    <PageBody
+      pageType="marketplace_contact"
+      document={{
+        title: "Contact Ferixas",
+        updated: undefined,
+        intro: "Two ways in: the seller who owns your order, or the platform team. If it is about a specific parcel, the seller will always be faster.",
+      }}
+    >
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Contact Ferixas</h1>
       <p className="mt-2 max-w-[62ch] text-[13.5px] leading-relaxed text-ink-soft">

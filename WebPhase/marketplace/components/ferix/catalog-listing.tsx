@@ -255,7 +255,7 @@ export async function CatalogListing({
               <span className="fxb-lbl">{blockText("categories")?.label ?? "Shop by"}</span>
               <h2>{blockText("categories")?.title ?? "Categories"}</h2>
             </div>
-            <Link href="/departments" className="fxb-more">
+            <Link href="/browse" className="fxb-more">
               Departments
             </Link>
           </div>

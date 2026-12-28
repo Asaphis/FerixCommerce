@@ -55,7 +55,7 @@ export function BoardSectionHead({
 export function BoardChips({ categories }: { categories: Category[] }) {
   return (
     <div className="fxb-chips">
-      <Link href="/departments" className="fxb-chip fxb-on">
+      <Link href="/browse" className="fxb-chip fxb-on">
         All
       </Link>
       {categories
@@ -199,7 +199,7 @@ export function BoardDepartments({
       <BoardSectionHead
         label={String(section.kicker ?? "Shop by")}
         title={String(section.title ?? "Departments")}
-        href="/departments"
+        href="/browse"
         linkLabel="All"
       />
       <div className="fxb-offers">
@@ -362,7 +362,7 @@ export function BoardBrands({ section, brands }: { section: AnySection; brands: 
       <BoardSectionHead
         label={String(section.kicker ?? "Brands")}
         title={String(section.title ?? "Shop by brand")}
-        href="/brands"
+        href="/browse"
         linkLabel="All"
       />
       <div className="fxb-badges">

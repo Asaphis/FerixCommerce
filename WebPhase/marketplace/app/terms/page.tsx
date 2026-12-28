@@ -110,9 +110,38 @@ const CLAUSES: Clause[] = [
   },
 ];
 
+const NOTE = (
+  <>
+    <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Questions about these terms</p>
+    <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
+      Write to legal@ferixas.com or use the{" "}
+      <Link href="/contact" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
+        contact form
+      </Link>
+      . For delivery and refund detail, read the{" "}
+      <Link href="/shipping-policy" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
+        shipping policy
+      </Link>{" "}
+      and the{" "}
+      <Link href="/returns" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
+        return policy
+      </Link>
+      .
+    </p>
+  </>
+);
+
 export default function TermsPage() {
   return (
-    <PageBody pageType="marketplace_terms">
+    <PageBody
+      pageType="marketplace_terms"
+      document={{
+        title: "Terms of service",
+        updated: "Last updated 1 October 2026 · Applies to every Ferixas marketplace",
+        intro: "These terms explain what you can expect from Ferixas, what we expect from you, and how the marketplace handles money, deliveries and disputes. If anything here is unclear, ask us before you order — we would rather answer a question than argue about a clause.",
+        note: NOTE,
+      }}
+    >
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Terms of service</h1>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
@@ -155,24 +184,7 @@ export default function TermsPage() {
             </section>
           ))}
 
-          <div className="mt-6 rounded-[3px] border border-line-warm bg-panel p-4">
-            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Questions about these terms</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
-              Write to legal@ferixas.com or use the{" "}
-              <Link href="/contact" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
-                contact form
-              </Link>
-              . For delivery and refund detail, read the{" "}
-              <Link href="/shipping-policy" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
-                shipping policy
-              </Link>{" "}
-              and the{" "}
-              <Link href="/returns" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
-                return policy
-              </Link>
-              .
-            </p>
-          </div>
+          {NOTE}
         </div>
       </div>
     </div>

@@ -89,6 +89,39 @@ export function safeSectionHref(value: unknown, fallback: string): string {
   }
 }
 
+/**
+ * A block is part of a document on a written page, and a slab on the homepage.
+ * Every renderer used to apply homepage spacing everywhere, which is why a
+ * policy page printed as a stack of 96px strips. `mode` now decides the frame;
+ * the block's own content and styling are unchanged.
+ */
+function frame(mode: string, home: string): string {
+  // On a written page the surrounding document already supplies the column
+  // width and the side gutters, so a block only needs honest vertical rhythm.
+  return mode === "page" ? "w-full scroll-mt-24 py-3" : home;
+}
+
+function slug(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")
+      .slice(0, 60) || "section"
+  );
+}
+
+/** Heading text used both for the contents rail and the block's anchor. */
+export function sectionLabel(section: Section): string {
+  return String(section.title ?? "").trim();
+}
+
+/** Stable in-page anchor so the contents rail can jump to a block. */
+export function sectionAnchor(section: Section): string {
+  const id = String(section.id ?? "").trim();
+  return `s-${slug(id || sectionLabel(section) || "section")}`;
+}
+
 export function isSectionOn(value: unknown, fallback: boolean): boolean {
   if (value === undefined || value === null || value === "") return fallback;
   if (typeof value === "number") return value !== 0;
@@ -232,13 +265,13 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
   // a component beside it; this renderer stops changing.
   const SECTION_VIEWS: Record<string, (section: Section, home: HomePayload, adverts: Advert[],
     saved: string[], mode: "page" | "product" | "store", limit: number | undefined) => ReactNode> = {
-    "links": (section) => {
+    "links": (section, _home, _adverts, _saved, mode) => {
       const items = Array.isArray(section.items) ? section.items.filter((i: any) => i?.title) : [];
       if (!items.length) return null;
       const title = String(section.title ?? "").trim();
       const body = String(section.body ?? "").trim();
       return (
-        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-3xl px-5 py-10">
+        <section id={sectionAnchor(section)} key={String(section.id ?? title)} className={frame(mode, "mx-auto w-full max-w-3xl px-5 py-10")}>
           {title ? <h2 className="text-2xl font-semibold tracking-tight">{title}</h2> : null}
           {body ? <p className="mt-3 text-[14.5px] leading-7 opacity-75">{body}</p> : null}
           <div className="mt-5 flex flex-wrap gap-3">
@@ -252,11 +285,11 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
         </section>
       );
     },
-    "contact_form": (section) => {
+    "contact_form": (section, _home, _adverts, _saved, mode) => {
       const title = String(section.title ?? "").trim();
       const body = String(section.body ?? "").trim();
       return (
-        <section key={String(section.id ?? "contact")} className="mx-auto w-full max-w-3xl px-5 py-10">
+        <section id={sectionAnchor(section)} key={String(section.id ?? "contact")} className={frame(mode, "mx-auto w-full max-w-3xl px-5 py-10")}>
           {title ? <h2 className="text-2xl font-semibold tracking-tight">{title}</h2> : null}
           {body ? <p className="mt-3 mb-5 text-[14.5px] leading-7 opacity-75">{body}</p> : null}
           <div className="rounded-[3px] border border-line-warm bg-panel p-4 sm:p-5">
@@ -265,13 +298,13 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
         </section>
       );
     },
-    "steps": (section) => {
+    "steps": (section, _home, _adverts, _saved, mode) => {
       const items = Array.isArray(section.items) ? section.items : [];
       if (!items.length) return null;
       const kicker = String(section.kicker ?? "").trim();
       const title = String(section.title ?? "").trim();
       return (
-        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-[1100px] px-5 py-12">
+        <section id={sectionAnchor(section)} key={String(section.id ?? title)} className={frame(mode, "mx-auto w-full max-w-[1100px] px-5 py-12")}>
           {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
           {title ? <h2 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h2> : null}
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -288,13 +321,13 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
         </section>
       );
     },
-    "faq_list": (section) => {
+    "faq_list": (section, _home, _adverts, _saved, mode) => {
       const items = Array.isArray(section.items) ? section.items : [];
       if (!items.length) return null;
       const kicker = String(section.kicker ?? "").trim();
       const title = String(section.title ?? "").trim();
       return (
-        <section key={String(section.id ?? title)} className="mx-auto w-full max-w-3xl px-5 py-12">
+        <section id={sectionAnchor(section)} key={String(section.id ?? title)} className={frame(mode, "mx-auto w-full max-w-3xl px-5 py-12")}>
           {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
           {title ? <h2 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h2> : null}
           <dl className="mt-6 divide-y divide-line-warm border-t border-line-warm">
@@ -326,10 +359,9 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
       const prose = mode === "page";
       return (
         <section
+          id={sectionAnchor(section)}
           key={String(section.id ?? title)}
-          className={prose
-            ? "mx-auto w-full max-w-2xl px-5 py-2.5"
-            : "mx-auto w-full max-w-3xl px-5 py-12"}
+          className={frame(mode, "mx-auto w-full max-w-3xl px-5 py-12")}
         >
           {kicker ? <p className="fxb-lbl">{kicker}</p> : null}
           {title ? (
@@ -508,7 +540,7 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
             titleColor={safeSectionColor(section.textColor)}
             action={
               seeAllDepartments ? (
-                <Link href="/departments" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                <Link href="/browse" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
                   See all <ArrowRight width={14} height={14} />
                 </Link>
               ) : null
@@ -574,7 +606,7 @@ export function RenderSections({ sections, home, adverts = [], saved, mode = "pa
             titleColor={safeSectionColor(section.textColor)}
             action={
               brandSeeAll ? (
-                <Link href="/brands" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
+                <Link href="/browse" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-ember hover:underline" style={{ color: safeSectionColor(section.accentColor) }}>
                   All brands <ArrowRight width={14} height={14} />
                 </Link>
               ) : null

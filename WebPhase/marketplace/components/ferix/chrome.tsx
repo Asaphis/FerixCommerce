@@ -82,8 +82,7 @@ export function FerixFooter({ freeShippingOver = 0, signedIn = false }: { freeSh
       <div className="fxb-fgrid" style={{ marginTop: 18 }}>
         <div>
           <h4>Shop</h4>
-          <Link href="/departments">Departments</Link>
-          <Link href="/brands">Brands</Link>
+          <Link href="/browse">Explore everything</Link>
           <Link href="/stores">Stores</Link>
           <Link href="/browse">New arrivals</Link>
         </div>

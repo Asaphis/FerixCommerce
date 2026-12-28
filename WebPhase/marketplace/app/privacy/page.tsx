@@ -94,9 +94,35 @@ const CLAUSES: Clause[] = [
   },
 ];
 
+const NOTE = (
+  <>
+    <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Data requests</p>
+    <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
+      Email privacy@ferixas.com, or use the{" "}
+      <Link href="/contact" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
+        contact form
+      </Link>{" "}
+      and choose the account topic. Include the email address on the account and we will confirm within one working
+      day. See also the{" "}
+      <Link href="/terms" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
+        terms of service
+      </Link>
+      .
+    </p>
+  </>
+);
+
 export default function PrivacyPage() {
   return (
-    <PageBody pageType="marketplace_privacy">
+    <PageBody
+      pageType="marketplace_privacy"
+      document={{
+        title: "Privacy policy",
+        updated: "Last updated 1 October 2026 · Covers shoppers and merchants",
+        intro: "A marketplace needs to move your name and address between you, the seller and the carrier. This page explains exactly what moves, why, how long we keep it, and how to stop any of it that is optional.",
+        note: NOTE,
+      }}
+    >
     <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-8 lg:px-6">
       <h1 className="mt-2 font-display text-[26px] font-semibold text-ink">Privacy policy</h1>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
@@ -138,21 +164,7 @@ export default function PrivacyPage() {
             </section>
           ))}
 
-          <div className="mt-6 rounded-[3px] border border-line-warm bg-panel p-4">
-            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Data requests</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
-              Email privacy@ferixas.com, or use the{" "}
-              <Link href="/contact" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
-                contact form
-              </Link>{" "}
-              and choose the account topic. Include the email address on the account and we will confirm within one
-              working day. See also the{" "}
-              <Link href="/terms" className="text-ink underline decoration-ember decoration-2 underline-offset-4">
-                terms of service
-              </Link>
-              .
-            </p>
-          </div>
+          {NOTE}
         </div>
       </div>
     </div>
