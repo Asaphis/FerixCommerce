@@ -33,7 +33,7 @@ from core import (
     collections as collection_rows, decorate, find_merchant, find_product, get_user,
     hash_password, iso, line_key, merchants as merchant_rows, now, product_rows,
     public_product_fields, public_products, public_review_data, public_user, put_row,
-    aware, record_merchant_follow_activity, require_user, sale_status, store_card,
+    aware, merchant_catalogue, record_merchant_follow_activity, require_user, sale_status, store_card,
     is_seller_product, marketplace_product_available, paid_marketplace_product_units,
     verify_password, Base, engine, banners as banner_rows, MEDIA_ROOT, UPLOAD_ROOT, sync_pending_media,
     merchant_follower_count, is_public_store, public_taxonomy, visible_published_sections,
@@ -228,12 +228,15 @@ def _bootstrap_if_asked() -> None:
             return
         from seed import seed_platform_pages
         from seed_demo import seed_demo_catalogue
+        from seed_stores import seed_stores
 
         pages = seed_platform_pages(db)
         db.commit()
         demo = seed_demo_catalogue(db)
         db.commit()
-        print(f"[ferixas] bootstrap: pages={pages['created']} demo={demo}")
+        shops = seed_stores(db)
+        db.commit()
+        print(f"[ferixas] bootstrap: pages={pages['created']} demo={demo} shops={shops}")
 
 
 app = FastAPI(title="Ferixas Commerce API", version="3.0.0", lifespan=lifespan)
@@ -1114,12 +1117,7 @@ def store(slug: str):
         # Everything carrying this merchant's id is theirs. Seller listings are
         # checked the strict way; the platform's own catalogue carries the
         # platform merchant's id, which is why its store page had been empty.
-        owned = decorate(db, [
-            p for p in product_rows(db)
-            if (is_seller_product(p, merchant["id"])
-                or str(p.get("merchantId") or "") == str(merchant["id"]))
-            and marketplace_product_available(db, p)
-        ])
+        owned = decorate(db, merchant_catalogue(db, merchant["id"]))
         
         public_profile = store_card(db, merchant)
         followers = merchant_follower_count(db, merchant["id"])

@@ -1384,6 +1384,22 @@ def seller_products(db: Session, merchant_id: str) -> list[dict]:
     return [p for p in products(db) if is_seller_marketplace_product(p, merchant_id)]
 
 
+def merchant_catalogue(db: Session, merchant_id: str) -> list[dict]:
+    """Everything a store sells, by the one rule every surface must share.
+
+    A seller listing is identified strictly. The platform's own catalogue carries
+    the platform merchant's id without being a seller listing, so an id match has
+    to count as well - otherwise Ferixas' store page shows twelve products while
+    the directory says it has none. Counts and catalogues both read from here so
+    the two can never disagree again.
+    """
+    return [
+        p for p in products(db)
+        if (is_seller_product(p, merchant_id) or str(p.get("merchantId") or "") == str(merchant_id))
+        and marketplace_product_available(db, p)
+    ]
+
+
 def seller_catalog_products(db: Session, merchant_id: str) -> list[dict]:
     """All seller-owned records managed by Ferixas, including hidden/archived listings."""
     return [p for p in products(db) if is_seller_product(p, merchant_id)]
@@ -1413,7 +1429,7 @@ def merchant_follower_count(db: Session, merchant_id: str) -> int:
 
 def merchant_review_summary(db: Session, merchant_id: str) -> dict:
     """Aggregate persisted reviews for this seller's own products; ignore legacy counters."""
-    product_ids = [p["id"] for p in seller_products(db, merchant_id) if marketplace_product_available(db, p)]
+    product_ids = [p["id"] for p in merchant_catalogue(db, merchant_id)]
     if not product_ids:
         return {"rating": None, "reviewCount": 0, "ratingBreakdown": {}}
     ratings: list[float] = []
@@ -1504,7 +1520,7 @@ def marketplace_brand() -> dict:
 
 def store_card(db: Session, merchant: dict) -> dict:
     merchant_id = str(merchant.get("id") or "")
-    owned = [p for p in seller_products(db, merchant_id) if marketplace_product_available(db, p)]
+    owned = merchant_catalogue(db, merchant_id)
     followers = merchant_follower_count(db, merchant_id)
     reviews = merchant_review_summary(db, merchant_id)
     # Seller theme/domain settings are private workspace configuration. The
@@ -1516,6 +1532,10 @@ def store_card(db: Session, merchant: dict) -> dict:
         "brand": marketplace_brand(),
         **({"businessEmail": merchant.get("businessEmail", "")} if merchant.get("showBusinessEmail") and merchant.get("businessEmail") else {}),
         **({"businessPhone": merchant.get("businessPhone", "")} if merchant.get("showPhone") and merchant.get("businessPhone") else {}),
+        # The storefront reads a store's wide photograph as `cover`; the record
+        # calls it `image`. Both names ship so no surface has to guess and end up
+        # rendering an empty cover box.
+        "cover": merchant.get("image") or "",
         "productCount": len(owned),
         "categories": sorted({p.get("category") for p in owned if p.get("category")}),
         "followers": followers,

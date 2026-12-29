@@ -3921,11 +3921,13 @@ def seed_demo_content(session: Optional[str] = Header(None, alias="X-Ferix-Sessi
     run on a database that already holds content.
     """
     from seed_demo import seed_demo_catalogue
+    from seed_stores import seed_stores
 
     with SessionLocal() as db:
         staff = require_staff(db, session, "admin")
         require_permission(staff, "cms.manage")
         result = seed_demo_catalogue(db)
+        result["stores"] = seed_stores(db)
         audit(db, "staff", str(getattr(staff, "id", "")), "platform.seed.demo", "platform",
               f"created={result}")
         db.commit()

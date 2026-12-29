@@ -540,8 +540,22 @@ export const getCollections = () => call<{ collections: Collection[] }>("GET", "
 export const getCollection = (slug: string, sort = "relevance") =>
   call<{ collection: Collection } & ProductList>("GET", "catalog/collection", { params: { slug, sort } });
 
+/**
+ * The API returns a merchant's wide photograph as `image`; the storefront reads it
+ * as `cover`. Normalising here keeps every caller honest instead of each page
+ * reaching for a different field name and one of them silently getting nothing.
+ */
+export function withMerchantCover<T extends Merchant>(store: T): T {
+  if (!store) return store;
+  const raw = store as T & { image?: string | null };
+  return store.cover || !raw.image ? store : { ...store, cover: raw.image };
+}
+
 export const listStores = (params: Params = {}) =>
-  call<{ stores: Merchant[]; total: number }>("GET", "catalog/stores", { params });
+  call<{ stores: Merchant[]; total: number }>("GET", "catalog/stores", { params }).then((r) => ({
+    ...r,
+    stores: (r.stores || []).map(withMerchantCover),
+  }));
 
 /**
  * The totals the menu prints beside Departments, Stores, Brands and Collections.
@@ -578,7 +592,7 @@ export const getStore = (slug: string) =>
     products: Product[];
     categories: { slug: string; name: string; count: number }[];
     stats: { products: number; rating: number | null; reviewCount: number | null; followers: number };
-  }>("GET", "catalog/store", { params: { slug } });
+  }>("GET", "catalog/store", { params: { slug } }).then((r) => ({ ...r, store: withMerchantCover(r.store) }));
 
 export const searchAll = (q: string) =>
   call<{ query: string; products: Product[]; stores: Merchant[]; categories: Category[]; suggestions: string[] }>(
