@@ -1918,3 +1918,63 @@ body {
   }
 }
 
+
+/* ── directory pages ───────────────────────────────────────────────────────
+   The indexes behind a section's "See all": every department, or every brand,
+   as a page of its own rather than a filter applied to Explore. */
+.fxb-directory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .fxb-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1100px) {
+  .fxb-directory { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.fxb-dirtile {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(20, 18, 14, 0.16);
+}
+.fxb-dirtile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fxb-dirtile-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.04) 40%, rgba(20, 16, 13, 0.88) 100%);
+}
+.fxb-dirtile-body { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 3px; }
+.fxb-dirtile-body b {
+  font-family: var(--fxb-mono, ui-monospace, monospace);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.84;
+}
+.fxb-dirtile-body strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+
+.fxb-brandgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 700px) { .fxb-brandgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1100px) { .fxb-brandgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* in the directory the cards size themselves to the column */
+.fxb-brandgrid .fxb-bcard {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 20px;
+}
+.fxb-brandgrid .fxb-bcard-pic { width: 55%; height: 55%; }
+.fxb-brandgrid .fxb-bcard b { font-size: 10px; bottom: 9px; }

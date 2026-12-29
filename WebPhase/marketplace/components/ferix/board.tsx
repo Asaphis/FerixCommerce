@@ -183,8 +183,8 @@ export function BoardDepartments({
       <BoardSectionHead
         label={String(section.kicker ?? "Shop by")}
         title={String(section.title ?? "Departments")}
-        href="/browse"
-        linkLabel="See all"
+        href={safeSectionHref(section.seeAllHref ?? section.ctaHref, "/departments")}
+        linkLabel={String(section.ctaLabel ?? "") || "See all"}
       />
       {/* The departments overlap and slide. The records, the order and the limit
           are the same ones the grid used, so the console still drives it. */}
@@ -344,8 +344,8 @@ export function BoardBrands({ section, brands }: { section: AnySection; brands: 
       <BoardSectionHead
         label={String(section.kicker ?? "Brands")}
         title={String(section.title ?? "Shop by brand")}
-        href="/browse"
-        linkLabel="All"
+        href={safeSectionHref(section.seeAllHref ?? section.ctaHref, "/brands")}
+        linkLabel={String(section.ctaLabel ?? "") || "See all"}
       />
       <BrandRail brands={brands.slice(0, Number(section.limit) || 8)} />
     </section>
