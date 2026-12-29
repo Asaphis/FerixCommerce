@@ -470,6 +470,11 @@ export function BoardSections({
     .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
 
   const pool = (section: AnySection): Product[] => {
+    // What the server resolved for this section wins: it is the console's answer
+    // (a rule, a sale, a hand-picked list). The legacy buckets below are only a
+    // fallback for sections that never got a placement.
+    const placed = home.placements?.[String(section.id ?? "")];
+    if (placed && placed.length) return placed;
     const source = String(section.source ?? "").toLowerCase();
     if (source === "new_arrivals" || source === "newest_arrivals" || source === "new") return home.newArrivals;
     if (source === "best_sellers" || source === "best") return home.trending;

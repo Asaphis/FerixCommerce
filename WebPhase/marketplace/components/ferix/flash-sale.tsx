@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight, Clock, Zap } from "lucide-react";
 import { ProductCard, type ProductCardDisplay } from "@/components/ferix/cards";
-import type { Product } from "@/lib/api";
+import { assetUrl, type Product } from "@/lib/api";
+import { money } from "@/lib/format";
 import { contrastInk, isSafeBackground, safeBackgroundStyle, safeColor } from "@/components/shared/colors";
 import { DEFAULT_ACCENT } from "@/lib/theme";
 
@@ -43,6 +44,78 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
+
+function FlashSaleCard({
+  product,
+  endsAt,
+  seller,
+  ring,
+}: {
+  product: Product;
+  endsAt?: string;
+  seller: { name: string; logo?: string; initial: string };
+  ring: string;
+}) {
+  const [left, setLeft] = useState<string>("");
+
+  useEffect(() => {
+    if (!endsAt) return;
+    const tick = () => {
+      const r = splitRemaining(endsAt);
+      setLeft(r ? `${pad(r.hours + r.days * 24)}:${pad(r.minutes)}:${pad(r.seconds)}` : "");
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [endsAt]);
+
+  const image = assetUrl(product.images?.[0] || (product as any).image || "");
+  const was = Number(product.compareAt || 0);
+  const now = Number(product.price || 0);
+  const off = product.discount ?? (was && now ? Math.round((1 - now / was) * 100) : 0);
+
+  return (
+    <div className="fxb-fc">
+      <div className="fxb-fc-pic">
+        {image ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={image || ""} alt="" loading="lazy" />
+        ) : null}
+        {endsAt ? (
+          <span className="fxb-fc-time">
+            <Clock width={9} height={9} strokeWidth={2.6} />
+            {left || "--:--:--"}
+          </span>
+        ) : null}
+        {off ? (
+          <span className="fxb-fc-off" style={{ boxShadow: `0 0 0 6px ${ring}` }}>
+            {off}% <em>off</em>
+          </span>
+        ) : null}
+      </div>
+
+      <div className="fxb-fc-row">
+        <span className="fxb-fc-who">
+          <span className="fxb-fc-av">
+            {seller.logo ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={assetUrl(seller.logo) || ""} alt="" />
+            ) : (
+              seller.initial
+            )}
+          </span>
+          <span className="fxb-fc-name">{product.title}</span>
+        </span>
+        <span className="fxb-fc-prices">
+          {was ? <s>{money(was)}</s> : null}
+          <b>{money(now)}</b>
+        </span>
+        <button className="fxb-fc-add" type="button">Add</button>
+      </div>
+    </div>
+  );
+}
+
 export function FlashSaleBand({
   title,
   eyebrow,
@@ -63,6 +136,8 @@ export function FlashSaleBand({
   display,
   layout = "grid",
   ctaLabel = "See all",
+  sellerName,
+  sellerLogo,
 }: {
   title: string;
   eyebrow?: string;
@@ -83,6 +158,8 @@ export function FlashSaleBand({
   display?: ProductCardDisplay;
   layout?: string;
   ctaLabel?: string;
+  sellerName?: string;
+  sellerLogo?: string;
 }) {
   const [remaining, setRemaining] = useState<ReturnType<typeof splitRemaining>>(null);
 
@@ -106,6 +183,13 @@ export function FlashSaleBand({
     : [["Days", 0], ["Hours", 0], ["Mins", 0], ["Secs", 0]];
 
   const railLayout = ["horizontal", "rail", "carousel"].includes(String(layout).trim().toLowerCase());
+  // No seller accounts yet, so the shop itself stands as the uploader. Same
+  // record a seller would fill in later: name, logo, initial.
+  const seller = {
+    name: sellerName || "Ferixas",
+    logo: sellerLogo || "/media/demo/ferixas-logo-900x900.jpg",
+    initial: (sellerName || "Ferixas").trim().charAt(0).toUpperCase(),
+  };
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9">
@@ -122,21 +206,6 @@ export function FlashSaleBand({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {showCountdown !== false && endsAt ? (
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] opacity-80">
-                  {countdownLabel || "Ends in"}
-                </span>
-                <span className="flex items-center gap-1">
-                  {units.map(([label, value]) => (
-                    <span key={label} className="grid min-w-[38px] place-items-center rounded-[6px] px-1.5 py-1" style={{ ...safeBackgroundStyle(timerBackground), color: timerInk }}>
-                      <span className="font-display text-[15px] font-bold tabular-nums leading-none">{pad(value)}</span>
-                      <span className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] opacity-70">{label}</span>
-                    </span>
-                  ))}
-                </span>
-              </div>
-            ) : null}
             {showViewAll !== false ? (
               <Link href={href} className="inline-flex items-center gap-1 rounded-[2px] border px-3 py-2 text-[12px] font-semibold transition-opacity hover:opacity-80" style={{ borderColor: accent, color: ink }}>
                 {ctaLabel} <ArrowRight width={14} height={14} />
@@ -145,13 +214,14 @@ export function FlashSaleBand({
           </div>
         </div>
 
-        <div className={railLayout ? "flex gap-3 overflow-x-auto" : "grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5"}>
+        <div className="fxb-fc-rail">
           {products.map((product) => (
-            <ProductCard
+            <FlashSaleCard
               key={product.id}
               product={showDiscountBadges === false ? { ...product, discount: 0 } : product}
-              saved={savedIds.includes(product.id)}
-              display={display}
+              endsAt={endsAt}
+              seller={seller}
+              ring={background}
             />
           ))}
         </div>
