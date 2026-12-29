@@ -1914,3 +1914,12 @@ body {
     font-size: 10px;
   }
 }
+
+/* Lets the last card travel to the front, so the row steps through every card
+   instead of jumping over the second-to-last. Its width is set by the script. */
+.fxb-deck-tail {
+  flex: 0 0 auto;
+  width: 0;
+  align-self: stretch;
+  pointer-events: none;
+}
