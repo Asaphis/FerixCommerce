@@ -1,11 +1,10 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
-import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type ExploreBanner, type Product, type ExploreSettings } from "@/lib/api";
+import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type Product, type ExploreSettings } from "@/lib/api";
 import { savedIds } from "@/lib/data";
 import { ProductGrid } from "@/components/ferix/cards";
-import { BoardFeatureCard, BoardListRow, BoardProductCard, BoardSections } from "@/components/ferix/board";
-import { MediaHero } from "@/components/ferix/media-hero";
+import { BoardFeatureCard, BoardListRow, BoardProductCard } from "@/components/ferix/board";
 import { FilterSheet } from "@/components/ferix/filter-sheet";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 import { EmptyState, Eyebrow, LinkButton } from "@/components/ferix/marks";
@@ -109,20 +108,9 @@ export async function CatalogListing({
   // Only Explore is built from these controls. Every other listing keeps its own
   // heading, so a page size set on Explore never silently resizes search results.
   const explore: ExploreSettings = variant === "explore" ? (page?.settings ?? {}) : {};
-  /* Explore used to own a private band vocabulary - top_pick, categories - which
-     is why it drew departments as a chip row while the homepage drew the same
-     departments as cards. It now reads the homepage's section types, so one
-     component draws a thing on both pages. The old ids are translated rather
-     than dropped, so a saved page keeps its order. */
-  const BLOCK_ALIAS: Record<string, string> = { top_pick: "banner", categories: "departments" };
-  const DEFAULT_BLOCKS = ["banner", "brands", "departments", "flash", "special", "recommendation", "results"];
-  const rawBlocks = (explore.blocks ?? [])
+  const exploreBlocks = (explore.blocks ?? [])
     .filter((block) => block && block.visible !== false)
-    .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0))
-    .map((block) => ({ ...block, id: BLOCK_ALIAS[block.id] ?? block.id }));
-  const exploreBlocks = rawBlocks.length
-    ? rawBlocks
-    : DEFAULT_BLOCKS.map((id, index) => ({ id, position: index + 1, visible: true } as (typeof rawBlocks)[number]));
+    .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
   const blockText = (id: string) => exploreBlocks.find((block) => block.id === id);
 
   const filters = {
@@ -166,9 +154,7 @@ export async function CatalogListing({
     under100: homeData?.under100 ?? [],
     official: homeData?.official ?? [],
     stores: homeData?.stores ?? [],
-    // Explore draws the homepage's own sale sections, so it needs the products the
-    // server resolved for those section ids, not the empty map of its own page.
-    placements: { ...(homeData?.placements ?? {}), ...(page?.placements ?? {}) },
+    placements: page?.placements ?? {},
     stats: { merchants: homeData?.stats?.merchants ?? 0 },
   };
   // Promo slots weave through the catalogue results below; the main catalogue
@@ -244,48 +230,53 @@ export async function CatalogListing({
     /* Each band is built here, then drawn in the order the console gave it, so
        moving a band up in the editor moves it on the shop. A band switched off
        in the console is simply not in the list. */
-    /* The bands Explore now shares with the homepage. Each one is a real stored
-       section, drawn by the same block that draws it on the front page - so the
-       departments card, the brand rail, the flash band and the deal cards are the
-       homepage's own components rather than look-alikes. */
-    const homeSections = ((homeData?.content?.sections ?? []) as unknown as CmsSection[]);
-    const homeSection = (id: string) => homeSections.find((section) => section.id === id);
-
-    const bannerCopy: ExploreBanner = explore.banner ?? {};
-
-    /* Draws one stored section through the homepage's own composer, so a band
-       cannot drift into a look-alike. Returns null when the section is missing or
-       has nothing to show, which is how an empty sale leaves no gap. */
-    const drawSection = (section: CmsSection | undefined) =>
-      section ? (
-        <BoardSections
-          sections={[{ ...section, position: 1, visible: true }]}
-          home={renderHome as unknown as HomePayload & { brands: typeof renderHome.brands; stores: never[] }}
-          adverts={[] as never}
-          saved={saved}
-        />
-      ) : null;
-
     const bands: Record<string, React.ReactNode> = {
-      banner: bannerCopy.mediaUrl || bannerCopy.title ? (
-        <MediaHero
-          mediaUrl={bannerCopy.mediaUrl ?? null}
-          kind={bannerCopy.kind}
-          eyebrow={bannerCopy.eyebrow}
-          title={bannerCopy.title}
-          description={bannerCopy.description}
-          ctaLabel={bannerCopy.ctaLabel}
-          ctaHref={bannerCopy.ctaHref}
-          secondaryLabel={bannerCopy.secondaryLabel ?? null}
-          secondaryHref={bannerCopy.secondaryHref ?? null}
-          heightClassName={bannerCopy.heightClassName ?? "h-[196px] sm:h-[240px]"}
-        />
+      top_pick: feature ? (
+        <>
+          <div className="fxb-sec-head">
+            <div>
+              <span className="fxb-lbl">{blockText("top_pick")?.label ?? "Top pick"}</span>
+              <h2>{blockText("top_pick")?.title ?? "Popular"}</h2>
+            </div>
+            <Link href={href({ sort: "best" })} className="fxb-more">
+              See all
+            </Link>
+          </div>
+          <div style={{ padding: "0 12px" }}>
+            <BoardFeatureCard product={feature} />
+          </div>
+        </>
       ) : null,
 
-      brands: drawSection(homeSection("sec_home_brands")),
-      departments: drawSection(homeSection("sec_home_departments")),
-      flash: drawSection(homeSection("sec_home_flash")),
-      special: drawSection(homeSection("sec_home_special")),
+      categories: (
+        <>
+          <div className="fxb-sec-head">
+            <div>
+              <span className="fxb-lbl">{blockText("categories")?.label ?? "Shop by"}</span>
+              <h2>{blockText("categories")?.title ?? "Categories"}</h2>
+            </div>
+            <Link href="/browse" className="fxb-more">
+              Departments
+            </Link>
+          </div>
+          <div className="fxb-chips">
+            <Link href={basePath} className={filters.category ? "fxb-chip" : "fxb-chip fxb-on"}>
+              All
+            </Link>
+            {feed.facets.categories
+              .filter((category) => category.count > 0)
+              .map((category) => (
+                <Link
+                  key={category.slug}
+                  href={href({ category: category.slug })}
+                  className={filters.category === category.slug ? "fxb-chip fxb-on" : "fxb-chip"}
+                >
+                  {category.name}
+                </Link>
+              ))}
+          </div>
+        </>
+      ),
 
       recommendation: recommendation.length ? (
         <>

@@ -173,68 +173,6 @@ def _align_home_sections(current: list) -> tuple[list, bool]:
     return merged, touched
 
 
-# Explore's opening banner and the order of its bands. The bands are the
-# homepage's own section types, so one component draws a department, a brand rail
-# or a sale on both pages instead of Explore keeping look-alikes of its own.
-EXPLORE_BANNER = {
-    "mediaUrl": "/media/demo/value-picks-1600x700.jpg",
-    "kind": "image",
-    "eyebrow": "This week",
-    "title": "Everything on offer, in one place",
-    "description": "Reduced prices across the catalogue, from the platform store and every independent one.",
-    "ctaLabel": "Shop the sale",
-    "ctaHref": "/browse?sort=discount",
-    "secondaryLabel": "All departments",
-    "secondaryHref": "/departments",
-    "heightClassName": "h-[196px] sm:h-[240px]",
-}
-
-EXPLORE_BLOCKS = [
-    {"id": "banner", "label": "Banner", "title": "", "visible": True, "position": 1},
-    {"id": "brands", "label": "Shop by", "title": "Brands", "visible": True, "position": 2},
-    {"id": "departments", "label": "Shop by", "title": "Departments", "visible": True, "position": 3},
-    {"id": "flash", "label": "Ends soon", "title": "Flash sale", "visible": True, "position": 4},
-    {"id": "special", "label": "Discounts", "title": "Special deal", "visible": True, "position": 5},
-    {"id": "recommendation", "label": "For you", "title": "Recommendation", "visible": True, "position": 6},
-    {"id": "results", "label": "All", "title": "All products", "visible": True, "position": 7},
-]
-
-
-def seed_explore_layout(db: Session) -> int:
-    """Give Explore its banner and band order once.
-
-    Only fills what is missing: a page whose settings already hold a banner or a
-    block list is left exactly as the operator left it.
-    """
-    document = db.get(ContentDocument, "doc_marketplace_explore")
-    if document is None:
-        return 0
-    data = dict(document.data or {})
-    settings = dict(data.get("settings") or {})
-    changed = 0
-    if not settings.get("banner"):
-        settings["banner"] = EXPLORE_BANNER
-        changed += 1
-    stored = settings.get("blocks") or []
-    # recommendation and results existed in both lists, so they prove nothing.
-    # Only the bands that are new to Explore do.
-    new_bands = {"banner", "brands", "departments", "flash", "special"}
-    # The legacy list was top_pick / categories / recommendation / results: no
-    # brand, sale or department band at all. Keeping its order would keep the old
-    # page, so it is replaced when none of the new bands are present.
-    if not stored or not any(str(block.get("id")) in new_bands for block in stored):
-        settings["blocks"] = EXPLORE_BLOCKS
-        changed += 1
-    if changed:
-        settings.setdefault("heading", "Explore")
-        settings.setdefault("perPage", 24)
-        settings.setdefault("defaultSort", "relevance")
-        settings.setdefault("showFilters", True)
-        data["settings"] = settings
-        document.data = data
-    return changed
-
-
 def seed_platform_pages(db: Session) -> dict:
     """Create the platform pages and give the homepage its opening sections.
 
