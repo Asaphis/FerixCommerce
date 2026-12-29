@@ -2075,7 +2075,7 @@ body {
    Built on the "Seller" screen: identity left, three real figures with the
    verified mark on their right, the shop's words, then the catalogue as a
    grid. Dark surface, the same family as the flash band. */
-.fxb-store{background:#171613;color:#f3efe7;min-height:100vh;padding-bottom:34px;max-width:100%;}
+.fxb-store{background:#171613;color:#f3efe7;padding-bottom:34px;width:100%;display:block;min-height:0}
 .fxb-store *{box-sizing:border-box}
 
 .fxb-store-bar{display:flex;align-items:center;padding:14px 16px 4px}
@@ -2083,8 +2083,8 @@ body {
 .fxb-store-back{width:28px;color:#d9d4c9;text-decoration:none;font-size:18px;line-height:1}
 .fxb-store-dots{width:28px;text-align:right;color:#d9d4c9;font-size:15px}
 
-.fxb-store-cover{margin:0 16px;height:118px;border-radius:12px;overflow:hidden;background:#201e1a}
-.fxb-store-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.fxb-store-cover{position:relative;margin:0 16px;height:118px;min-height:118px;max-height:118px;border-radius:12px;overflow:hidden;background:#201e1a}
+.fxb-store-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 
 .fxb-store-id{display:flex;align-items:center;gap:12px;padding:14px 16px 0}
 .fxb-store-av{width:58px;height:58px;flex:0 0 58px;border-radius:50%;overflow:hidden;display:grid;place-items:center;

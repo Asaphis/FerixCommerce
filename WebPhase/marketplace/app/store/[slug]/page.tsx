@@ -43,7 +43,8 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   const rating = stats?.rating ?? null;
 
   return (
-    <main className="fxb-store">
+    <main className="fxb-root">
+      <div className="fxb-store">
 
       <div className="fxb-store-bar">
         <Link href="/stores" className="fxb-store-back" aria-label="All stores">‹</Link>
@@ -144,6 +145,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         </Link>
       ) : null}
 
+      </div>
     </main>
   );
 }
