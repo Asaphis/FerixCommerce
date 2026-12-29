@@ -381,7 +381,7 @@ export function BoardStores({ section, stores }: { section: AnySection; stores: 
         href="/stores"
         linkLabel="All"
       />
-      <div className="fxb-sellers">
+      <div className="fxb-storecards">
         {stores.slice(0, Number(section.limit) || 6).map((store) => (
           <SellerCard key={store.slug} store={store} />
         ))}

@@ -48,14 +48,14 @@ export function SellerCard({ store }: { store: Merchant }) {
   }
 
   return (
-    <Link href={`/store/${store.slug}`} className="fxb-seller">
-      <span className="fxb-seller-cover" style={{ background: banner }}>
+    <Link href={`/store/${store.slug}`} className="fxb-storecard">
+      <span className="fxb-storecard-cover" style={{ background: banner }}>
         {logo ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={logo} alt="" loading="lazy" />
         ) : null}
       </span>
-      <span className="fxb-seller-av" style={{ background: banner }}>
+      <span className="fxb-storecard-av" style={{ background: banner }}>
         {logo ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={logo} alt="" loading="lazy" />
@@ -63,17 +63,17 @@ export function SellerCard({ store }: { store: Merchant }) {
           initial
         )}
       </span>
-      <span className="fxb-seller-name">
+      <span className="fxb-storecard-name">
         <b>{store.name}</b>
         {store.verified ? <i>✓</i> : null}
       </span>
-      <span className="fxb-seller-meta">
+      <span className="fxb-storecard-meta">
         {store.location ? <span>{store.location}</span> : null}
         {followers ? <span>{followers} loves</span> : null}
       </span>
       <button
         type="button"
-        className={`fxb-seller-follow${following ? " on" : ""}`}
+        className={`fxb-storecard-follow${following ? " on" : ""}`}
         onClick={follow}
         disabled={busy}
       >
