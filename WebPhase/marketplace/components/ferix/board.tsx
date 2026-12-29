@@ -6,6 +6,7 @@ import { AddToCartForm } from "@/components/ferix/add-to-cart";
 import { RenderSections, isSectionOn, safeSectionHref, type HomePayload, type Section } from "@/components/ferix/render-sections";
 import { CategoryDeck } from "@/components/ferix/category-deck";
 import { BrandRail } from "@/components/ferix/brand-rail";
+import { SellerCard } from "@/components/ferix/seller-card";
 import { FlashSaleBand } from "@/components/ferix/flash-sale";
 
 /**
@@ -380,29 +381,10 @@ export function BoardStores({ section, stores }: { section: AnySection; stores: 
         href="/stores"
         linkLabel="All"
       />
-      <div className="fxb-stores">
-        {stores.slice(0, Number(section.limit) || 6).map((store) => {
-          const logo = assetUrl(store.logo);
-          return (
-            <Link key={store.slug} href={`/store/${store.slug}`} className="fxb-store">
-              <span className="fxb-ava">
-                {logo ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={logo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                ) : (
-                  store.name.slice(0, 1)
-                )}
-              </span>
-              <div>
-                <b>{store.name}</b>
-                <span>
-                  {store.location}
-                  {typeof store.rating === "number" ? ` · ${store.rating.toFixed(1)} ★` : ""}
-                </span>
-              </div>
-            </Link>
-          );
-        })}
+      <div className="fxb-sellers">
+        {stores.slice(0, Number(section.limit) || 6).map((store) => (
+          <SellerCard key={store.slug} store={store} />
+        ))}
       </div>
     </section>
   );

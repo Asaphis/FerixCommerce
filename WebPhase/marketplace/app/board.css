@@ -2011,3 +2011,29 @@ body {
 .fxb-fc-prices b{font-size:11.5px;font-weight:700;letter-spacing:-.02em}
 .fxb-fc-add{flex:0 0 auto;height:26px;padding:0 12px;border-radius:999px;border:0;background:#ea6a16;color:#fff;
             font-family:'Archivo',sans-serif;font-size:10px;font-weight:600;cursor:pointer}
+
+
+/* ── seller card ───────────────────────────────────────────────────────────
+   The member-card shape: cover band, avatar breaking over it, name with its
+   tick, then Follow. 112px wide, as in the reference. */
+.fxb-sellers{display:flex;gap:12px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.fxb-sellers::-webkit-scrollbar{display:none}
+
+.fxb-seller{flex:0 0 116px;width:116px;display:flex;flex-direction:column;align-items:center;
+            background:var(--fxb-surface,#fff);border:1px solid var(--fxb-line,#ece7dd);border-radius:18px;
+            overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 5px 14px rgba(20,18,14,.06)}
+.fxb-seller-cover{width:100%;height:54px;display:block;position:relative;overflow:hidden}
+.fxb-seller-cover img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.fxb-seller-av{width:52px;height:52px;border-radius:50%;margin-top:-26px;border:3px solid #fff;overflow:hidden;
+               display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;
+               font-size:17px;color:#fff;position:relative;z-index:1}
+.fxb-seller-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.fxb-seller-name{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:7px;padding:0 6px;max-width:100%}
+.fxb-seller-name b{font-size:11px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxb-seller-name i{font-style:normal;width:10px;height:10px;border-radius:50%;background:#7a5cf0;color:#fff;
+                   font-size:6.5px;display:grid;place-items:center;flex:0 0 10px}
+.fxb-seller-meta{display:flex;gap:5px;justify-content:center;margin-top:2px;font-size:8.5px;color:var(--fxb-soft,#8d887c);padding:0 6px}
+.fxb-seller-follow{margin:8px 8px 10px;width:calc(100% - 16px);border:1.2px solid var(--fxb-ink,#14120e);border-radius:999px;
+                   background:transparent;color:var(--fxb-ink,#14120e);font-family:inherit;font-size:10.5px;
+                   font-weight:600;padding:6px 0;cursor:pointer}
+.fxb-seller-follow.on{border-color:transparent;background:#f1efea;color:#8d887c;font-weight:500}

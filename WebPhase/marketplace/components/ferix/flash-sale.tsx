@@ -124,6 +124,7 @@ export function FlashSaleBand({
   countdownLabel,
   showCountdown = true,
   showDiscountBadges = true,
+  showSubtitle = false,
   showViewAll = true,
   href = "/browse?sort=discount",
   backgroundColor,
@@ -146,6 +147,7 @@ export function FlashSaleBand({
   countdownLabel?: string;
   showCountdown?: boolean;
   showDiscountBadges?: boolean;
+  showSubtitle?: boolean;
   showViewAll?: boolean;
   href?: string;
   backgroundColor?: string;
@@ -192,8 +194,8 @@ export function FlashSaleBand({
   };
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-9">
-      <div className="overflow-hidden rounded-[2px] rounded-tr-[18px] p-4 sm:p-6" style={{ ...safeBackgroundStyle(background), color: ink }}>
+    <section className="py-5 sm:py-7" style={{ ...safeBackgroundStyle(background), color: ink }}>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             {eyebrow ? (
@@ -202,7 +204,9 @@ export function FlashSaleBand({
               </span>
             ) : null}
             <h2 className="font-display text-[20px] font-bold leading-tight sm:text-[26px]">{title}</h2>
-            {subtitle ? <p className="mt-1 max-w-[60ch] text-[12.5px] leading-relaxed opacity-80">{subtitle}</p> : null}
+            {subtitle && showSubtitle ? (
+              <p className="mt-1 max-w-[60ch] text-[12.5px] leading-relaxed opacity-80">{subtitle}</p>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
