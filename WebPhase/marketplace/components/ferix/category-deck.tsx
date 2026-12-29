@@ -17,9 +17,8 @@ import { assetUrl, type Category } from "@/lib/api";
  *
  * Two rules make it behave:
  *
- * 1. One swipe moves one card. Where the row stops is not "the nearest card" —
- *    a hard flick would land three along. It is the card the gesture started
- *    on, moved by exactly one in the direction the finger went.
+ * 1. The row rests where you leave it. It settles on the card nearest to where
+ *    the finger stopped, so a drag to a position stays at that position.
  * 2. Nothing pops while the finger is down. The lifted card is only changed
  *    once the row has come to rest, so the cards glide instead of shuffling
  *    their lift mid-swipe.
@@ -31,8 +30,6 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
   const settle = useRef<number | null>(null);
   /** The card the row is resting on. */
   const front = useRef(0);
-  /** Where the row was when the current gesture began. */
-  const gesture = useRef<{ index: number; left: number } | null>(null);
 
   /**
    * How the row is shared out.
@@ -103,26 +100,26 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     let moved = 0;
     let pointerId: number | null = null;
 
-    /** A new gesture starts from wherever the row came to rest. */
+    /** A new gesture takes over from anything still settling. */
     const begin = () => {
       programmatic.current = false;
       if (settle.current) {
         window.clearTimeout(settle.current);
         settle.current = null;
       }
-      if (!gesture.current) gesture.current = { index: front.current, left: node.scrollLeft };
     };
 
-    /** One swipe, one card: never further than the next one along. */
-    const resolve = (delta: number) => {
-      const { step } = geometry();
-      const deadzone = Math.max(10, step * 0.1);
-      const start = gesture.current ?? { index: front.current, left: node.scrollLeft };
-      let target = start.index;
-      if (delta > deadzone) target += 1;
-      else if (delta < -deadzone) target -= 1;
-      gesture.current = null;
-      snapTo(target);
+    /**
+     * The row rests where it was left.
+     *
+     * It settles on the card nearest to where the finger stopped, so a drag to a
+     * position stays at that position. The lift is applied here, once, so the
+     * cards glide into place instead of shuffling while the finger is moving.
+     */
+    const resolve = () => {
+      const { count, step } = geometry();
+      if (count < 2 || step <= 0) return;
+      snapTo(Math.round(node.scrollLeft / step));
     };
 
     const onDown = (event: PointerEvent) => {
@@ -160,10 +157,9 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       }
       if (moved < 6) {
         node.scrollLeft = startLeft; // a click, not a drag
-        gesture.current = null;
         return;
       }
-      resolve(node.scrollLeft - startLeft);
+      resolve();
     };
 
     // A drag must not open the card it happened to end on.
@@ -177,7 +173,6 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
-      gesture.current = null;
       snapTo(front.current + (event.key === "ArrowRight" ? 1 : -1));
     };
 
@@ -191,9 +186,7 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       settle.current = window.setTimeout(() => {
         const node = deck.current;
         if (!node || programmatic.current) return;
-        const start = gesture.current;
-        if (!start) return;
-        resolve(node.scrollLeft - start.left);
+        resolve();
       }, 170);
     };
 
