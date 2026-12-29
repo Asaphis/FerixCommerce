@@ -17,8 +17,6 @@ import { assetUrl, type Category } from "@/lib/api";
  */
 export function CategoryDeck({ categories }: { categories: Category[] }) {
   const deck = useRef<HTMLDivElement | null>(null);
-  /** Spacer that lets the last card travel to the front. */
-  const tail = useRef<HTMLSpanElement | null>(null);
   /** True while we are driving the scroll ourselves, so we do not re-settle it. */
   const programmatic = useRef(false);
   const settle = useRef<number | null>(null);
@@ -59,21 +57,6 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     if (prev) prev.disabled = node.scrollLeft <= 2;
     if (next) next.disabled = node.scrollLeft >= end - 2;
   }, [frontIndex]);
-
-  /** Room after the last card so it can sit at the front like every other card. */
-  const sizeTail = useCallback(() => {
-    const node = deck.current;
-    const spacer = tail.current;
-    if (!node || !spacer) return;
-    const cards = Array.from(node.querySelectorAll<HTMLElement>("[data-card]"));
-    const last = cards[cards.length - 1];
-    if (!last) return;
-    const style = getComputedStyle(node);
-    const padLeft = parseFloat(style.paddingLeft) || 0;
-    const padRight = parseFloat(style.paddingRight) || 0;
-    const room = node.clientWidth - last.offsetWidth - padLeft - padRight;
-    spacer.style.width = `${Math.max(0, room)}px`;
-  }, []);
 
   /** Distance from one card to the next, which is what a step actually is. */
   const pitch = useCallback(() => {
@@ -179,7 +162,10 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       settle.current = window.setTimeout(() => {
         const node = deck.current;
         if (!node || programmatic.current) return;
-        if (node.scrollLeft <= 2) return;  // already at the first card
+        // At either end the row is already where it belongs; snapping would drag
+        // it back and leave the last card half cut off.
+        if (node.scrollLeft <= 2) return;
+        if (node.scrollLeft >= node.scrollWidth - node.clientWidth - 2) return;
         const step = pitch();
         const pad = parseFloat(getComputedStyle(node).paddingLeft) || 0;
         snapTo(Math.round((node.scrollLeft + pad) / step));
@@ -193,13 +179,9 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     node.addEventListener("click", onClick, true);
     node.addEventListener("keydown", onKey);
     node.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", () => {
-      sizeTail();
-      paint();
-    });
+    window.addEventListener("resize", paint);
 
     node.classList.add("is-live");
-    sizeTail();
     snapTo(0, false);
     paint();
 
@@ -245,10 +227,6 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
             </Link>
           );
         })}
-        {/* Without a tail the row runs out of travel before the last cards can
-            come forward, so a swipe jumps the final card and skips the one before
-            it. The tail is sized so every card reaches the front in turn. */}
-        <span className="fxb-deck-tail" aria-hidden="true" ref={tail} />
       </div>
       <div className="fxb-deck-arrows" aria-hidden="false">
         <button type="button" data-prev aria-label="Previous departments" onClick={() => snapTo(frontIndex() - 1)}>
