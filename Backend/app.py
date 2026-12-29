@@ -1111,9 +1111,13 @@ def store(slug: str):
         
         # STRICT CATALOG ISOLATION: Only display APPROVED products belonging to this specific merchant_id.
         # Platform products must NOT mix in.
+        # Everything carrying this merchant's id is theirs. Seller listings are
+        # checked the strict way; the platform's own catalogue carries the
+        # platform merchant's id, which is why its store page had been empty.
         owned = decorate(db, [
             p for p in product_rows(db)
-            if is_seller_product(p, merchant["id"])
+            if (is_seller_product(p, merchant["id"])
+                or str(p.get("merchantId") or "") == str(merchant["id"]))
             and marketplace_product_available(db, p)
         ])
         

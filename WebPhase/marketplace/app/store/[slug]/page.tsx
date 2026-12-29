@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, Mail, MapPin, Package, Phone, Star } from "lucide-react";
-import { assetUrl, getStore, getHome, getCataloguePage, listAdverts, ApiError, checkFollowing } from "@/lib/api";
-import { savedIds } from "@/lib/data";
-import { ProductGrid } from "@/components/ferix/cards";
-import { EmptyState, Eyebrow, LinkButton, SectionHead } from "@/components/ferix/marks";
-import { compact, dateLong } from "@/lib/format";
+import { ApiError, assetUrl, checkFollowing, getStore } from "@/lib/api";
 import { readCredentials } from "@/lib/session";
-import { StoreHeader } from "@/components/ferix/store-header"
-import { RenderSections, isSectionOn, type HomePayload, type Section } from "@/components/ferix/render-sections";
+import { compact } from "@/lib/format";
+import { money } from "@/lib/format";
+import { StoreFollow } from "@/components/ferix/store-follow";
 
+/**
+ * The store page.
+ *
+ * Its shape is taken from the "Seller" screen: identity on the left with the
+ * name beside the avatar, three real figures, the shop's own words, then the
+ * catalogue. Everything here is read from the merchant record and their
+ * products — no invented counts, and no level, because levels are not something
+ * this marketplace awards: a store is either verified or it is not.
+ */
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+
   let data;
   try {
     data = await getStore(slug);
@@ -19,161 +25,125 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
-  const { store, about, products, categories, stats, responseRate, fulfilmentRate } = data;
-  const [saved, cmsPage, home] = await Promise.all([
-    savedIds(),
-    getCataloguePage("marketplace_store").catch(() => ({ page: null, sections: [], placements: {} })),
-    getHome().catch(() => null),
-  ]);
+
+  const { store, about, products, categories, stats } = data;
   const credentials = await readCredentials();
   const following = credentials.session
-    ? await checkFollowing(store.slug, credentials).then((result) => result.following).catch(() => false)
+    ? await checkFollowing(store.slug, credentials).then((r) => r.following).catch(() => false)
     : false;
+
+  const record = store as unknown as { logo?: string | null; cover?: string | null };
+  const logo = assetUrl(record.logo ?? null);
+  const cover = assetUrl(record.cover ?? null);
+  const initial = (store.name || "?").trim().charAt(0).toUpperCase();
   const brand = store.brand;
-  const record = store as unknown as { logo?: string; imageUrl?: string; image?: string };
-  const storeArtwork = assetUrl(record.logo ?? record.imageUrl ?? record.image ?? null);
-  const cmsSections = cmsPage.page
-    ? cmsPage.sections.filter((section) => isSectionOn(section.visible, true)).sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-    : [];
-  const advertSection = cmsSections.find((section) => section.type === "promo_slots");
-  const cmsAdverts = advertSection
-    ? (await listAdverts(advertSection.placement || "explore").catch(() => ({ adverts: [] }))).adverts
-    : [];
-  const sectionHome = home ? { ...home, placements: cmsPage.placements ?? {} } as unknown as HomePayload : null;
+
+  const productCount = stats?.products ?? products.length;
+  const followers = stats?.followers ?? 0;
+  const rating = stats?.rating ?? null;
 
   return (
-    <div>
-      <section
-        style={{ background: brand.canvas, borderTop: `3px solid ${brand.accent}` }}
-        className="border-b border-line-warm"
-      >
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-10 lg:px-6">
-          <nav className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
-            <Link href="/" className="transition-colors hover:text-ember">Ferixas</Link>
-            <span>/</span>
-            <Link href="/stores" className="transition-colors hover:text-ember">Stores</Link>
-          </nav>
+    <main className="fxb-store">
 
-          <div className="mt-5 flex flex-wrap items-start gap-5">
-            <span
-              className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden font-display text-[22px] font-extrabold sm:h-16 sm:w-16 sm:text-[24px]"
-              style={{ background: brand.accent, color: brand.accentInk, borderRadius: brand.radius }}
-            >
-              {storeArtwork ? (
-                <img src={storeArtwork} alt="" className="h-full w-full object-cover" />
-              ) : (
-                store.name.slice(0, 1)
-              )}
-            </span>
-            <div className="min-w-0 w-full sm:w-auto sm:flex-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-[22px] font-semibold leading-tight text-ink sm:text-[28px]">{store.name}</h1>
-                {store.verified ? (
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] font-mono text-[11px] uppercase tracking-[0.12em]"
-                    style={{ borderColor: `${brand.accent}66`, background: `${brand.accent}1a`, color: brand.accent }}
-                  >
-                    <Check width={10} height={10} /> Verified
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-2 max-w-[64ch] text-[14px] leading-relaxed text-ink-soft">{store.tagline}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-4 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin width={12} height={12} /> {store.location}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Star width={12} height={12} /> {typeof stats.rating === "number" ? stats.rating.toFixed(1) : "—"} · {typeof stats.reviewCount === "number" ? compact(stats.reviewCount) : "0"} reviews
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Package width={12} height={12} /> {stats.products} products
-                </span>
-                <span>Trading since {dateLong(store.since)}</span>
-              </div>
-            </div>
-            <StoreHeader store={store} followers={stats.followers} initialFollowing={following} />
-          </div>
+      <div className="fxb-store-bar">
+        <Link href="/stores" className="fxb-store-back" aria-label="All stores">‹</Link>
+        <b>Seller</b>
+        <span className="fxb-store-dots">⋮</span>
+      </div>
+
+      {cover ? (
+        <div className="fxb-store-cover">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt="" />
         </div>
-      </section>
+      ) : null}
 
-      <section className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 lg:px-6 py-8">
-        <div className="grid grid-cols-1 gap-6 border-b border-line-warm pb-8 lg:grid-cols-[1.4fr_1fr]">
-          <div>
-            <Eyebrow>About the seller</Eyebrow>
-            <p className="mt-2.5 max-w-[70ch] text-[14px] leading-relaxed text-ink-soft">{about}</p>
-            {store.businessEmail || store.businessPhone ? <div className="mt-4 flex flex-wrap gap-4 text-[12px] text-ink-soft">
-              {store.businessEmail ? <a href={`mailto:${store.businessEmail}`} className="inline-flex items-center gap-1.5 hover:text-ember"><Mail width={13} height={13} />{store.businessEmail}</a> : null}
-              {store.businessPhone ? <a href={`tel:${store.businessPhone}`} className="inline-flex items-center gap-1.5 hover:text-ember"><Phone width={13} height={13} />{store.businessPhone}</a> : null}
-            </div> : null}
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              { label: "Response rate", value: responseRate == null ? "Not yet measured" : `${responseRate}%` },
-              { label: "Fulfilment rate", value: fulfilmentRate == null ? "Not yet measured" : `${fulfilmentRate}%` },
-              { label: "Followers", value: compact(stats.followers) },
-            ].map((item) => (
-              <div key={item.label} className="rounded-[3px] border border-line-warm bg-panel p-3.5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">{item.label}</p>
-                <p className="mt-1.5 font-mono text-[19px] font-semibold text-ink">{item.value}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/browse?store=${store.slug}&category=${category.slug}`}
-              className="rounded-[2px] border border-line-warm bg-panel px-3 py-2 text-[12.5px] text-ink transition-colors hover:border-ink/30"
-            >
-              {category.name} <span className="text-ink-soft">({category.count})</span>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-10">
-          <SectionHead
-            eyebrow="The catalogue"
-            title={`Everything ${store.name} sells`}
-            action={
-              <Link
-                href={`/browse?store=${store.slug}`}
-                className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:text-ember"
-              >
-                Filter the catalogue
-                <ArrowRight width={14} height={14} className="transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            }
-          />
-          {products.length ? <ProductGrid products={products} savedIds={saved} /> : (
-            <EmptyState title="This store has no products yet" body="The seller has not published any marketplace listings. Browse the wider catalogue for more to explore." action={<LinkButton href="/browse">Browse marketplace</LinkButton>} />
+      <div className="fxb-store-id">
+        <span className="fxb-store-av" style={{ background: (brand as { card?: string })?.card || "#1b1b1b" }}>
+          {logo ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={logo} alt="" />
+          ) : (
+            initial
           )}
-        </div>
+        </span>
+        <span className="fxb-store-nm">
+          <h1>
+            {store.name}
+            {store.verified ? <i aria-label="Verified">✓</i> : null}
+          </h1>
+          <span className="fxb-store-handle">@{store.slug}</span>
+        </span>
+      </div>
 
-        <div className="mt-12 border-t border-line-warm pt-8">
-          <SectionHead
-            eyebrow="More from Ferixas"
-            title="You might also like"
-          />
-          <p className="mt-2 text-[13px] text-ink-soft">
-            Discover more products from other verified sellers on the Ferixas marketplace.
-          </p>
-          <div className="mt-4">
-            <LinkButton href="/browse" variant="outline">
-              Browse marketplace
-            </LinkButton>
-          </div>
+      <div className="fxb-store-figrow">
+        <div className="fxb-store-figs">
+          <div><b>{productCount}</b><span>Products</span></div>
+          <div><b>{followers ? compact(followers) : "0"}</b><span>Loves</span></div>
+          <div><b>{rating ? Number(rating).toFixed(1) : "—"}</b><span>Rating</span></div>
         </div>
+        {store.verified ? <span className="fxb-store-verified">Verified</span> : null}
+      </div>
 
-      </section>
-      {sectionHome && cmsSections.length ? RenderSections({
-        sections: cmsSections as Section[],
-        home: sectionHome,
-        adverts: cmsAdverts,
-        saved,
-        mode: "page",
-      }) : null}
-    </div>
+      {about || store.tagline ? (
+        <p className="fxb-store-desc">{about || store.tagline}</p>
+      ) : null}
+
+      <StoreFollow slug={store.slug} followers={followers} initialFollowing={following} />
+
+      <div className="fxb-store-facts">
+        {store.location ? <span>{store.location}</span> : null}
+        {store.since ? <span>Selling since {store.since}</span> : null}
+        {categories?.length ? <span>{categories.length} categories</span> : null}
+      </div>
+
+      <div className="fxb-store-head">
+        <b>Products</b>
+        <span>{productCount} in this store</span>
+      </div>
+
+      {products.length ? (
+        <div className="fxb-store-grid">
+          {products.map((product) => {
+            const image = assetUrl(product.images?.[0] || (product as { image?: string }).image || "") || "";
+            const was = Number(product.compareAt || 0);
+            const now = Number(product.price || 0);
+            const off = product.discount ?? (was && now ? Math.round((1 - now / was) * 100) : 0);
+            const stars = (product as { rating?: number; reviewCount?: number }).rating;
+            const reviews = (product as { reviewCount?: number }).reviewCount ?? 0;
+            return (
+              <Link key={product.id} href={`/product/${product.slug || product.id}`} className="fxb-store-card">
+                <span className="p">
+                  {image ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={image} alt="" loading="lazy" />
+                  ) : null}
+                  {off ? <span className="off">−{off}%</span> : null}
+                </span>
+                <span className="b">
+                  <span className="n">{product.title}</span>
+                  <span className="pr">
+                    <b>{money(now)}</b>
+                    {was ? <s>{money(was)}</s> : null}
+                  </span>
+                  <span className="rt">
+                    {reviews ? `★ ${Number(stars || 0).toFixed(1)} · ${reviews} reviews` : "No reviews yet"}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="fxb-store-empty">This store has not published a product yet.</p>
+      )}
+
+      {productCount > products.length ? (
+        <Link href={`/browse?store=${encodeURIComponent(store.slug)}`} className="fxb-store-more">
+          See all {productCount} products
+        </Link>
+      ) : null}
+
+    </main>
   );
 }

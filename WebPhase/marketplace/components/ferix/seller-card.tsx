@@ -3,82 +3,72 @@
 import Link from "next/link";
 import { useState } from "react";
 import { assetUrl, type Merchant } from "@/lib/api";
+import { toggleFollowAction } from "@/lib/actions";
 
 /**
- * A store, drawn the way we agreed: a cover band in the store's own colour, the
- * avatar breaking over its bottom edge, the name with its verified mark, and the
- * Follow pill that turns grey once it is followed.
+ * A store, as it appears in the homepage rail: cover strip, avatar breaking over
+ * it, name with its verified mark, then Follow.
  *
- * Follow is real — it posts to the seller follow endpoint and keeps the count
- * that comes back. If nobody is signed in the request fails and the button stays
- * as it was, rather than pretending.
+ * Follow submits the storefront's own follow action — the same one the store
+ * page uses — so the record changes for real. The card body is a link and the
+ * button sits in a form beside it: a button inside a link swallows the click and
+ * neither of them works.
  */
 export function SellerCard({ store }: { store: Merchant }) {
   const [following, setFollowing] = useState(false);
-  const [followers, setFollowers] = useState<number>(store.followers ?? 0);
   const [busy, setBusy] = useState(false);
 
   const logo = assetUrl(store.logo) || "";
-  const brand = (store.brand ?? {}) as { brandCard?: string; brandColor?: string };
-  const banner = brand.brandCard || brand.brandColor || "#1b1b1b";
   const initial = (store.name || "?").trim().charAt(0).toUpperCase();
+  const banner = "#1b1b1b";
 
-  async function follow(event: React.MouseEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    if (following || busy) return;
+  async function submit(formData: FormData) {
     setBusy(true);
+    const next = !following;
+    setFollowing(next);
     try {
-      const res = await fetch(`/api/sellers/${encodeURIComponent(store.id)}/follow`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as { following?: boolean; follower_count?: number };
-      if (data.following) {
-        setFollowing(true);
-        if (typeof data.follower_count === "number") setFollowers(data.follower_count);
-      }
+      await toggleFollowAction(formData);
     } catch {
-      /* left as it was */
+      setFollowing(!next);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Link href={`/store/${store.slug}`} className="fxb-storecard">
-      <span className="fxb-storecard-cover" style={{ background: banner }}>
-        {logo ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={logo} alt="" loading="lazy" />
-        ) : null}
-      </span>
-      <span className="fxb-storecard-av" style={{ background: banner }}>
-        {logo ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={logo} alt="" loading="lazy" />
-        ) : (
-          initial
-        )}
-      </span>
-      <span className="fxb-storecard-name">
-        <b>{store.name}</b>
-        {store.verified ? <i>✓</i> : null}
-      </span>
-      <span className="fxb-storecard-meta">
-        {store.location ? <span>{store.location}</span> : null}
-        {followers ? <span>{followers} loves</span> : null}
-      </span>
-      <button
-        type="button"
-        className={`fxb-storecard-follow${following ? " on" : ""}`}
-        onClick={follow}
-        disabled={busy}
-      >
-        {following ? "✓ Followed" : "+ Follow"}
-      </button>
-    </Link>
+    <div className="fxb-storecard">
+      <Link href={`/store/${store.slug}`} className="fxb-storecard-body">
+        <span className="fxb-storecard-cover" style={{ background: banner }}>
+          {logo ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={logo} alt="" loading="lazy" />
+          ) : null}
+        </span>
+        <span className="fxb-storecard-av" style={{ background: banner }}>
+          {logo ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={logo} alt="" loading="lazy" />
+          ) : (
+            initial
+          )}
+        </span>
+        <span className="fxb-storecard-name">
+          <b>{store.name}</b>
+          {store.verified ? <i>✓</i> : null}
+        </span>
+        <span className="fxb-storecard-meta">
+          {store.verified ? "Verified" : "Store"}
+          {store.productCount ? ` · ${store.productCount} items` : ""}
+        </span>
+      </Link>
+
+      <form action={submit} className="fxb-storecard-form">
+        <input type="hidden" name="slug" value={store.slug} />
+        <input type="hidden" name="follow" value={String(!following)} />
+        <button type="submit" className={`fxb-storecard-follow${following ? " on" : ""}`} disabled={busy}>
+          {following ? "✓ Followed" : "+ Follow"}
+        </button>
+      </form>
+    </div>
   );
 }
