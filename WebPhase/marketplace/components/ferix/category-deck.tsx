@@ -12,14 +12,27 @@ import { assetUrl, type Category } from "@/lib/api";
  * the front lifts; the ones behind sit back.
  *
  * It is a plain horizontal scroller underneath, which is deliberate: momentum,
- * snap points, keyboard scrolling and a screen reader all still work, and with
- * no JavaScript the row is simply a row of cards you can swipe.
+ * keyboard scrolling and a screen reader all still work, and with no JavaScript
+ * the row is simply a row of cards you can swipe.
+ *
+ * Two rules make it behave:
+ *
+ * 1. One swipe moves one card. Where the row stops is not "the nearest card" —
+ *    a hard flick would land three along. It is the card the gesture started
+ *    on, moved by exactly one in the direction the finger went.
+ * 2. Nothing pops while the finger is down. The lifted card is only changed
+ *    once the row has come to rest, so the cards glide instead of shuffling
+ *    their lift mid-swipe.
  */
 export function CategoryDeck({ categories }: { categories: Category[] }) {
   const deck = useRef<HTMLDivElement | null>(null);
   /** True while we are driving the scroll ourselves, so we do not re-settle it. */
   const programmatic = useRef(false);
   const settle = useRef<number | null>(null);
+  /** The card the row is resting on. */
+  const front = useRef(0);
+  /** Where the row was when the current gesture began. */
+  const gesture = useRef<{ index: number; left: number } | null>(null);
 
   /**
    * How the row is shared out.
@@ -41,28 +54,20 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     return { count, travel, step };
   }, []);
 
-  const frontIndex = useCallback(() => {
-    const node = deck.current;
-    if (!node) return 0;
-    const { count, step } = geometry();
-    if (count < 2 || step <= 0) return 0;
-    return Math.max(0, Math.min(count - 1, Math.round(node.scrollLeft / step)));
-  }, [geometry]);
-
-  const paint = useCallback(() => {
+  const paint = useCallback((index: number) => {
     const node = deck.current;
     if (!node) return;
-    const front = frontIndex();
-    Array.from(node.querySelectorAll<HTMLElement>("[data-card]")).forEach((card, index) => {
-      card.classList.toggle("is-front", index === front);
-      card.classList.toggle("is-back", index > front);
+    front.current = index;
+    Array.from(node.querySelectorAll<HTMLElement>("[data-card]")).forEach((card, position) => {
+      card.classList.toggle("is-front", position === index);
+      card.classList.toggle("is-back", position > index);
     });
     const prev = node.querySelector<HTMLButtonElement>("[data-prev]");
     const next = node.querySelector<HTMLButtonElement>("[data-next]");
-    const end = node.scrollWidth - node.clientWidth;
-    if (prev) prev.disabled = node.scrollLeft <= 2;
-    if (next) next.disabled = node.scrollLeft >= end - 2;
-  }, [frontIndex]);
+    const last = geometry().count - 1;
+    if (prev) prev.disabled = index <= 0;
+    if (next) next.disabled = index >= last;
+  }, [geometry]);
 
   const snapTo = useCallback(
     (index: number, smooth = true) => {
@@ -73,11 +78,14 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       const clamped = Math.max(0, Math.min(count - 1, index));
       programmatic.current = true;
       node.scrollTo({ left: Math.min(travel, clamped * step), behavior: smooth ? "smooth" : "auto" });
+      // The lift changes here, once, so it glides with the row rather than
+      // shuffling while the finger is still moving.
+      paint(clamped);
       window.setTimeout(() => {
         programmatic.current = false;
       }, smooth ? 520 : 40);
     },
-    [geometry],
+    [geometry, paint],
   );
 
   useEffect(() => {
@@ -95,7 +103,30 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     let moved = 0;
     let pointerId: number | null = null;
 
+    /** A new gesture starts from wherever the row came to rest. */
+    const begin = () => {
+      programmatic.current = false;
+      if (settle.current) {
+        window.clearTimeout(settle.current);
+        settle.current = null;
+      }
+      if (!gesture.current) gesture.current = { index: front.current, left: node.scrollLeft };
+    };
+
+    /** One swipe, one card: never further than the next one along. */
+    const resolve = (delta: number) => {
+      const { step } = geometry();
+      const deadzone = Math.max(10, step * 0.1);
+      const start = gesture.current ?? { index: front.current, left: node.scrollLeft };
+      let target = start.index;
+      if (delta > deadzone) target += 1;
+      else if (delta < -deadzone) target -= 1;
+      gesture.current = null;
+      snapTo(target);
+    };
+
     const onDown = (event: PointerEvent) => {
+      begin();
       if (event.pointerType === "touch") return; // fingers already scroll
       down = true;
       moved = 0;
@@ -129,9 +160,10 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       }
       if (moved < 6) {
         node.scrollLeft = startLeft; // a click, not a drag
+        gesture.current = null;
         return;
       }
-      snapTo(frontIndex());
+      resolve(node.scrollLeft - startLeft);
     };
 
     // A drag must not open the card it happened to end on.
@@ -145,20 +177,24 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
-      snapTo(frontIndex() + (event.key === "ArrowRight" ? 1 : -1));
+      gesture.current = null;
+      snapTo(front.current + (event.key === "ArrowRight" ? 1 : -1));
     };
 
-    /* When the row stops moving, walk it to the nearest card. Doing this in code
-       rather than with CSS snap means a flick lands one card on, not three. */
+    const onWheel = () => begin();
+
+    /* When the row stops moving, move one card in the direction it was going.
+       The lift is left alone until then, so nothing pops mid-swipe. */
     const onScroll = () => {
-      paint();
       if (programmatic.current) return;
       if (settle.current) window.clearTimeout(settle.current);
       settle.current = window.setTimeout(() => {
         const node = deck.current;
         if (!node || programmatic.current) return;
-        snapTo(frontIndex());
-      }, 140);
+        const start = gesture.current;
+        if (!start) return;
+        resolve(node.scrollLeft - start.left);
+      }, 170);
     };
 
     node.addEventListener("pointerdown", onDown);
@@ -167,12 +203,13 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
     node.addEventListener("pointercancel", onUp);
     node.addEventListener("click", onClick, true);
     node.addEventListener("keydown", onKey);
+    node.addEventListener("wheel", onWheel, { passive: true });
     node.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", paint);
+    window.addEventListener("resize", () => paint(front.current));
 
     node.classList.add("is-live");
     snapTo(0, false);
-    paint();
+    paint(0);
 
     return () => {
       node.removeEventListener("pointerdown", onDown);
@@ -181,10 +218,10 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
       node.removeEventListener("pointercancel", onUp);
       node.removeEventListener("click", onClick, true);
       node.removeEventListener("keydown", onKey);
+      node.removeEventListener("wheel", onWheel);
       node.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", paint);
     };
-  }, [frontIndex, paint, snapTo]);
+  }, [geometry, paint, snapTo]);
 
   if (!categories.length) return null;
 
@@ -218,12 +255,12 @@ export function CategoryDeck({ categories }: { categories: Category[] }) {
         })}
       </div>
       <div className="fxb-deck-arrows" aria-hidden="false">
-        <button type="button" data-prev aria-label="Previous departments" onClick={() => snapTo(frontIndex() - 1)}>
+        <button type="button" data-prev aria-label="Previous departments" onClick={() => snapTo(front.current - 1)}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <path d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <button type="button" data-next aria-label="Next departments" onClick={() => snapTo(frontIndex() + 1)}>
+        <button type="button" data-next aria-label="Next departments" onClick={() => snapTo(front.current + 1)}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <path d="M9 5l7 7-7 7" />
           </svg>
