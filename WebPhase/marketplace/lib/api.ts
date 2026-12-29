@@ -478,6 +478,21 @@ export type ExploreBlock = {
 };
 
 /** Explore's own controls: the heading, page size, sort and its four bands. */
+/** The banner that opens Explore. Image or video: `kind` is a hint, the file
+ *  extension decides when it is absent. */
+export type ExploreBanner = {
+  mediaUrl?: string;
+  kind?: "image" | "video" | string;
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  heightClassName?: string;
+};
+
 export type ExploreSettings = {
   heading?: string;
   intro?: string;
@@ -485,6 +500,7 @@ export type ExploreSettings = {
   defaultSort?: string;
   showFilters?: boolean;
   blocks?: ExploreBlock[];
+  banner?: ExploreBanner;
 };
 
 export type CataloguePage = {

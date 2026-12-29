@@ -226,11 +226,12 @@ def _bootstrap_if_asked() -> None:
     with SessionLocal() as db:
         if db.query(Catalog).first() is not None:
             return
-        from seed import seed_platform_pages
+        from seed import seed_explore_layout, seed_platform_pages
         from seed_demo import seed_demo_catalogue
         from seed_stores import seed_stores
 
         pages = seed_platform_pages(db)
+        pages["explore"] = seed_explore_layout(db)
         db.commit()
         demo = seed_demo_catalogue(db)
         db.commit()
