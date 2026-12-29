@@ -895,6 +895,7 @@ def home():
         items = [p for p in all_items if marketplace_product_available(db, p)]
         decorated = decorate(db, items)
         public_by_id = {item["id"]: item for item in public_products(db, decorated)}
+        base_prices = {item["id"]: float(item.get("price") or 0) for item in items}
         paid_units = paid_marketplace_product_units(db, days=30)
         def safe_products(rows: list[dict]) -> list[dict]:
             return [public_by_id[row["id"]] for row in rows if row.get("id") in public_by_id]
@@ -952,6 +953,36 @@ def home():
                 )
             for section in visible_sections.values():
                 if selection_mode_of(section) == "automatic":
+                    # A section may name its own sale: then it shows that sale's
+                    # products at that sale's prices, and carries its clock. That
+                    # is what lets two discount sections sit on one page without
+                    # showing the same items or sharing a countdown.
+                    sale_id = str(section.get("saleId") or "").strip()
+                    if sale_id:
+                        rows = db.scalars(
+                            select(FlashSaleItem).where(FlashSaleItem.sale_id == sale_id)
+                        ).all()
+                        picked = []
+                        for item in sorted(rows, key=lambda r: (r.position or 0, r.id)):
+                            product = public_by_id.get(item.product_id)
+                            if not product:
+                                continue
+                            priced = dict(product)
+                            if item.sale_price:
+                                base = base_prices.get(item.product_id) or product.get("price") or 0
+                                priced["compareAt"] = base
+                                priced["price"] = item.sale_price
+                                priced["discount"] = (
+                                    round(item.discount_percent)
+                                    if item.discount_percent
+                                    else (round((1 - item.sale_price / base) * 100) if base else 0)
+                                )
+                            picked.append(priced)
+                        placement_products[section["id"]] = picked
+                        sale = db.get(FlashSale, sale_id)
+                        if sale and sale.ends_at and not section.get("endsAt"):
+                            section["endsAt"] = iso(sale.ends_at)
+                        continue
                     placement_products[section["id"]] = resolve_cms_product_source(
                         section, decorated, public_by_id, paid_units, flash_ids, units_by_window,
                     )
@@ -1856,14 +1887,58 @@ def catalogue_page(id: Optional[str] = None, type: Optional[str] = None):
                     placements.setdefault(row.section_id, []).append(
                         apply_placement_overrides(product, row)
                     )
+        sale_ends: dict[str, str] = {}
         for section in sections:
             # Automatic sections are resolved from the catalogue feed and must
             # remain renderable even though they are deliberately excluded from
             # the manual SectionPlacement destination set above.
             if selection_mode_of(section) == "automatic":
+                # A section may name its own sale. Then it shows exactly that
+                # sale's products, priced by that sale - which is what lets two
+                # discount sections run side by side without showing the same
+                # items or sharing a clock.
+                sale_id = str(section.get("saleId") or "").strip()
+                if sale_id:
+                    rows = db.scalars(
+                        select(FlashSaleItem).where(FlashSaleItem.sale_id == sale_id)
+                    ).all()
+                    picked = []
+                    for item in sorted(rows, key=lambda r: (r.position or 0, r.id)):
+                        product = public_by_id.get(item.product_id)
+                        if not product:
+                            continue
+                        priced = dict(product)
+                        if item.sale_price:
+                            priced["compareAt"] = product.get("price") or 0
+                            priced["price"] = item.sale_price
+                            if item.discount_percent:
+                                priced["discount"] = round(item.discount_percent)
+                        picked.append(priced)
+                    placements[section["id"]] = picked
+                    # The section's clock is the sale's clock. Taking it from the
+                    # record means extending the sale moves the countdown with it,
+                    # instead of leaving a stale date on the page.
+                    sale = db.get(FlashSale, sale_id)
+                    if sale and sale.ends_at:
+                        section["endsAt"] = iso(sale.ends_at)
+                        sale_ends[sale_id] = section["endsAt"]
+                    continue
                 placements[section["id"]] = resolve_cms_product_source(
                     section, decorated, public_by_id, paid_units, flash_ids, units_by_window,
                 )
+        # The shop reads content.sections, which is its own copy; give it the
+        # same clock the resolved section carries.
+        # Straight from the sale records, so the field cannot be missed by the
+        # resolver above: a section that points at a sale shows that sale's clock.
+        sale_map = {
+            row.id: iso(row.ends_at)
+            for row in db.scalars(select(FlashSale)).all()
+            if row.ends_at
+        }
+        for published in (content.get("sections") or []):
+            sid = str(published.get("saleId") or "").strip()
+            if sid and sid in sale_map:
+                published["endsAt"] = sale_map[sid]
         return {
             "page": {"id": document.id, "title": document.title, "documentType": document.document_type},
             "sections": sections,

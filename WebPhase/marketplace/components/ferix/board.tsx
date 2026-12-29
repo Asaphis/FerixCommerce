@@ -8,6 +8,7 @@ import { CategoryDeck } from "@/components/ferix/category-deck";
 import { BrandRail } from "@/components/ferix/brand-rail";
 import { SellerCard } from "@/components/ferix/seller-card";
 import { FlashSaleBand } from "@/components/ferix/flash-sale";
+import { DealCards } from "@/components/ferix/deal-cards";
 
 /**
  * The storefront, drawn to the approved board.
@@ -520,6 +521,27 @@ export function BoardSections({
                   savedIds={saved}
                   display={{ showLabel: true, showCompareAt: true, showSectionPrice: true }}
                 />
+              );
+            }
+            // The second discount template: same record, same rule, drawn as the
+            // Popular Items card. The console switches it by changing one word.
+            if (String(row.presentation ?? "") === "deal_cards") {
+              const items = pool(row);
+              if (!items.length) return null;
+              return (
+                <section key={section.id ?? index} className="fxb-sec">
+                  <BoardSectionHead
+                    label={String(row.kicker ?? row.eyebrow ?? "")}
+                    title={String(row.title ?? "Special deal")}
+                    href={safeSectionHref(row.seeAllHref ?? row.ctaHref, "/browse?sort=discount")}
+                    linkLabel={String(row.ctaLabel ?? "") || "See all"}
+                  />
+                  <DealCards
+                    products={items}
+                    endsAt={String(row.endsAt ?? "") || undefined}
+                    sellerName={String(row.sellerName ?? "") || undefined}
+                  />
+                </section>
               );
             }
             return <BoardProductGrid key={section.id ?? index} section={row} products={pool(row)} />;
