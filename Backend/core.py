@@ -575,6 +575,13 @@ class FlashSale(Base):
 
 
 class FlashSaleItem(Base):
+    """One product's participation in one sale.
+
+    Everything a shopper sees on a discounted card lives here, not on the sale:
+    the price it drops to, the label above it, the number held back for the sale,
+    and - when a product drops out before the rest - its own start and end. That
+    is what lets the same product sit in two sales at two prices with two clocks.
+    """
     __tablename__ = "flash_sale_items"
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     sale_id: Mapped[str] = mapped_column(ForeignKey("flash_sales.id"), index=True)
@@ -583,6 +590,13 @@ class FlashSaleItem(Base):
     sale_price: Mapped[float] = mapped_column(default=0.0)
     quantity_limit: Mapped[int] = mapped_column(default=0)
     sold_quantity: Mapped[int] = mapped_column(default=0)
+    # What the operator sets per product.
+    label: Mapped[str] = mapped_column(String(40), default="")
+    discount_percent: Mapped[float] = mapped_column(default=0.0)
+    starts_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    ends_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    position: Mapped[int] = mapped_column(default=0)
+    featured: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class InventoryLog(Base):

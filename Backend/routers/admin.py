@@ -576,10 +576,18 @@ def _sale_json(db, sale: FlashSale) -> dict:
         "id": sale.id, "name": sale.name, "headline": sale.headline,
         "bannerUrl": sale.banner_url, "startsAt": iso(sale.starts_at), "endsAt": iso(sale.ends_at),
         "status": sale.status, "ownerType": sale.owner_type, "ownerId": sale.owner_id,
-        "items": [{"id": i.id, "productId": i.product_id, "merchantId": i.merchant_id,
-                   "salePrice": i.sale_price, "quantityLimit": i.quantity_limit,
-                   "soldQuantity": i.sold_quantity,
-                   "title": (find_product(db, i.product_id) or {}).get("title", i.product_id)} for i in items],
+        "items": [{
+            "id": i.id, "productId": i.product_id, "merchantId": i.merchant_id,
+            "salePrice": i.sale_price, "quantityLimit": i.quantity_limit,
+            "soldQuantity": i.sold_quantity,
+            "label": i.label or "", "discountPercent": i.discount_percent or 0,
+            "startsAt": iso(i.starts_at) if i.starts_at else "",
+            "endsAt": iso(i.ends_at) if i.ends_at else "",
+            "position": i.position or 0, "featured": bool(i.featured),
+            "title": (find_product(db, i.product_id) or {}).get("title", i.product_id),
+            "price": (find_product(db, i.product_id) or {}).get("price", 0),
+            "image": (find_product(db, i.product_id) or {}).get("image", ""),
+        } for i in sorted(items, key=lambda r: (r.position or 0, r.id))],
     }
 
 
@@ -2237,6 +2245,135 @@ def promotions(session: Optional[str] = Header(None, alias="X-Ferix-Session")):
                               "merchantName": p.get("merchantName", "")} for p in all_products(db)[:60]]}
 
 
+@router.get("/promotions/{sale_id}")
+def promotion_detail(sale_id: str, session: Optional[str] = Header(None, alias="X-Ferix-Session")):
+    """One sale, with every product-level setting, and the catalogue to add from."""
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "promotions.manage")
+        sale = db.get(FlashSale, sale_id)
+        if not sale:
+            raise HTTPException(404, "That promotion does not exist")
+        catalogue = all_products(db)
+        in_sale = {i.product_id for i in db.scalars(select(FlashSaleItem).where(FlashSaleItem.sale_id == sale.id)).all()}
+        return {
+            "sale": _sale_json(db, sale),
+            "catalogue": [
+                {"id": p["id"], "title": p["title"], "price": p["price"], "image": p.get("image", ""),
+                 "department": p.get("categoryName") or p.get("category") or "",
+                 "inSale": p["id"] in in_sale}
+                for p in catalogue
+            ],
+        }
+
+
+class SaleItemIn(BaseModel):
+    productIds: Optional[list[str]] = None
+    discountPercent: Optional[float] = None
+    salePrice: Optional[float] = None
+    label: Optional[str] = None
+    quantityLimit: Optional[int] = None
+    startsAt: Optional[str] = None
+    endsAt: Optional[str] = None
+
+
+@router.post("/promotions/{sale_id}/items")
+def add_promotion_items(sale_id: str, session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+                        payload: SaleItemIn = Body(...)):
+    """Add products to a sale, in bulk, with one discount to start from.
+
+    Each product is then its own row, so it can be given its own label, its own
+    percentage and its own drop time afterwards without touching the others.
+    """
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "promotions.manage")
+        sale = db.get(FlashSale, sale_id)
+        if not sale:
+            raise HTTPException(404, "That promotion does not exist")
+        wanted = [str(pid) for pid in (payload.productIds or []) if pid]
+        if not wanted:
+            raise HTTPException(400, "Choose at least one product")
+        existing = {i.product_id for i in db.scalars(select(FlashSaleItem).where(FlashSaleItem.sale_id == sale.id)).all()}
+        order = len(existing)
+        added = 0
+        for product_id in wanted:
+            if product_id in existing:
+                continue
+            product = find_product(db, product_id)
+            if not product:
+                continue
+            list_price = float(product.get("price") or 0)
+            percent = float(payload.discountPercent or 0)
+            sale_price = float(payload.salePrice or 0)
+            if not sale_price and percent and list_price:
+                sale_price = round(list_price * (1 - percent / 100), 2)
+            if sale_price and list_price:
+                percent = round((1 - sale_price / list_price) * 100)
+            db.add(FlashSaleItem(
+                id=new_id("fsi"), sale_id=sale.id, product_id=product_id,
+                merchant_id=product.get("merchantId", ""), sale_price=sale_price,
+                quantity_limit=int(payload.quantityLimit or 0),
+                label=str(payload.label or "")[:40], discount_percent=percent,
+                starts_at=parse(payload.startsAt, None) if payload.startsAt else None,
+                ends_at=parse(payload.endsAt, None) if payload.endsAt else None,
+                position=order + added,
+            ))
+            existing.add(product_id)
+            added += 1
+        audit(db, "admin", staff.email, "promotion.items.add", sale.name, f"{added} products")
+        db.commit()
+        return {"added": added, "sale": _sale_json(db, sale)}
+
+
+@router.patch("/promotions/{sale_id}/items/{item_id}")
+def update_promotion_item(sale_id: str, item_id: str, session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+                          payload: SaleItemIn = Body(...)):
+    """Change one product inside the sale: its label, its price, its own clock."""
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "promotions.manage")
+        item = db.get(FlashSaleItem, item_id)
+        if not item or item.sale_id != sale_id:
+            raise HTTPException(404, "That product is not in this promotion")
+        product = find_product(db, item.product_id) or {}
+        list_price = float(product.get("price") or 0)
+        if payload.salePrice is not None:
+            item.sale_price = float(payload.salePrice)
+            if list_price:
+                item.discount_percent = round((1 - item.sale_price / list_price) * 100)
+        if payload.salePrice is None and payload.discountPercent is not None:
+            item.discount_percent = float(payload.discountPercent)
+            if list_price:
+                item.sale_price = round(list_price * (1 - item.discount_percent / 100), 2)
+        if payload.label is not None:
+            item.label = str(payload.label)[:40]
+        if payload.quantityLimit is not None:
+            item.quantity_limit = int(payload.quantityLimit)
+        if payload.startsAt is not None:
+            item.starts_at = parse(payload.startsAt, None) if payload.startsAt else None
+        if payload.endsAt is not None:
+            item.ends_at = parse(payload.endsAt, None) if payload.endsAt else None
+        audit(db, "admin", staff.email, "promotion.item.update", item.product_id, f"{item.sale_price}")
+        db.commit()
+        return {"sale": _sale_json(db, db.get(FlashSale, sale_id))}
+
+
+@router.delete("/promotions/{sale_id}/items/{item_id}")
+def remove_promotion_item(sale_id: str, item_id: str, session: Optional[str] = Header(None, alias="X-Ferix-Session")):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "promotions.manage")
+        item = db.get(FlashSaleItem, item_id)
+        if not item or item.sale_id != sale_id:
+            raise HTTPException(404, "That product is not in this promotion")
+        product_id = item.product_id
+        db.delete(item)
+        audit(db, "admin", staff.email, "promotion.item.remove", product_id, sale_id)
+        db.commit()
+        return {"removed": product_id, "sale": _sale_json(db, db.get(FlashSale, sale_id))}
+
+
 @router.post("/promotions")
 def create_promotion(session: Optional[str] = Header(None, alias="X-Ferix-Session"), payload: PromotionIn = Body(...)):
     with SessionLocal() as db:
@@ -2263,13 +2400,30 @@ def create_promotion(session: Optional[str] = Header(None, alias="X-Ferix-Sessio
                 db.add(sale)
         else:
             db.add(sale)
-        for item in payload.items or []:
-            product = find_product(db, str(item.get("productId", "")))
-            db.add(FlashSaleItem(id=new_id("fsi"), sale_id=sale.id,
-                                 product_id=item.get("productId", ""),
-                                 merchant_id=(product or {}).get("merchantId", ""),
-                                 sale_price=float(item.get("salePrice", 0)),
-                                 quantity_limit=int(item.get("quantityLimit", 0))))
+        for index, item in enumerate(payload.items or []):
+            product = find_product(db, str(item.get("productId", ""))) or {}
+            list_price = float(product.get("price") or 0)
+            sale_price = float(item.get("salePrice") or 0)
+            # A percentage can be sent instead of a price; the price is what the
+            # storefront reads, so it is always derived and stored.
+            percent = float(item.get("discountPercent") or 0)
+            if not sale_price and percent and list_price:
+                sale_price = round(list_price * (1 - percent / 100), 2)
+            if sale_price and list_price:
+                percent = round((1 - sale_price / list_price) * 100)
+            db.add(FlashSaleItem(
+                id=new_id("fsi"), sale_id=sale.id,
+                product_id=item.get("productId", ""),
+                merchant_id=(product or {}).get("merchantId", ""),
+                sale_price=sale_price,
+                quantity_limit=int(item.get("quantityLimit") or 0),
+                label=str(item.get("label") or "")[:40],
+                discount_percent=percent,
+                starts_at=parse(item.get("startsAt"), None) if item.get("startsAt") else None,
+                ends_at=parse(item.get("endsAt"), None) if item.get("endsAt") else None,
+                position=int(item.get("position") if item.get("position") is not None else index),
+                featured=bool(item.get("featured")),
+            ))
         audit(db, "admin", staff.email, "promotion.save", sale.name, sale.status)
         db.commit()
         return {"sale": _sale_json(db, sale)}

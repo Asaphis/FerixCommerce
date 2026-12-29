@@ -6,6 +6,7 @@ import { AddToCartForm } from "@/components/ferix/add-to-cart";
 import { RenderSections, isSectionOn, safeSectionHref, type HomePayload, type Section } from "@/components/ferix/render-sections";
 import { CategoryDeck } from "@/components/ferix/category-deck";
 import { BrandRail } from "@/components/ferix/brand-rail";
+import { FlashSaleBand } from "@/components/ferix/flash-sale";
 
 /**
  * The storefront, drawn to the approved board.
@@ -500,6 +501,40 @@ export function BoardSections({
             );
           case "product_grid":
           case "product_carousel":
+            // A timed campaign is not a product grid with a nicer heading: it
+            // has its own clock, its own words and its own colours, all set in
+            // the console. The presentation decides, so the same stored section
+            // can be a plain row today and a campaign tomorrow without moving.
+            if (String(row.presentation ?? "") === "flash_sale") {
+              const items = pool(row);
+              if (!items.length) return null;
+              const endsAt = String(row.endsAt ?? "").trim();
+              return (
+                <FlashSaleBand
+                  key={section.id ?? index}
+                  title={String(row.title ?? row.name ?? "Flash sale")}
+                  eyebrow={row.eyebrow ? String(row.eyebrow) : undefined}
+                  subtitle={row.subtitle ? String(row.subtitle) : undefined}
+                  endsAt={endsAt || undefined}
+                  countdownLabel={row.countdownLabel ? String(row.countdownLabel) : undefined}
+                  // No end time, no countdown: "Ends in" with nothing after it is
+                  // not a sentence.
+                  showCountdown={row.showCountdown !== false && Boolean(endsAt)}
+                  showDiscountBadges={row.showDiscountBadges !== false}
+                  showViewAll={row.showViewAll !== false}
+                  ctaLabel={String(row.ctaLabel ?? "") || "See all"}
+                  href={safeSectionHref(row.seeAllHref ?? row.ctaHref, "/browse?sort=discount")}
+                  backgroundColor={(row.backgroundColor ?? row.background) as string | undefined}
+                  accentColor={(row.accentColor ?? row.accent) as string | undefined}
+                  textColor={row.textColor as string | undefined}
+                  timerBackgroundColor={row.timerBackgroundColor as string | undefined}
+                  timerTextColor={row.timerTextColor as string | undefined}
+                  products={items}
+                  savedIds={saved}
+                  display={{ showLabel: true, showCompareAt: true, showSectionPrice: true }}
+                />
+              );
+            }
             return <BoardProductGrid key={section.id ?? index} section={row} products={pool(row)} />;
           case "brand_carousel":
             return <BoardBrands key={section.id ?? index} section={row} brands={home.brands ?? []} />;

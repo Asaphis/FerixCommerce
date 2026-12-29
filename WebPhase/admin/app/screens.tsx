@@ -405,29 +405,229 @@ export function Review() {
 }
 
 export function Promotions() {
-  const api = useApi("/admin/promotions");
-  const rows: any[] = api.data?.sales || [];
-  const products: any[] = api.data?.products || [];
+  const sales = useApi("/admin/promotions");
+  const [openId, setOpenId] = useState<string>("");
+  const [detail, setDetail] = useState<any>(null);
+  const [busy, setBusy] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [filter, setFilter] = useState("");
+
+  const rows: any[] = sales.data?.sales || [];
+
+  const loadDetail = useCallback(async (id: string) => {
+    if (!id) { setDetail(null); return; }
+    try {
+      setDetail(await A.api("/admin/promotions/" + encodeURIComponent(id)));
+      setPicked([]);
+    } catch (e: any) {
+      window.alert(e.message || "Could not open that promotion");
+    }
+  }, []);
+
+  useEffect(() => { loadDetail(openId); }, [openId, loadDetail]);
+
+  async function createSale() {
+    const name = window.prompt("What is this promotion called? (You can rename it any time.)");
+    if (!name) return;
+    const days = Number(window.prompt("How many days should it run?", "7") || 0) || 7;
+    setBusy("create");
+    try {
+      const now = new Date();
+      const end = new Date(now.getTime() + days * 86400000);
+      const made = await A.api("/admin/promotions", {
+        method: "POST",
+        body: JSON.stringify({
+          name, status: "live",
+          startsAt: now.toISOString(), endsAt: end.toISOString(),
+          headline: "",
+        }),
+      });
+      sales.reload();
+      setOpenId(made?.sale?.id || "");
+    } catch (e: any) {
+      window.alert(e.message || "Could not create it");
+    } finally { setBusy(""); }
+  }
+
+  async function addPicked() {
+    if (!openId || !picked.length) return;
+    const pct = Number(window.prompt(`Discount for these ${picked.length} products, in percent?`, "15") || 0);
+    if (!pct || pct <= 0 || pct >= 100) return;
+    setBusy("add");
+    try {
+      await A.api(`/admin/promotions/${encodeURIComponent(openId)}/items`, {
+        method: "POST",
+        body: JSON.stringify({ productIds: picked, discountPercent: pct }),
+      });
+      setPicked([]);
+      await loadDetail(openId);
+      sales.reload();
+    } catch (e: any) {
+      window.alert(e.message || "Could not add them");
+    } finally { setBusy(""); }
+  }
+
+  async function patchItem(item: any, field: "price" | "label" | "percent" | "ends") {
+    const current = field === "price" ? item.salePrice : field === "percent" ? item.discountPercent : field === "label" ? item.label : "";
+    const answer = window.prompt(
+      field === "price" ? `Sale price for ${item.title} (was ${money(item.price)})`
+      : field === "percent" ? `Percent off ${item.title}`
+      : field === "label" ? `Small label above ${item.title} (e.g. "Headphones")`
+      : `Ends at for ${item.title}, e.g. 2027-01-02 18:00 (blank = with the sale)`,
+      String(current ?? ""),
+    );
+    if (answer === null) return;
+    const body: any = {};
+    if (field === "price") body.salePrice = Number(answer);
+    if (field === "percent") body.discountPercent = Number(answer);
+    if (field === "label") body.label = answer;
+    if (field === "ends") body.endsAt = answer ? new Date(answer.replace(" ", "T")).toISOString() : "";
+    setBusy(item.id);
+    try {
+      await A.api(`/admin/promotions/${encodeURIComponent(openId)}/items/${encodeURIComponent(item.id)}`, {
+        method: "PATCH", body: JSON.stringify(body),
+      });
+      await loadDetail(openId);
+    } catch (e: any) {
+      window.alert(e.message || "Could not save that");
+    } finally { setBusy(""); }
+  }
+
+  async function removeItem(item: any) {
+    if (!window.confirm(`Take ${item.title} out of this promotion? The product stays in the catalogue.`)) return;
+    setBusy(item.id);
+    try {
+      await A.api(`/admin/promotions/${encodeURIComponent(openId)}/items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+      await loadDetail(openId);
+      sales.reload();
+    } catch (e: any) {
+      window.alert(e.message || "Could not remove it");
+    } finally { setBusy(""); }
+  }
+
+  const sale = detail?.sale;
+  const items: any[] = sale?.items || [];
+  const catalogue: any[] = detail?.catalogue || [];
+  const visible = catalogue.filter(
+    (p) => !filter || String(p.title || "").toLowerCase().includes(filter.toLowerCase()),
+  );
+
   return (
     <>
-      <Head title="Promotions" sub="Sales and flash reductions, and the products they can be applied to." />
-      <State loading={api.loading} error={api.error} again={api.reload} />
-      {!api.loading && !api.error && (
+      <Head
+        title="Promotions"
+        sub="A promotion is where the prices, the percentages and the drop times are set — per product. A section on the page only points at it, which is why one section can be renamed into anything."
+        right={<button className="btn dark" onClick={createSale} disabled={busy === "create"}>
+          {busy === "create" ? "Creating…" : "+ New promotion"}
+        </button>}
+      />
+
+      <State loading={sales.loading} error={sales.error} again={sales.reload} />
+
+      {!sales.loading && !sales.error && (
         <>
-          {rows.length > 0 ? (
-            <Table cols={`${rows.length} promotions`} rows={rows} render={(s) => (
-              <div className="row" key={s.id} style={{ cursor: "default" }}>
-                <div className="t"><b>{s.name || s.title}</b><span>{s.status}</span></div>
-                <span className="badge mut">{s.discountPct ? s.discountPct + "%" : s.type}</span>
+          {rows.length === 0 ? (
+            <Empty>No promotions yet. Create one, then add products to it.</Empty>
+          ) : (
+            <Table cols={`${rows.length} promotion${rows.length === 1 ? "" : "s"}`} rows={rows} render={(s) => (
+              <div
+                className="row"
+                key={s.id}
+                onClick={() => setOpenId(openId === s.id ? "" : s.id)}
+                style={{ cursor: "pointer", outline: openId === s.id ? "2px solid var(--ink)" : "none" }}
+              >
+                <div className="t">
+                  <b>{s.name || "Untitled"}</b>
+                  <span>{(s.items || []).length} products · ends {String(s.endsAt || "").slice(0, 16).replace("T", " ")}</span>
+                </div>
+                <span className="badge mut">{s.status}</span>
               </div>
             )} />
-          ) : (
-            <Empty>No promotions running. Nothing is discounted right now.</Empty>
           )}
-          <Note>
-            {products.length} product{products.length === 1 ? "" : "s"} are available to add to a promotion.
-            A promotion only takes effect while it is running.
-          </Note>
+
+          {openId && sale && (
+            <>
+              <Table cols={`${items.length} products in "${sale.name}"`} rows={items} render={(i) => {
+                const was = Number(i.price || 0);
+                const now = Number(i.salePrice || 0);
+                const pct = i.discountPercent || (was ? Math.round((1 - now / was) * 100) : 0);
+                return (
+                  <div className="row" key={i.id} style={{ cursor: "default", alignItems: "flex-start" }}>
+                    <div className="t">
+                      <b>{i.title}</b>
+                      <span>
+                        {i.label ? `${i.label} · ` : ""}was {money(was)} → {money(now)} · −{pct}%
+                        {i.endsAt ? ` · ends ${String(i.endsAt).slice(0, 16).replace("T", " ")}` : ""}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                      <button className="btn" onClick={() => patchItem(i, "percent")} disabled={busy === i.id}>%</button>
+                      <button className="btn" onClick={() => patchItem(i, "price")} disabled={busy === i.id}>Price</button>
+                      <button className="btn" onClick={() => patchItem(i, "label")} disabled={busy === i.id}>Label</button>
+                      <button className="btn" onClick={() => patchItem(i, "ends")} disabled={busy === i.id}>Ends</button>
+                      <button className="btn" onClick={() => removeItem(i)} disabled={busy === i.id}>Remove</button>
+                    </div>
+                  </div>
+                );
+              }} />
+
+              <div className="card" style={{ marginTop: 14 }}>
+                <div className="ch" style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <b style={{ flex: 1 }}>Add products from the catalogue</b>
+                  <input
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Search…"
+                    style={{ padding: "6px 10px", border: "1px solid rgba(20,18,14,.2)", borderRadius: 6, fontSize: 13 }}
+                  />
+                  <button className="btn dark" onClick={addPicked} disabled={!picked.length || busy === "add"}>
+                    {busy === "add" ? "Adding…" : `Add ${picked.length || ""} selected`}
+                  </button>
+                </div>
+                <div className="cb tight">
+                  {visible.length === 0 && <div className="empty">No products match that search.</div>}
+                  {visible.map((p) => {
+                    const inSale = items.some((i) => i.productId === p.id);
+                    const selected = picked.includes(p.id);
+                    return (
+                      <label
+                        className="row"
+                        key={p.id}
+                        style={{ cursor: inSale ? "default" : "pointer", opacity: inSale ? 0.45 : 1 }}
+                      >
+                        <div className="t" style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                          <input
+                            type="checkbox"
+                            checked={selected || inSale}
+                            disabled={inSale}
+                            onChange={(e) =>
+                              setPicked((prev) =>
+                                e.target.checked ? [...prev, p.id] : prev.filter((id) => id !== p.id),
+                              )
+                            }
+                          />
+                          <span>
+                            <b>{p.title}</b>
+                            <span>{money(p.price)}{inSale ? " · already in this promotion" : ""}</span>
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <Note>
+                Pick products, then set one discount to start from — each one becomes its own row, and
+                you can then give any single product its own percentage, price, label or earlier end time
+                with the buttons above. Nothing here changes the catalogue price.
+              </Note>
+            </>
+          )}
+
+          {!openId && rows.length > 0 && (
+            <Note>Open a promotion to add products to it and set what each product drops to.</Note>
+          )}
         </>
       )}
     </>

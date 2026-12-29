@@ -33,7 +33,7 @@ from core import (
     collections as collection_rows, decorate, find_merchant, find_product, get_user,
     hash_password, iso, line_key, merchants as merchant_rows, now, product_rows,
     public_product_fields, public_products, public_review_data, public_user, put_row,
-    record_merchant_follow_activity, require_user, sale_status, store_card,
+    aware, record_merchant_follow_activity, require_user, sale_status, store_card,
     is_seller_product, marketplace_product_available, paid_marketplace_product_units,
     verify_password, Base, engine, banners as banner_rows, MEDIA_ROOT, UPLOAD_ROOT, sync_pending_media,
     merchant_follower_count, is_public_store, public_taxonomy, visible_published_sections,
@@ -536,6 +536,55 @@ def specs_of(product: dict) -> list:
             if name and value:
                 pairs.append((str(name), str(value)))
     return pairs
+
+
+@app.get("/flash-sales")
+def flash_sales_live():
+    """The sale that is running now, with its products as the storefront shows them.
+
+    One sale at a time is deliberate: two countdowns on one page cancel each
+    other out. If several are live, the one ending soonest wins - it is the one
+    the shopper can still act on.
+    """
+    with SessionLocal() as db:
+        running = [s for s in db.scalars(select(FlashSale)).all() if sale_status(s) == "live"]
+        if not running:
+            return {"sale": None}
+        sale = sorted(running, key=lambda s: aware(s.ends_at))[0]
+        items = db.scalars(select(FlashSaleItem).where(FlashSaleItem.sale_id == sale.id)).all()
+        rows = []
+        for item in sorted(items, key=lambda i: (i.position or 0, i.id)):
+            if item.quantity_limit and item.sold_quantity >= item.quantity_limit:
+                continue
+            # A product can drop out of the sale before the sale itself ends.
+            if item.starts_at and aware(item.starts_at) > now():
+                continue
+            if item.ends_at and aware(item.ends_at) < now():
+                continue
+            product = find_product(db, item.product_id)
+            if not product or not marketplace_product_available(db, product):
+                continue
+            list_price = float(product.get("price") or 0)
+            percent = item.discount_percent or (round((1 - item.sale_price / list_price) * 100) if list_price else 0)
+            rows.append({
+                "itemId": item.id, "productId": item.product_id,
+                "title": product.get("title", ""), "slug": product.get("slug", ""),
+                "image": product.get("image", ""),
+                "label": item.label or "",
+                "listPrice": list_price,
+                "salePrice": item.sale_price or list_price,
+                "discountPercent": percent,
+                "endsAt": iso(item.ends_at) if item.ends_at else iso(sale.ends_at),
+                "stockLeft": max(0, (item.quantity_limit or 0) - (item.sold_quantity or 0)) if item.quantity_limit else None,
+                "featured": bool(item.featured),
+            })
+        return {
+            "sale": {
+                "id": sale.id, "name": sale.name, "headline": sale.headline,
+                "startsAt": iso(sale.starts_at), "endsAt": iso(sale.ends_at),
+            },
+            "items": rows,
+        }
 
 
 @app.get("/catalog/products")
