@@ -1,13 +1,32 @@
 import Link from "next/link";
-import { listStores } from "@/lib/api";
-import { StoreCard } from "@/components/ferix/cards";
-import { PageBand } from "@/components/ferix/marks";
+import { listStores, type Merchant } from "@/lib/api";
+import { StoreBanner } from "@/components/ferix/store-banner";
+import { SellerCard } from "@/components/ferix/seller-card";
+import { StoreRow } from "@/components/ferix/store-row";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 
 export const metadata = {
   title: "Stores on Ferixas",
-  description: "Every active store on Ferixas, with its own catalogue and delivery terms.",
+  description: "Every store trading on Ferixas, with what it sells, where it ships from and how it trades.",
 };
+
+/**
+ * The store directory.
+ *
+ * This is the listing: one banner for the store carrying the most stock, the
+ * same card the homepage uses for the few closest behind it, then every store as
+ * a row with enough on it to decide whether to open one. It leads to a store
+ * profile; it is not one, and nothing here pretends to be.
+ *
+ * Ranking is by stock actually listed, because that is the only trading signal
+ * this database can prove right now. Sales, visits and paid placement need
+ * tables that do not exist yet, so no slide claims a ranking it cannot back.
+ */
+const SORTS = [
+  { key: "top", label: "Most products" },
+  { key: "products", label: "Most stock" },
+  { key: "new", label: "Newest" },
+] as const;
 
 export default async function StoresPage({
   searchParams,
@@ -15,64 +34,83 @@ export default async function StoresPage({
   searchParams: Promise<{ q?: string; sort?: string }>;
 }) {
   const { q, sort } = await searchParams;
-  const { stores, total } = await listStores({ search: q, sort: sort ?? "top" });
+  const active = (SORTS.find((s) => s.key === sort)?.key ?? "top") as string;
+  const { stores, total } = await listStores({ search: q, sort: active });
+
+  const ranked = [...stores].sort(
+    (a, b) =>
+      Number(b.productCount ?? 0) - Number(a.productCount ?? 0) ||
+      String(a.name).localeCompare(String(b.name)),
+  );
+  const banner: Merchant[] = ranked.slice(0, 3);
+  const featured = ranked.slice(0, 6);
 
   return (
-    <main>
-      <PageBand
-        eyebrow="Merchant stores"
-        title="Every store on Ferixas"
-        body="Each store runs its own branded shopfront, and the same catalogue feeds the marketplace. Buy from several in one order and they ship separately."
-        aside={
-          <div className="rounded-[14px] border border-line-warm bg-bone px-5 py-3.5 text-center">
-            <p className="font-display text-[22px] font-bold leading-none text-ember">{total}</p>
-            <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Stores trading</p>
+    <main className="fxb-dir">
+      <div className="fxb-dir-head">
+        <p className="fxb-dir-kicker">Merchant stores</p>
+        <h1 className="fxb-dir-title">
+          {total} {total === 1 ? "store" : "stores"} trading
+        </h1>
+        <p className="fxb-dir-lede">
+          Each store runs its own shopfront from the same catalogue. Buy from several in one order and they
+          ship separately.
+        </p>
+      </div>
+
+      <StoreBanner stores={banner} />
+
+      {featured.length ? (
+        <>
+          <div className="fxb-dir-sect">
+            <h2>
+              Moving on Ferixas <em>ranked by stock</em>
+            </h2>
+            <Link href="#all-stores">See all</Link>
           </div>
-        }
-      />
-
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-4 lg:px-12 py-7 lg:px-6 lg:py-9">
-        <AutoForm action="/stores" method="get" className="flex flex-wrap items-center gap-3">
-          <input
-            name="q"
-            defaultValue={q ?? ""}
-            placeholder="Search stores by name"
-            className="h-10 w-full rounded-full border border-line-warm bg-panel px-4 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-ember/70 sm:w-[300px]"
-          />
-          <label className="relative flex items-center">
-            <span className="sr-only">Sort stores</span>
-            <select
-              name="sort"
-              defaultValue={sort ?? "top"}
-              className="h-10 appearance-none rounded-full border border-line-warm bg-panel pl-4 pr-9 text-[12.5px] font-semibold text-ink outline-none transition-colors hover:border-ember/50 focus:border-ember"
-            >
-              <option value="top">Top rated</option>
-              <option value="products">Most products</option>
-              <option value="new">Newest</option>
-            </select>
-          </label>
-          <noscript>
-            <button type="submit" className="rounded-full border border-ember px-4 py-2.5 text-[12px] font-semibold text-ember">
-              Apply
-            </button>
-          </noscript>
-        </AutoForm>
-
-        {stores.length ? (
-          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-            {stores.map((store) => (
-              <StoreCard key={store.id} store={store} />
+          <div className="fxb-storecards">
+            {featured.map((store) => (
+              <SellerCard key={store.slug} store={store} />
             ))}
           </div>
-        ) : (
-          <p className="mt-7 rounded-[16px] border border-dashed border-line-warm bg-panel px-6 py-12 text-center text-[13px] text-ink-soft">
-            No store matches that name.{" "}
-            <Link href="/stores" className="text-ember underline decoration-2 underline-offset-4">
-              Show every store
-            </Link>
-          </p>
-        )}
+        </>
+      ) : null}
+
+      <div className="fxb-dir-sect" id="all-stores">
+        <h2>
+          All stores <em>{total}</em>
+        </h2>
       </div>
+
+      <AutoForm action="/stores" method="get" className="fxb-dir-search">
+        <input name="q" defaultValue={q ?? ""} placeholder="Search stores by name" aria-label="Search stores by name" />
+        <input type="hidden" name="sort" value={active} />
+        <button type="submit">Search</button>
+      </AutoForm>
+
+      <div className="fxb-dir-chips">
+        {SORTS.map((s) => (
+          <Link
+            key={s.key}
+            href={{ pathname: "/stores", query: { ...(q ? { q } : {}), sort: s.key } }}
+            className={`fxb-dir-chip${s.key === active ? " on" : ""}`}
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
+
+      {stores.length ? (
+        <ul className="fxb-dir-rows">
+          {ranked.map((store) => (
+            <StoreRow key={store.slug} store={store} />
+          ))}
+        </ul>
+      ) : (
+        <p className="fxb-dir-empty">
+          No store matches that name. <Link href="/stores">Show every store</Link>
+        </p>
+      )}
     </main>
   );
 }
