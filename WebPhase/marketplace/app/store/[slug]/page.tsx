@@ -5,6 +5,8 @@ import { readCredentials } from "@/lib/session";
 import { compact } from "@/lib/format";
 import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
+import { DealCards } from "@/components/ferix/deal-cards";
+import { PickCard, RankRow } from "@/components/ferix/store-cards";
 
 /**
  * The store page.
@@ -150,7 +152,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
           </div>
           <div className="fxb-store-rail">
             {picks.map((product) => (
-              <StoreTile key={product.id} product={product} />
+              <PickCard key={product.id} product={product} />
             ))}
           </div>
         </>
@@ -163,11 +165,13 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <b>On sale now</b>
             <span>{onSale.length} reduced</span>
           </div>
-          <div className="fxb-store-rail">
-            {onSale.map((product) => (
-              <StoreTile key={product.id} product={product} />
-            ))}
-          </div>
+          <DealCards
+            products={onSale}
+            sellerName={store.name}
+            endsAt={
+              (onSale[0] as { promotion?: { endsAt?: string } })?.promotion?.endsAt ?? undefined
+            }
+          />
         </>
       ) : null}
 
@@ -178,9 +182,14 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <b>Best sellers</b>
             <span>Most ordered from this store</span>
           </div>
-          <div className="fxb-store-rail">
-            {bestSellers.map((product) => (
-              <StoreTile key={product.id} product={product} sold={soldUnits[product.id]} />
+          <div className="fxb-store-ranks">
+            {bestSellers.map((product, index) => (
+              <RankRow
+                key={product.id}
+                product={product}
+                rank={index + 1}
+                sold={soldUnits[product.id]}
+              />
             ))}
           </div>
         </>

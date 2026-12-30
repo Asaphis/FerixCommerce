@@ -2270,3 +2270,118 @@ body {
   flex: 0 0 44%;
   scroll-snap-align: start;
 }
+
+/* ── store bands: one card per question ────────────────────────────────────
+   Four bands drawing the same tile read as four copies of the catalogue. The
+   grid keeps its tile; the bands each get their own shape. */
+
+.fxb-pickcard {
+  position: relative;
+  display: block;
+  flex: 0 0 62%;
+  height: 158px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1b1813;
+  scroll-snap-align: start;
+}
+.fxb-pickcard img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fxb-pickcard-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.06) 40%, rgba(20, 16, 13, 0.86));
+}
+.fxb-pickcard-flag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  background: var(--ember, #e2570c);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+.fxb-pickcard-cap {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+}
+.fxb-pickcard-cap b {
+  display: block;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fxb-pickcard-cap span {
+  display: block;
+  margin-top: 3px;
+  color: #eadfd6;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.fxb-store-ranks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 4px;
+}
+.fxb-rankrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line, #e7decd);
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+}
+.fxb-rankrow-rank {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #f4ece0;
+  color: #8a6a3a;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.fxb-rankrow-rank.top { background: var(--ember, #e2570c); color: #fff; }
+.fxb-rankrow-thumb {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f2ece2;
+}
+.fxb-rankrow-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fxb-rankrow-info { flex: 1; min-width: 0; }
+.fxb-rankrow-nm {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: #1b1813;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fxb-rankrow-mt { display: block; margin-top: 2px; font-size: 10.5px; color: #7c7365; }
+.fxb-rankrow-pr { flex: none; font-size: 12px; font-weight: 800; color: var(--ember, #e2570c); }
