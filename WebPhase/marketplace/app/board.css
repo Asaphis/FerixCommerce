@@ -2088,7 +2088,7 @@ body {
    Built on the "Seller" screen: identity left, three real figures with the
    verified mark on their right, the shop's words, then the catalogue as a
    grid. Dark surface, the same family as the flash band. */
-.fxb-store{background:#171613;color:#f3efe7;padding-bottom:34px;width:100%;display:block;min-height:0}
+.fxb-store{background:#171613;color:#f3efe7;--fxb-surface:#201e1a;--fxb-surface2:#14130f;--fxb-line:rgba(255,255,255,.09);--fxb-text:#f3efe7;--fxb-muted:#a89f92;padding-bottom:34px;width:100%;display:block;min-height:0}
 .fxb-store *{box-sizing:border-box}
 
 .fxb-store-bar{display:flex;align-items:center;padding:14px 16px 4px}
@@ -2261,6 +2261,10 @@ body {
 .fxb-store-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0 14px 4px;
+  padding: 0 16px 4px;
 }
+/* The shared containers carry the storefront's 12px gutter; this page runs at 16. */
+.fxb-store .fxb-grid { padding: 0 16px 6px; }
+.fxb-store .fxb-dv2-rail { padding: 2px 16px 6px; }
+.fxb-store .fxb-rowcard { margin-bottom: 0; }
+.fxb-store-list > * + * { margin-top: 8px; }
