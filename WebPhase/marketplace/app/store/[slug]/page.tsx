@@ -86,13 +86,6 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       flashSale.products,
     );
   }
-  if (dealSale) {
-    push(
-      "sec_store_deal",
-      { presentation: "deal_cards", title: "Special deal", eyebrow: "This week", href: base },
-      dealSale.products,
-    );
-  }
   /* On a seller's own page this is their selection, not the platform's, so it
      carries the store's name rather than the marketplace's. */
   push(
@@ -100,7 +93,6 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
     { title: "Seller picks", eyebrow: "Chosen by this store", layout: "add", href: base },
     picks,
   );
-  push("sec_store_new", { title: "Just arrived", eyebrow: "New", href: base }, newest);
 
   const boardHome = {
     placements,
@@ -181,13 +173,41 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         saved={[]}
       />
 
-      {/* Explore's two bands, drawn by the same components Explore uses. */}
+      {/* Explore's band order, without the banner: the row band comes before the
+          deal band, exactly as it does there. */}
       <RecommendationBand
         label="For you"
         title="Recommendation"
         href={base}
         products={bestSellers.length ? bestSellers : newest.slice(0, 6)}
       />
+
+      {dealSale ? (
+        <BoardSections
+          sections={
+            [
+              {
+                id: "sec_store_deal",
+                type: "product_carousel",
+                visible: true,
+                position: 1,
+                presentation: "deal_cards",
+                title: "Special deal",
+                eyebrow: "This week",
+                href: base,
+              },
+            ] as never
+          }
+          home={
+            {
+              ...boardHome,
+              placements: { sec_store_deal: dealSale.products },
+            } as never
+          }
+          adverts={[]}
+          saved={[]}
+        />
+      ) : null}
       <ResultsBand
         label={`${products.length} in this store`}
         title="All products"
