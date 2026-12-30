@@ -6,7 +6,7 @@ import { compact } from "@/lib/format";
 import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
 import { DealCards } from "@/components/ferix/deal-cards";
-import { PickCard, RankRow } from "@/components/ferix/store-cards";
+import { BoardListRow, BoardProductCard } from "@/components/ferix/board";
 
 /**
  * The store page.
@@ -71,7 +71,6 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   const onSale = data.onSale ?? [];
   const picks = data.picks ?? [];
   const bestSellers = data.bestSellers ?? [];
-  const soldUnits = data.bestSellerUnits ?? {};
   const credentials = await readCredentials();
   const following = credentials.session
     ? await checkFollowing(store.slug, credentials).then((r) => r.following).catch(() => false)
@@ -150,9 +149,9 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <b>Store picks</b>
             <span>Chosen by the seller</span>
           </div>
-          <div className="fxb-store-rail">
+          <div className="fxb-grid">
             {picks.map((product) => (
-              <PickCard key={product.id} product={product} />
+              <BoardProductCard key={product.id} product={product} />
             ))}
           </div>
         </>
@@ -182,14 +181,9 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <b>Best sellers</b>
             <span>Most ordered from this store</span>
           </div>
-          <div className="fxb-store-ranks">
-            {bestSellers.map((product, index) => (
-              <RankRow
-                key={product.id}
-                product={product}
-                rank={index + 1}
-                sold={soldUnits[product.id]}
-              />
+          <div className="fxb-store-list">
+            {bestSellers.map((product) => (
+              <BoardListRow key={product.id} product={product} />
             ))}
           </div>
         </>
