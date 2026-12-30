@@ -1604,14 +1604,20 @@ body {
   font-size: 10px;
   color: #7d7268;
 }
-.fxb-rowcard-go {
+/* The row's body is a link now and the button sits beside it; these styles keep
+   the row looking exactly as it did when the whole thing was one link. */
+.fxb-rowcard-main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+.fxb-rowcard-add {
   flex: none;
-  font-size: 11px;
-  font-weight: 900;
-  color: var(--fxb-amber-ink);
-  border: 1px solid rgba(234, 106, 22, 0.45);
-  border-radius: 999px;
-  padding: 6px 11px;
+  display: flex;
 }
 .fxb-sort {
   height: 34px;
@@ -2274,3 +2280,20 @@ body {
 }
 .fxb-plus:hover { background: #c94a08; }
 .fxb-plus:active { transform: scale(0.94); }
+
+.fxb-rowcard-add .fxb-plus {
+  width: auto;
+  height: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fxb-amber-ink, #b35412);
+  border: 1px solid rgba(234, 106, 22, 0.45);
+  box-shadow: none;
+}
+.fxb-rowcard-add .fxb-plus:hover { background: rgba(234, 106, 22, 0.08); }
+
+/* AddToCartForm ships with flex-1; inside these two slots it must not grow, or it
+   steals half the row from the link beside it. Two classes beat one utility. */
+.fxb-rowcard .fxb-rowcard-add,
+.fxb-card .fxb-plus-form { flex: 0 0 auto; }
