@@ -272,7 +272,10 @@ export async function CatalogListing({
          block the front page already uses, so the band is identical. */
       /* The banner speaks for itself: no eyebrow, no title above it. */
       banner: bannerCopy.mediaUrl || bannerCopy.title ? (
-        <div style={{ padding: "0 14px 10px" }}>
+        /* 20px above matches the gap every other section head uses. The bands sit
+           outside .fxb-exp-pad, so they carry their own 14px inset - the same as
+           the search field above them. */
+        <div style={{ padding: "20px 14px 10px" }}>
           <BoardFeatureBanner banner={bannerCopy} />
         </div>
       ) : null,

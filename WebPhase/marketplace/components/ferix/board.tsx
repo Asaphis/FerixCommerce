@@ -352,8 +352,8 @@ export function BoardFeatureBanner({ banner }: { banner: BannerCard }) {
       <span className="fxb-feature-scrim" />
       {banner.ctaLabel ? <span className="fxb-feature-price">{banner.ctaLabel}</span> : null}
       <span className="fxb-feature-cap">
-        <b>{banner.title}</b>
         {caption ? <small>{caption}</small> : null}
+        <b>{banner.title}</b>
       </span>
     </Link>
   );
