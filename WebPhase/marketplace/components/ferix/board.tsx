@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Category, Collection, HomeFeed, Merchant, Product } from "@/lib/api";
 import { assetUrl } from "@/lib/api";
+import { HeroCarousel } from "@/components/ferix/hero-carousel";
 import { money } from "@/lib/format";
 import { AddToCartForm } from "@/components/ferix/add-to-cart";
 import { RenderSections, isSectionOn, safeSectionHref, type HomePayload, type Section } from "@/components/ferix/render-sections";
@@ -60,74 +61,25 @@ export function BoardSectionHead({
 // ── hero ──────────────────────────────────────────────────────────────────
 
 export function BoardHero({ section }: { section: AnySection }) {
-  const slides = Array.isArray(section.slides) ? (section.slides as { src?: string }[]) : [];
-  const first = slides[0]?.src;
-  const art = assetUrl(
-    (section.bannerUrl as string) || (typeof first === "string" ? first : "") || null,
-  );
-  // Same box, same fade, same copy over it - a clip drops into the still's place
-  // without the band changing size or the page looking like a different page.
-  const artIsVideo =
-    String(section.kind ?? "") === "video" || /\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(art || "");
+  const slides = (Array.isArray(section.slides) ? section.slides : []) as { src?: string; duration?: number }[];
   const title = String(section.title ?? "").trim();
-  const subtitle = String(section.subtitle ?? "").trim();
-  const eyebrow = String(section.kicker ?? section.eyebrow ?? "").trim();
-  const ctaLabel = String(section.ctaLabel ?? "").trim();
-  const ctaHref = safeSectionHref(section.ctaHref, "/browse");
-  const secondLabel = String(section.secondaryLabel ?? "").trim();
-  const secondHref = safeSectionHref(section.secondaryHref, "/stores");
-
-  // The board splits the headline so its last clause can carry the amber.
   const cut = title.lastIndexOf(" ");
-  const lead = cut > 0 ? title.slice(0, cut) : title;
-  const tail = cut > 0 ? title.slice(cut + 1) : "";
-
+  // The band itself is unchanged; only the frame now advances. See hero-carousel.
   return (
-    <section className="fxb-hero">
-      {art ? (
-        <div className="fxb-hero-art">
-          {artIsVideo ? (
-            <video src={art} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
-          ) : (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={art} alt="" />
-          )}
-        </div>
-      ) : null}
-      <div className="fxb-hero-fade" />
-      <div className="fxb-hero-in">
-        {eyebrow ? <span className="fxb-lbl">{eyebrow}</span> : null}
-        <h1 style={{ fontSize: SCALE.hero }}>
-          {lead}
-          {tail ? (
-            <>
-              <br />
-              <em>{tail}</em>
-            </>
-          ) : null}
-        </h1>
-        {subtitle ? <p>{subtitle}</p> : null}
-        <div className="fxb-cta">
-          {ctaLabel ? (
-            <Link href={ctaHref} className="fxb-btn">
-              {ctaLabel}
-            </Link>
-          ) : null}
-          {secondLabel ? (
-            <Link href={secondHref} className="fxb-btn fxb-ghost">
-              {secondLabel}
-            </Link>
-          ) : null}
-        </div>
-        {slides.length > 1 ? (
-          <div className="fxb-dots">
-            {slides.map((_, index) => (
-              <i key={index} className={index === 0 ? "fxb-on" : undefined} />
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </section>
+    <HeroCarousel
+      slides={slides}
+      bannerUrl={(section.bannerUrl as string) ?? null}
+      kind={(section.kind as string) ?? null}
+      eyebrow={String(section.kicker ?? section.eyebrow ?? "").trim()}
+      lead={cut > 0 ? title.slice(0, cut) : title}
+      tail={cut > 0 ? title.slice(cut + 1) : ""}
+      subtitle={String(section.subtitle ?? "").trim()}
+      ctaLabel={String(section.ctaLabel ?? "").trim()}
+      ctaHref={safeSectionHref(section.ctaHref, "/browse")}
+      secondLabel={String(section.secondaryLabel ?? "").trim()}
+      secondHref={safeSectionHref(section.secondaryHref, "/stores")}
+      fontSize={SCALE.hero}
+    />
   );
 }
 

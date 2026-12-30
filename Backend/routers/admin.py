@@ -2752,6 +2752,23 @@ def _ordered_sections(document) -> list:
     return sorted(sections, key=lambda s: s.get("position", 0))
 
 
+#: What each page is, in words a shopper would recognise, and where it lives.
+PAGE_PATHS = {
+    "marketplace_home": "/",
+    "marketplace_explore": "/browse",
+    "marketplace_store": "/store/<seller>",
+    "marketplace_product": "/product/<item>",
+    "marketplace_about": "/about",
+    "marketplace_contact": "/contact",
+    "marketplace_faq": "/faq",
+    "marketplace_help": "/help",
+    "marketplace_returns": "/returns",
+    "marketplace_shipping": "/shipping-policy",
+    "marketplace_privacy": "/privacy",
+    "marketplace_terms": "/terms",
+}
+
+
 def _page_summary(document) -> dict:
     sections = _ordered_sections(document)
     # The kind tells the CMS list whether a page is built from sections
@@ -2764,16 +2781,13 @@ def _page_summary(document) -> dict:
     # Explore draws four named bands that live in its own settings rather than in
     # sections. Counting only sections made the page read "0 blocks" while the
     # shop showed a top pick, departments, a recommendation and a grid.
-    explore_blocks = ((data.get("settings") or {}).get("blocks")
-                      if document.document_type == "marketplace_explore" else None)
-    block_count = len(sections) + (len(explore_blocks) if isinstance(explore_blocks, list) else 0)
+    block_count = len(sections)
     block_visible = sum(1 for s in sections if s.get("visible", True))
-    if isinstance(explore_blocks, list):
-        block_visible += sum(1 for row in explore_blocks if row.get("visible", True))
     return {
         "id": document.id,
         "title": document.title,
         "documentType": document.document_type,
+        "path": PAGE_PATHS.get(document.document_type, ""),
         "kind": kind,
         "status": document.status,
         "sectionCount": block_count,
@@ -4207,3 +4221,121 @@ def refund_create(session: Optional[str] = Header(None, alias="X-Ferix-Session")
                 "order": _order_row(db, row),
                 # Stated plainly so nobody reads a recorded refund as money moved.
                 "note": "Recorded. No payment provider is connected, so no money has moved yet."}
+
+
+# ── What is in a section, and putting something else in it ──────────────────
+#
+# A section used to be words only: the products came from a rule or from a table
+# elsewhere, and nothing in the console could say "this band holds these five
+# products at these prices". That is what these two routes are for. They are the
+# only way a placement is written, so the section the shopper sees and the list
+# the operator edits cannot disagree.
+
+
+@router.get("/cms/section-products")
+def cms_section_products(session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+                         id: str = Query(...), section_id: str = Query(...)):
+    """The products in one section, exactly as the storefront resolves them."""
+    from core import ContentDocument, SectionPlacement, decorate, marketplace_product_available, product_rows, public_products
+    from sqlalchemy import select as _select
+
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        document = db.get(ContentDocument, id)
+        if document is None:
+            raise HTTPException(404, "That page does not exist")
+        section = next((s for s in ((document.data or {}).get("sections") or [])
+                        if str(s.get("id")) == section_id), None)
+        if section is None:
+            raise HTTPException(404, "That section does not exist")
+
+        catalogue = public_products(db, decorate(db, [p for p in product_rows(db)
+                                                      if marketplace_product_available(db, p)]))
+        by_id = {str(p["id"]): p for p in catalogue}
+        rows = db.scalars(_select(SectionPlacement).where(
+            SectionPlacement.document_id == id,
+            SectionPlacement.section_id == section_id,
+        )).all()
+        placed = sorted(rows, key=lambda r: (r.position or 0, r.created_at))
+        items = []
+        for row in placed:
+            product = by_id.get(str(row.product_id)) or {}
+            items.append({
+                "productId": row.product_id,
+                "title": product.get("title") or row.product_slug,
+                "slug": product.get("slug") or row.product_slug,
+                "image": (product.get("images") or [None])[0],
+                "listPrice": product.get("price") or 0,
+                "price": row.price or 0,
+                "compareAt": row.compare_at or 0,
+                "quantity": row.quantity or 0,
+                "position": row.position or 0,
+                "active": bool(row.active),
+                "label": (row.config or {}).get("label") or "",
+            })
+        return {
+            "section": {"id": section_id, "title": section.get("title"),
+                        "source": section.get("source") or "assigned",
+                        "presentation": section.get("presentation") or "standard"},
+            "items": items,
+            "assigned": bool(items),
+        }
+
+
+class SectionProductsIn(BaseModel):
+    id: str
+    sectionId: str
+    items: list[dict] = []
+
+
+@router.put("/cms/section-products")
+def cms_save_section_products(session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+                              payload: SectionProductsIn = Body(...)):
+    """Replace the contents of a curated section.
+
+    The whole list is sent, so the result is exactly what the operator sees - no
+    merging, no half-applied reorder. A price on an item is honoured by the card,
+    which is how one band can run a different price from the same product's own.
+    """
+    from core import ContentDocument, SectionPlacement, product_rows
+    from sqlalchemy import select as _select
+    import uuid as _uuid
+
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        document = db.get(ContentDocument, payload.id)
+        if document is None:
+            raise HTTPException(404, "That page does not exist")
+        known = {str(p.get("id")): p for p in product_rows(db)}
+        for row in db.scalars(_select(SectionPlacement).where(
+            SectionPlacement.document_id == payload.id,
+            SectionPlacement.section_id == payload.sectionId,
+        )).all():
+            db.delete(row)
+        written = 0
+        for index, item in enumerate(payload.items, start=1):
+            product_id = str(item.get("productId") or "").strip()
+            if not product_id:
+                continue
+            product = known.get(product_id)
+            if product is None:
+                raise HTTPException(400, f"Unknown product: {product_id}")
+            db.add(SectionPlacement(
+                id="plc_" + _uuid.uuid4().hex[:12],
+                product_id=product_id,
+                product_slug=str(product.get("slug") or ""),
+                document_id=payload.id,
+                section_id=payload.sectionId,
+                section_type="product_carousel",
+                price=float(item.get("price") or 0),
+                compare_at=float(item.get("compareAt") or 0),
+                quantity=int(item.get("quantity") or 0),
+                position=index,
+                config={"label": str(item.get("label") or "")},
+                active=bool(item.get("active", True)),
+            ))
+            written += 1
+        db.commit()
+        return {"ok": True, "count": written}

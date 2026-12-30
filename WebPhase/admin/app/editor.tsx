@@ -763,6 +763,14 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
     const slides = (current.slides || []).filter((_: Any, i: number) => i !== index);
     patchSection({ ...current, slides, bannerUrl: slides[0]?.src || "" });
   }
+  /* How long this picture holds. The hero reads it; 7 seconds when unset. */
+  function setSlideDuration(index: number, seconds: number) {
+    if (!current) return;
+    const slides = [...(current.slides || [])];
+    slides[index] = { ...slides[index], duration: Math.max(1, Math.min(60, seconds)) };
+    patchSection({ ...current, slides });
+  }
+
   function makeCover(index: number) {
     if (!current) return;
     const slides = [...(current.slides || [])];
@@ -781,7 +789,10 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
      Built the same way as the homepage: a list of what is on the page, a
      picture of the page using the real catalogue, and the controls for the one
      thing you have selected. */
-  if (isExplore) {
+  /* A page built from sections is edited like every other page. The old Explore
+     screen edited a band list the storefront stopped reading, so it is kept only
+     for a legacy document that has no sections yet. */
+  if (isExplore && !(page.data?.page?.sections || []).length) {
     const bands: Any[] = [...(explore?.blocks || [])]
       .sort((a: Any, b: Any) => (a.position || 0) - (b.position || 0));
     const band = bands.find((row: Any) => row.id === selected) || null;
@@ -1028,14 +1039,34 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
                             <span className="x" style={{ left: 0, right: "auto", borderRadius: "0 0 6px 0" }}
                               onClick={() => makeCover(i)}>★</span>
                           ) : null}
+                          <input
+                            type="number"
+                            min={1}
+                            max={60}
+                            value={Number(slide.duration ?? 7) || 7}
+                            title="Seconds this banner stays on screen"
+                            onClick={(event) => event.stopPropagation()}
+                            onChange={(event) => setSlideDuration(i, Number(event.target.value) || 7)}
+                            style={{ position: "absolute", right: 3, bottom: 3, width: 40, fontSize: 10, padding: "1px 3px", borderRadius: 4, border: 0 }}
+                          />
                         </div>
                       ))}
                       <button className="slide add" onClick={() => setPicking({ for: "slide" })}>+</button>
                     </div>
                     <div style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 5 }}>
-                      They slide on the shop. The ★ picture is the one that shows first.
+                      They rotate on the shop, each for the seconds shown under it. The ★ picture shows first.
                     </div>
                   </div>
+                ) : null}
+
+                {/* Every product band gets the same list. */}
+                {(current.type === "product_carousel"
+                  || (current.type === "product_grid" && current.perPage === undefined)) ? (
+                  <SectionProductsPanel
+                    documentId={id}
+                    section={current}
+                    onChanged={() => { page.reload(); }}
+                  />
                 ) : null}
 
                 <button className="btn danger full" style={{ marginTop: 10 }}
@@ -1098,5 +1129,161 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
         </Sheet>
       ) : null}
     </>
+  );
+}
+
+/* ── what is in this section ────────────────────────────────────────────
+   The one panel every product band shares. A curated band is a list of
+   placements, and each placement may carry its own price - which is how Flash
+   sale and Special deal can run a price and a percentage that belong to that
+   band rather than to the product's own page. */
+function SectionProductsPanel({ documentId, section, onChanged }: {
+  documentId: string;
+  section: Any;
+  onChanged: () => void;
+}) {
+  const toast = useToast();
+  const [items, setItems] = useState<Any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [picking, setPicking] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Any[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!documentId || !section?.id) return;
+    setLoading(true);
+    try {
+      const data = await A.api(
+        `/admin/cms/section-products?id=${encodeURIComponent(documentId)}&section_id=${encodeURIComponent(section.id)}`,
+      );
+      setItems(data?.items || []);
+    } catch {
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [documentId, section?.id]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function save(next: Any[]) {
+    setBusy(true);
+    try {
+      await A.api("/admin/cms/section-products", {
+        method: "PUT",
+        body: JSON.stringify({
+          id: documentId,
+          sectionId: section.id,
+          items: next.map((row) => ({
+            productId: row.productId,
+            price: Number(row.price) || 0,
+            compareAt: Number(row.compareAt) || 0,
+            quantity: Number(row.quantity) || 0,
+            label: row.label || "",
+            active: row.active !== false,
+          })),
+        }),
+      });
+      setItems(next);
+      onChanged();
+    } catch (err) {
+      toast((err as Error)?.message || "Could not save those products", true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function search(text: string) {
+    setQuery(text);
+    if (text.trim().length < 2) { setResults([]); return; }
+    try {
+      const data = await A.api(`/admin/catalog/products?search=${encodeURIComponent(text.trim())}`);
+      setResults((data?.products || data?.items || []).slice(0, 12));
+    } catch { setResults([]); }
+  }
+
+  const off = (row: Any) => {
+    const was = Number(row.compareAt) || Number(row.listPrice) || 0;
+    const now = Number(row.price) || 0;
+    return was && now && now < was ? Math.round((1 - now / was) * 100) : 0;
+  };
+
+  return (
+    <div className="field" style={{ borderTop: "1px solid var(--line)", paddingTop: 12, marginTop: 4 }}>
+      <label>Products in this section</label>
+      <div style={{ fontSize: 10.5, color: "var(--muted)", marginBottom: 8, lineHeight: 1.45 }}>
+        {loading ? "Reading…" : items.length
+          ? `${items.length} placed. A price here wins over the product's own price.`
+          : "Nothing placed yet — so this band draws nothing until you add a product."}
+      </div>
+
+      {items.map((row, index) => (
+        <div key={row.productId} style={{
+          display: "grid", gridTemplateColumns: "30px 1fr auto", gap: 8, alignItems: "center",
+          padding: "7px 0", borderBottom: "1px solid var(--line)",
+        }}>
+          <img src={A.photo(row.image || "")} alt="" style={{ width: 30, height: 30, borderRadius: 5, objectFit: "cover" }} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {row.title}
+            </div>
+            <div style={{ display: "flex", gap: 5, marginTop: 4, alignItems: "center" }}>
+              <input type="number" placeholder="price" value={row.price || ""}
+                onChange={(e) => setItems((rows) => rows.map((r, i) => i === index ? { ...r, price: e.target.value } : r))}
+                onBlur={() => void save(items)}
+                style={{ width: 66, fontSize: 11, padding: "3px 5px" }} />
+              <input type="number" placeholder="was" value={row.compareAt || ""}
+                onChange={(e) => setItems((rows) => rows.map((r, i) => i === index ? { ...r, compareAt: e.target.value } : r))}
+                onBlur={() => void save(items)}
+                style={{ width: 66, fontSize: 11, padding: "3px 5px" }} />
+              {off(row) ? <span style={{ fontSize: 10.5, fontWeight: 700, color: "#B23F1B" }}>{off(row)}% off</span> : null}
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 2 }}>
+            <button className="btn mut" style={{ padding: "2px 6px" }} disabled={index === 0}
+              onClick={() => { const n = [...items]; [n[index - 1], n[index]] = [n[index], n[index - 1]]; void save(n); }}>↑</button>
+            <button className="btn mut" style={{ padding: "2px 6px" }} disabled={index === items.length - 1}
+              onClick={() => { const n = [...items]; [n[index + 1], n[index]] = [n[index], n[index + 1]]; void save(n); }}>↓</button>
+            <button className="btn mut" style={{ padding: "2px 6px" }}
+              onClick={() => void save(items.filter((_, i) => i !== index))}>✕</button>
+          </div>
+        </div>
+      ))}
+
+      <button className="btn full" style={{ marginTop: 8 }} disabled={busy} onClick={() => setPicking(true)}>
+        + Add a product
+      </button>
+
+      {picking ? (
+        <div style={{ marginTop: 8, border: "1px solid var(--line)", borderRadius: 10, padding: 8 }}>
+          <input autoFocus placeholder="Search the catalogue…" value={query}
+            onChange={(e) => void search(e.target.value)}
+            style={{ width: "100%", padding: "6px 8px", fontSize: 12, marginBottom: 6 }} />
+          <div style={{ maxHeight: 200, overflow: "auto" }}>
+            {results.map((p: Any) => (
+              <button key={p.id} className="row" style={{ border: 0, width: "100%", padding: "5px 2px" }}
+                onClick={() => {
+                  const next = [...items, {
+                    productId: p.id, title: p.title, image: (p.images || [])[0],
+                    listPrice: p.price, price: p.price, compareAt: 0, quantity: 0, label: "",
+                  }];
+                  void save(next);
+                  setPicking(false); setQuery(""); setResults([]);
+                }}>
+                <div className="t"><b style={{ fontSize: 11.5 }}>{p.title}</b></div>
+                <div className="r" style={{ fontSize: 11 }}>{p.price ? `$${p.price}` : ""}</div>
+              </button>
+            ))}
+            {query.trim().length >= 2 && !results.length ? (
+              <div style={{ fontSize: 11, color: "var(--muted)", padding: 6 }}>Nothing matched that.</div>
+            ) : null}
+          </div>
+          <button className="btn mut full" style={{ marginTop: 4 }} onClick={() => { setPicking(false); setResults([]); setQuery(""); }}>
+            Close
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
