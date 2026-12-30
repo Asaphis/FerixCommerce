@@ -82,7 +82,14 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   );
   add(
     "sec_store_picks",
-    { title: "Store picks", eyebrow: "Curated", href: `/browse?store=${encodeURIComponent(store.slug)}` },
+    {
+      title: "Store picks",
+      eyebrow: "Curated",
+      // "add" is what makes the card carry its Add to cart button - the same
+      // switch the Ferixas picks section sets on the front page.
+      layout: "add",
+      href: `/browse?store=${encodeURIComponent(store.slug)}`,
+    },
     picks,
   );
   // The catalogue is not a band: it lists everything the store sells, including
@@ -95,6 +102,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
     position: sectionsOut.length + 1,
     title: "Products",
     eyebrow: `${products.length} in this store`,
+    layout: "add",
     href: `/browse?store=${encodeURIComponent(store.slug)}`,
   });
 
