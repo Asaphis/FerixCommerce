@@ -86,6 +86,13 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       flashSale.products,
     );
   }
+  if (dealSale) {
+    push(
+      "sec_store_deal",
+      { presentation: "deal_cards", title: "Special deal", eyebrow: "This week", href: base },
+      dealSale.products,
+    );
+  }
   push("sec_store_picks", { title: "Ferixas picks", eyebrow: "Curated", layout: "add", href: base }, picks);
   push("sec_store_new", { title: "Just arrived", eyebrow: "New", href: base }, newest);
 
@@ -175,34 +182,6 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         href={base}
         products={bestSellers.length ? bestSellers : newest.slice(0, 6)}
       />
-
-      {/* Special deal sits after the recommendation and before the catalogue. */}
-      {dealSale ? (
-        <BoardSections
-          sections={
-            [
-              {
-                id: "sec_store_deal",
-                type: "product_carousel",
-                visible: true,
-                position: 1,
-                presentation: "deal_cards",
-                title: "Special deal",
-                eyebrow: "This week",
-                href: base,
-              },
-            ] as never
-          }
-          home={
-            {
-              ...boardHome,
-              placements: { sec_store_deal: dealSale.products },
-            } as never
-          }
-          adverts={[]}
-          saved={[]}
-        />
-      ) : null}
       <ResultsBand
         label={`${products.length} in this store`}
         title="All products"
