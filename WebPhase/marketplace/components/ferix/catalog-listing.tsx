@@ -270,23 +270,11 @@ export async function CatalogListing({
       /* The homepage hero itself. The first attempt drew a different banner
          component here, which made Explore look like a different shop; this is the
          block the front page already uses, so the band is identical. */
-      /* The Top pick band, unchanged - same head, same wrapper, same card frame.
-         Only the content inside the card is now a banner instead of a product. */
+      /* The banner speaks for itself: no eyebrow, no title above it. */
       banner: bannerCopy.mediaUrl || bannerCopy.title ? (
-        <>
-          <div className="fxb-sec-head">
-            <div>
-              <span className="fxb-lbl">{blockText("banner")?.label ?? "Top pick"}</span>
-              <h2>{blockText("banner")?.title ?? "Popular"}</h2>
-            </div>
-            <Link href={bannerCopy.ctaHref || "/browse"} className="fxb-more">
-              See all
-            </Link>
-          </div>
-          <div style={{ padding: "0 12px" }}>
-            <BoardFeatureBanner banner={bannerCopy} />
-          </div>
-        </>
+        <div style={{ padding: "0 14px 10px" }}>
+          <BoardFeatureBanner banner={bannerCopy} />
+        </div>
       ) : null,
 
       brands: drawSection(homeSection("sec_home_brands")),
@@ -379,10 +367,7 @@ export async function CatalogListing({
               <h1 className="fxb-exp-title">{explore.heading || "Explore"}</h1>
               {/* One honest number: how much there is to look at. The department
                   and store tallies said nothing useful to a shopper. */}
-              <p className="fxb-exp-meta">
-                {explore.intro ? `${explore.intro} · ` : ""}
-                {feed.total} {feed.total === 1 ? "product" : "products"}
-              </p>
+              {explore.intro ? <p className="fxb-exp-meta">{explore.intro}</p> : null}
             </div>
             {explore.showFilters === false ? null : (
               <FilterSheet activeCount={chips.length}>{panel}</FilterSheet>
