@@ -56,6 +56,7 @@ export function ResultsBand({
   products,
   aside,
   empty,
+  showAdd = false,
 }: {
   label?: string;
   title?: string;
@@ -63,6 +64,8 @@ export function ResultsBand({
   products: Product[];
   aside?: React.ReactNode;
   empty?: React.ReactNode;
+  /** The wide Add bar. The card shape is the same either way. */
+  showAdd?: boolean;
 }) {
   return (
     <>
@@ -82,7 +85,7 @@ export function ResultsBand({
       {products.length ? (
         <div className="fxb-grid">
           {products.map((product) => (
-            <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={false} />
+            <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={showAdd} />
           ))}
         </div>
       ) : (

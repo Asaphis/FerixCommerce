@@ -1,0 +1,10 @@
+Ferixas — addresses as of 2026-12-30 11:20 UTC
+
+  Console    <none yet — see .devlogs/tun-admin.log>
+  Shop       <none yet — see .devlogs/tun-store.log>
+
+  Local API      http://127.0.0.1:8010   (000)
+  Local shop     http://127.0.0.1:3000   (000)
+  Local console  http://127.0.0.1:3001   (000)
+
+These change when the tunnels restart. Re-run tools/up.sh to refresh.

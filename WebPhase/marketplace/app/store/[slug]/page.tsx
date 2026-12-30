@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ApiError, assetUrl, checkFollowing, getStore, type Product } from "@/lib/api";
+import { ApiError, assetUrl, checkFollowing, getCataloguePage, getStore, type Product } from "@/lib/api";
 import { readCredentials } from "@/lib/session";
 import { compact } from "@/lib/format";
 import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
 import { DealCards } from "@/components/ferix/deal-cards";
-import { BoardSections } from "@/components/ferix/board";
+import { BoardSections, BoardFeatureBanner } from "@/components/ferix/board";
 import { RecommendationBand, ResultsBand } from "@/components/ferix/explore-bands";
 
 /**
@@ -64,35 +64,49 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   const newest = [...products].reverse();
 
   const base = `/browse?store=${encodeURIComponent(store.slug)}`;
-  const sectionsOut: Record<string, unknown>[] = [];
-  const placements: Record<string, Product[]> = {};
-  const push = (id: string, config: Record<string, unknown>, items: Product[]) => {
-    if (!items.length) return;
-    placements[id] = items;
-    sectionsOut.push({ id, type: "product_carousel", visible: true, position: sectionsOut.length + 1, ...config });
+
+  /* The template is a stored document, not this file. One order for every seller,
+     each band naming the source that fills it, so the seller's own catalogue
+     decides what appears and a band with nothing in it is simply not drawn.
+     Managing this is not managing a seller's profile: it is the one arrangement
+     every profile follows. */
+  const template = await getCataloguePage("marketplace_store").catch(() => null);
+  const templateSections = (template?.sections ?? [])
+    .filter((section) => section && section.visible !== false)
+    .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
+
+  // A section asks for products by naming a source; the store's own buckets answer.
+  const storePool = (section: Record<string, unknown>): Product[] => {
+    const source = String(section.source ?? "").toLowerCase();
+    if (source === "on_sale") {
+      const named = String(section.saleId ?? "");
+      if (named) {
+        const sale = sales.find((item) => item.id === named);
+        if (sale) return sale.products;
+      }
+      return onSale.length ? onSale : (flashSale?.products ?? []);
+    }
+    if (source === "assigned") return picks;
+    if (source === "best_sellers" || source === "best") return bestSellers.length ? bestSellers : newest.slice(0, 6);
+    if (source === "newest_arrivals" || source === "new_arrivals" || source === "new") return newest;
+    return products;
   };
 
-  if (flashSale) {
-    push(
-      "sec_store_flash",
-      {
-        presentation: "flash_sale",
-        title: "Flash sale",
-        eyebrow: "Limited time only",
-        endsAt: flashSale.endsAt ?? undefined,
-        showCountdown: Boolean(flashSale.endsAt),
-        href: base,
-      },
-      flashSale.products,
-    );
+  const sectionsOut: Record<string, unknown>[] = [];
+  const placements: Record<string, Product[]> = {};
+  for (const section of templateSections as unknown as Record<string, unknown>[]) {
+    const id = String(section.id ?? "");
+    const items = storePool(section);
+    if (!items.length) continue;              // nothing to show, no gap
+    placements[id] = items;
+    sectionsOut.push({ ...section, visible: true });
   }
-  /* On a seller's own page this is their selection, not the platform's, so it
-     carries the store's name rather than the marketplace's. */
-  push(
-    "sec_store_picks",
-    { title: "Seller picks", eyebrow: "Chosen by this store", layout: "add", href: base },
-    picks,
-  );
+  const rowSection = templateSections.find(
+    (section) => String((section as Record<string, unknown>).presentation ?? "") === "rows",
+  ) as unknown as Record<string, unknown> | undefined;
+  const catalogueSection = templateSections.find(
+    (section) => String(section.type) === "product_grid" && (section as Record<string, unknown>).perPage !== undefined,
+  ) as unknown as Record<string, unknown> | undefined;
 
   const boardHome = {
     placements,
@@ -106,6 +120,46 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
     brands: [],
     stores: [],
   };
+
+  const bandNodes = (templateSections as unknown as Record<string, unknown>[]).map((section) => {
+    const id = String(section.id ?? "");
+    const items = placements[id] ?? [];
+    if (!items.length) return null;
+    const presentation = String(section.presentation ?? "");
+    if (presentation === "rows") {
+      return (
+        <RecommendationBand
+          key={id}
+          label={String(section.eyebrow ?? section.kicker ?? "") || undefined}
+          title={String(section.title ?? "Recommendation")}
+          href={base}
+          linkLabel={String(section.ctaLabel ?? "") || undefined}
+          products={items}
+        />
+      );
+    }
+    if (id === String(catalogueSection?.id ?? "") && catalogueSection) {
+      return (
+        <ResultsBand
+          key={id}
+          label={`${products.length} in this store`}
+          title={String(catalogueSection.title ?? "All products")}
+          products={products}
+          showAdd={catalogueSection.showAdd === true || String(catalogueSection.layout ?? "") === "add"}
+          empty={<p className="fxb-store-empty">This store has not published a product yet.</p>}
+        />
+      );
+    }
+    return (
+      <BoardSections
+        key={id}
+        sections={[{ ...section, position: 1, visible: true }] as never}
+        home={{ ...boardHome, placements: { [id]: items } } as never}
+        adverts={[]}
+        saved={[]}
+      />
+    );
+  }).filter(Boolean);
 
   return (
     <main className="fxb-root">
@@ -163,57 +217,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         {categories?.length ? <span>{categories.length} categories</span> : null}
       </div>
 
-      {/* The homepage's product sections, dropped in whole. Nothing is rebuilt
-          here: BoardSections draws each band with the same block the front page
-          uses, so a campaign band is the campaign band wherever it appears. */}
-      <BoardSections
-        sections={sectionsOut as never}
-        home={boardHome as never}
-        adverts={[]}
-        saved={[]}
-      />
-
-      {/* Explore's band order, without the banner: the row band comes before the
-          deal band, exactly as it does there. */}
-      <RecommendationBand
-        label="For you"
-        title="Recommendation"
-        href={base}
-        products={bestSellers.length ? bestSellers : newest.slice(0, 6)}
-      />
-
-      {dealSale ? (
-        <BoardSections
-          sections={
-            [
-              {
-                id: "sec_store_deal",
-                type: "product_carousel",
-                visible: true,
-                position: 1,
-                presentation: "deal_cards",
-                title: "Special deal",
-                eyebrow: "This week",
-                href: base,
-              },
-            ] as never
-          }
-          home={
-            {
-              ...boardHome,
-              placements: { sec_store_deal: dealSale.products },
-            } as never
-          }
-          adverts={[]}
-          saved={[]}
-        />
-      ) : null}
-      <ResultsBand
-        label={`${products.length} in this store`}
-        title="All products"
-        products={products}
-        empty={<p className="fxb-store-empty">This store has not published a product yet.</p>}
-      />
+      {/* Every band comes from the profile template, in the template's order,
+          drawn by the block that draws it everywhere else: a campaign band is the
+          campaign band, a deal card is the deal card, a standard card is the
+          standard card. Nothing is rebuilt for this page, and a band the seller
+          has nothing for is simply not drawn. */}
+      {bandNodes}
 
       {products.length ? null : (
         <p className="fxb-store-empty">This store has not published a product yet.</p>

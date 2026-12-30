@@ -613,6 +613,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
   const [title, setTitle] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pickingLayout, setPickingLayout] = useState<string>("");
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState<null | { for: "cover" | "slide" | "field"; key?: string }>(null);
   // Explore is not a stack of sections. Its own controls live here: a heading,
@@ -669,7 +670,17 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
     setDirty(true);
   }
 
-  function addSection(entry: Any) {
+  /* Which dressing a product section can wear. Mirrors the backend's list: the
+     console never invents a layout, it only offers the ones the shop can draw. */
+  const PRODUCT_LAYOUTS = [
+    { key: "standard", label: "Standard card", hint: "Grid card with the full Add bar." },
+    { key: "rows", label: "List rows", hint: "One product per row. Recommendation." },
+    { key: "flash_sale", label: "Flash sale", hint: "Timed campaign band with its own clock." },
+    { key: "deal_cards", label: "Special deal", hint: "Deal cards with the countdown strip." },
+    { key: "new_arrivals", label: "New arrival", hint: "Standard card, small add control." },
+  ];
+
+  function addSection(entry: Any, overrides: Any = {}) {
     const fields = fieldsFor(entry.type);
     const fresh: Any = {
       id: "sec_" + Math.random().toString(36).slice(2, 9),
@@ -682,6 +693,7 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
       if (f.default !== undefined && fresh[f.key] === undefined) fresh[f.key] = f.default;
     });
     if (entry.type === "hero_banner") fresh.slides = [];
+    Object.assign(fresh, overrides);
     const next: Any[] = [...sections, fresh];
     setSections(next);
     setSelected(fresh.id);
@@ -1042,11 +1054,29 @@ export default function Editor({ id, go }: { id: string; go: (route: string) => 
             <div key={group.id} style={{ marginBottom: 12 }}>
               <div className="label" style={{ marginBottom: 6 }}>{group.label}</div>
               {(group.entries || []).map((entry: Any) => (
-                <button key={entry.id} className="row" style={{ borderRadius: 12, border: "1px solid var(--line)", marginBottom: 6 }}
-                  onClick={() => addSection(entry)}>
-                  <div className="t"><b>{entry.label}</b><span style={{ whiteSpace: "normal" }}>{entry.hint}</span></div>
-                  <div className="r">Add</div>
-                </button>
+                <div key={entry.id} style={{ marginBottom: 6 }}>
+                  <button className="row" style={{ borderRadius: 12, border: "1px solid var(--line)", width: "100%" }}
+                    onClick={() => (entry.type === "product_carousel"
+                      ? setPickingLayout(pickingLayout === entry.id ? "" : entry.id)
+                      : addSection(entry))}>
+                    <div className="t"><b>{entry.label}</b><span style={{ whiteSpace: "normal" }}>{entry.hint}</span></div>
+                    <div className="r">{entry.type === "product_carousel" ? (pickingLayout === entry.id ? "Choose below" : "Choose layout") : "Add"}</div>
+                  </button>
+                  {/* The layout is the one thing you cannot change later without a
+                      developer, so it is asked for here rather than buried in the
+                      field list. Both are the same product card. */}
+                  {entry.type === "product_carousel" && pickingLayout === entry.id ? (
+                    <div style={{ display: "grid", gap: 6, margin: "6px 0 0 12px" }}>
+                      {PRODUCT_LAYOUTS.map((layout) => (
+                        <button key={layout.key} className="row" style={{ borderRadius: 10, border: "1px solid var(--line)" }}
+                          onClick={() => addSection(entry, { presentation: layout.key, title: layout.label })}>
+                          <div className="t"><b>{layout.label}</b><span style={{ whiteSpace: "normal" }}>{layout.hint}</span></div>
+                          <div className="r">Add</div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               ))}
             </div>
           ))}

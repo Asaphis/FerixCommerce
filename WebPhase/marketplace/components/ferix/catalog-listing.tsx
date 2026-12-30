@@ -266,6 +266,42 @@ export async function CatalogListing({
         />
       ) : null;
 
+    /* Explore now owns its sections. The document stores one entry per band with
+       its own words, its own source and its own dressing, so renaming a band on
+       Explore no longer renames the homepage section it used to borrow - and a
+       banner can sit between any two product bands by moving one row.
+
+       A section is drawn by whatever already draws that thing: the homepage's own
+       composer for brand, department, campaign and deal bands, the shared row band
+       for a list, the results block for the catalogue. Nothing is re-built, so the
+       page looks the same as it did. */
+    const exploreSections = ((page?.sections ?? []) as unknown as CmsSection[])
+      .filter((section) => isSectionOn(section.visible, true))
+      .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
+
+    const catalogueSection = exploreSections.find(
+      (section) => String(section.type) === "product_grid"
+        && (section as Record<string, unknown>).perPage !== undefined,
+    );
+    // The card never changes shape; the switch only decides whether it carries the
+    // wide button or the small add control, and it is set in the console.
+    const catalogueShowAdd = catalogueSection
+      ? (catalogueSection as Record<string, unknown>).showAdd === true || String(catalogueSection.layout ?? "") === "add"
+      : false;
+
+    const bannerFromSection = (section: CmsSection): ExploreBanner => ({
+      mediaUrl: String((section as Record<string, unknown>).mediaUrl ?? "") || undefined,
+      kind: String((section as Record<string, unknown>).kind ?? "") || undefined,
+      eyebrow: String(section.eyebrow ?? "") || undefined,
+      title: String(section.title ?? "") || undefined,
+      description: String(section.subtitle ?? "") || undefined,
+      ctaLabel: String(section.ctaLabel ?? "") || undefined,
+      ctaHref: String(section.ctaHref ?? "") || undefined,
+      secondaryLabel: String((section as Record<string, unknown>).secondaryLabel ?? "") || undefined,
+      secondaryHref: String((section as Record<string, unknown>).secondaryHref ?? "") || undefined,
+      heightClassName: String((section as Record<string, unknown>).heightClassName ?? "") || undefined,
+    } as ExploreBanner);
+
     const bands: Record<string, React.ReactNode> = {
       /* The homepage hero itself. The first attempt drew a different banner
          component here, which made Explore look like a different shop; this is the
@@ -329,7 +365,7 @@ export async function CatalogListing({
           {feed.items.length ? (
             <div className="fxb-grid">
               {feed.items.map((product) => (
-                <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={false} />
+                <BoardProductCard key={product.id ?? product.slug} product={product} showAdd={catalogueShowAdd} />
               ))}
             </div>
           ) : (
@@ -409,9 +445,54 @@ export async function CatalogListing({
           </div>
         ) : null}
 
-        {exploreBlocks.map((band) => (
-          <Fragment key={band.id}>{bands[band.id] ?? null}</Fragment>
-        ))}
+        {/* Stored sections win. The band list below is only for a page that was
+            never converted, so an older document still renders. */}
+        {exploreSections.length
+          ? exploreSections.map((section, index) => {
+              const type = String(section.type);
+              const presentation = String((section as Record<string, unknown>).presentation ?? "");
+              // A banner is a section now, so its content comes from the section.
+              if (type === "hero_slim" || type === "hero_banner") {
+                const copy = bannerFromSection(section);
+                return (
+                  <Fragment key={section.id ?? index}>
+                    {copy.mediaUrl || copy.title ? (
+                      <div style={{ padding: "20px 14px 10px" }}>
+                        <BoardFeatureBanner banner={copy} />
+                      </div>
+                    ) : null}
+                  </Fragment>
+                );
+              }
+              // The catalogue listing itself: filters, count, sort and grid.
+              if (type === "product_grid" && (section as Record<string, unknown>).perPage !== undefined) {
+                return <Fragment key={section.id ?? index}>{bands.results}</Fragment>;
+              }
+              // Explore's row band: same component, same geometry.
+              if (presentation === "rows") {
+                const placed = (page?.placements ?? {})[String(section.id ?? "")] ?? [];
+                return (
+                  <Fragment key={section.id ?? index}>
+                    <RecommendationBand
+                      label={String(section.eyebrow ?? (section as Record<string, unknown>).kicker ?? "") || undefined}
+                      title={String(section.title ?? "Recommendation")}
+                      href={safeSectionHref(section.seeAllHref ?? section.ctaHref, basePath)}
+                      linkLabel={String(section.ctaLabel ?? "") || undefined}
+                      products={placed.length ? placed : recommendation}
+                    />
+                  </Fragment>
+                );
+              }
+              // Everything else is the homepage's own block, drawing this section.
+              return (
+                <Fragment key={section.id ?? index}>
+                  {drawSection({ ...section, position: 1, visible: true })}
+                </Fragment>
+              );
+            })
+          : exploreBlocks.map((band) => (
+              <Fragment key={band.id}>{bands[band.id] ?? null}</Fragment>
+            ))}
       </div>
     );
   }

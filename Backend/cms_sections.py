@@ -38,7 +38,7 @@ SELECTION_NONE = "none"
 SELECTION_MODES = (SELECTION_AUTOMATIC, SELECTION_MANUAL, SELECTION_NONE)
 
 PRESENTATION_STANDARD = "standard"
-PRESENTATIONS = ("standard", "flash_sale", "sale", "new_arrivals", "featured")
+PRESENTATIONS = ("standard", "flash_sale", "deal_cards", "rows", "sale", "new_arrivals", "featured")
 
 PRODUCT_SECTION_TYPES = ("product_carousel", "product_grid")
 
@@ -351,6 +351,8 @@ SECTION_FIELDS: dict[str, list[dict]] = {
             field("presentation", "How it is dressed", KIND_CHOICE, default="standard",
                   options=ch(("standard", "A standard product row"),
                              ("flash_sale", "Timed campaign band"),
+                             ("deal_cards", "Special deal cards"),
+                             ("rows", "List rows"),
                              ("sale", "Sale styling"),
                              ("new_arrivals", "New arrivals styling"),
                              ("featured", "Featured styling"))),
@@ -358,6 +360,9 @@ SECTION_FIELDS: dict[str, list[dict]] = {
             field("ctaLabel", "Button label"),
             field("ctaHref", "Button link"),
             field("showDiscountBadges", "Discount badges", KIND_TOGGLE, default=True),
+            # The card itself never changes; only whether it carries the wide
+            # button or the small add control.
+            field("showAdd", "Full Add to cart bar", KIND_TOGGLE, default=False),
             field("timerBackgroundColor", "Timer background", KIND_COLOR, allowGradient=True),
             field("timerTextColor", "Timer text", KIND_COLOR),
         ),
@@ -523,7 +528,7 @@ PALETTE: list[dict] = [
 #: template blocks around it.
 FAMILY_PAGE_KINDS: dict[str, tuple] = {
     "hero": ("marketplace_home", "marketplace_explore", "marketplace_store"),
-    "product": ("marketplace_home", "marketplace_explore"),
+    "product": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "category": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "brand": ("marketplace_home", "marketplace_explore", "marketplace_store"),
     "store": ("marketplace_home", "marketplace_explore", "marketplace_store"),

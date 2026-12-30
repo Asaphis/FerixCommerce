@@ -301,3 +301,214 @@ def seed_platform_pages(db: Session) -> dict:
 
     db.commit()
     return {"created": created, "existing": existing, "seededAt": now().isoformat()}
+
+
+# ── Explore and the seller profile, as real sections ────────────────────────
+#
+# Both pages used to be compositions the storefront held in code: Explore read a
+# private list of band ids and drew the *homepage's* sections inside them, and the
+# profile drew five bands by hand. Neither could be edited properly - renaming a
+# band on Explore renamed the homepage section it borrowed, and the profile had no
+# document at all.
+#
+# A section is now stored on the page that shows it. The homepage's copy is cloned
+# so every field travels with it (the sale's end time, the limit, the colours), and
+# from then on each page owns its own copy.
+
+#: Which homepage section each Explore band was borrowing, so the clone starts from
+#: exactly what the shopper sees today.
+_EXPLORE_CLONES = {
+    "brands": "sec_home_brands",
+    "departments": "sec_home_departments",
+    "flash": "sec_home_flash",
+    "picks": "sec_home_picks",
+    "special": "sec_home_special",
+}
+
+#: The order and the words coming from the band list. Keep in step with
+#: EXPLORE_BLOCKS: this is the same page, written as sections.
+_EXPLORE_SECTION_ORDER = [
+    ("banner", "sec_explore_banner", "banner"),
+    ("brands", "sec_explore_brands", "brands"),
+    ("departments", "sec_explore_departments", "departments"),
+    ("flash", "sec_explore_flash", "flash"),
+    ("picks", "sec_explore_picks", "picks"),
+    ("recommendation", "sec_explore_recommendation", "recommendation"),
+    ("special", "sec_explore_special", "special"),
+    ("results", "sec_explore_results", "results"),
+]
+
+
+def _explore_sections(db: Session) -> list:
+    """Explore's bands as stored sections, cloned from what it draws today."""
+    home = db.get(ContentDocument, "doc_marketplace_home")
+    home_sections = list((home.data or {}).get("sections") or []) if home else []
+    by_id = {str(section.get("id")): section for section in home_sections}
+    document = db.get(ContentDocument, "doc_marketplace_explore")
+    settings = dict((document.data or {}).get("settings") or {}) if document else {}
+    blocks = {str(b.get("id")): b for b in (settings.get("blocks") or EXPLORE_BLOCKS)}
+    banner = dict(settings.get("banner") or EXPLORE_BANNER)
+
+    default_words = {b["id"]: b for b in EXPLORE_BLOCKS}
+    out: list = []
+    for position, (block_id, section_id, clone_of) in enumerate(_EXPLORE_SECTION_ORDER, start=1):
+        block = blocks.get(block_id) or default_words.get(block_id) or {}
+        if block.get("visible") is False:
+            continue
+        if block_id == "banner":
+            out.append({
+                "id": section_id,
+                "type": "hero_slim",
+                "visible": True,
+                "position": position,
+                "title": banner.get("title") or "",
+                "eyebrow": banner.get("eyebrow") or "",
+                "subtitle": banner.get("description") or "",
+                "mediaUrl": banner.get("mediaUrl") or "",
+                "kind": banner.get("kind") or "image",
+                "ctaLabel": banner.get("ctaLabel") or "",
+                "ctaHref": banner.get("ctaHref") or "",
+                "secondaryLabel": banner.get("secondaryLabel") or "",
+                "secondaryHref": banner.get("secondaryHref") or "",
+                "heightClassName": banner.get("heightClassName") or "",
+            })
+            continue
+        if block_id in _EXPLORE_CLONES:
+            base = dict(by_id.get(_EXPLORE_CLONES[block_id]) or {})
+            if not base:
+                continue
+            base.update({
+                "id": section_id,
+                "visible": True,
+                "position": position,
+                "kicker": block.get("label") or base.get("kicker") or "",
+                "eyebrow": block.get("label") or base.get("eyebrow") or "",
+                "title": block.get("title") or base.get("title") or "",
+            })
+            out.append(base)
+            continue
+        if block_id == "recommendation":
+            picks = dict(by_id.get("sec_home_picks") or {})
+            out.append({
+                "id": section_id,
+                "type": "product_carousel",
+                "presentation": "rows",
+                "source": "assigned",
+                "layout": "grid",
+                "showAdd": True,
+                "limit": 6,
+                "visible": True,
+                "position": position,
+                "kicker": block.get("label") or "For you",
+                "eyebrow": block.get("label") or "For you",
+                "title": block.get("title") or "Recommendation",
+                "seeAllHref": "/browse",
+                "backgroundColor": picks.get("backgroundColor") or "#FFFFFF",
+                "accentColor": picks.get("accentColor") or "#E4572E",
+                "textColor": picks.get("textColor") or "#12263A",
+            })
+            continue
+        if block_id == "results":
+            out.append({
+                "id": section_id,
+                "type": "product_grid",
+                "perPage": int(settings.get("perPage") or 24) or 24,
+                "visible": True,
+                "position": position,
+                "kicker": block.get("label") or "All",
+                "eyebrow": block.get("label") or "All",
+                "title": block.get("title") or "All products",
+                "layout": "add",
+                "showAdd": True,
+            })
+    return out
+
+
+def seed_explore_sections(db: Session) -> int:
+    """Give Explore its own sections, once, cloned from what it shows now."""
+    document = db.get(ContentDocument, "doc_marketplace_explore")
+    if document is None:
+        return 0
+    data = dict(document.data or {})
+    if data.get("sections"):
+        return 0
+    sections = _explore_sections(db)
+    if not sections:
+        return 0
+    data["sections"] = sections
+    document.data = data
+    return len(sections)
+
+
+def _store_sections(db: Session) -> list:
+    """The one profile template every seller gets.
+
+    The order is the one the profile shows today. Each band names the source that
+    fills it, so the storefront asks the seller's own catalogue rather than the
+    marketplace feed: a seller with nothing in a band simply does not draw it.
+    """
+    home = db.get(ContentDocument, "doc_marketplace_home")
+    by_id = {str(s.get("id")): dict(s) for s in ((home.data or {}).get("sections") or [])} if home else {}
+    flash = by_id.get("sec_home_flash") or {}
+    picks = by_id.get("sec_home_picks") or {}
+    palette = {
+        "backgroundColor": picks.get("backgroundColor") or "#FFFFFF",
+        "accentColor": picks.get("accentColor") or "#E4572E",
+        "textColor": picks.get("textColor") or "#12263A",
+    }
+
+    def product(title, position, **extra):
+        row = {
+            "id": f"sec_store_{position}",
+            "type": "product_carousel",
+            "visible": True,
+            "position": position,
+            "title": title,
+            **palette,
+        }
+        row.update(extra)
+        return row
+
+    sections = [
+        product("Flash sale", 1, presentation="flash_sale", source="on_sale",
+                eyebrow="Ends soon", limit=8, layout="grid",
+                endsAt=flash.get("endsAt") or "",
+                countdownLabel=flash.get("countdownLabel") or "",
+                showDiscountBadges=True),
+        product("Seller picks", 2, presentation="standard", source="assigned",
+                eyebrow="Chosen by this store", limit=8, layout="add", showAdd=True),
+        product("Recommendation", 3, presentation="rows", source="best_sellers",
+                eyebrow="For you", limit=6, showAdd=True),
+        product("Special deal", 4, presentation="deal_cards", source="on_sale",
+                eyebrow="This week", limit=6),
+        {
+            "id": "sec_store_5",
+            "type": "product_grid",
+            "perPage": 48,
+            "visible": True,
+            "position": 5,
+            "kicker": "All",
+            "eyebrow": "All",
+            "title": "All products",
+            "layout": "add",
+            "showAdd": True,
+            **palette,
+        },
+    ]
+    return sections
+
+
+def seed_store_sections(db: Session) -> int:
+    """Give the seller profile its template, once."""
+    document = db.get(ContentDocument, "doc_marketplace_store")
+    if document is None:
+        return 0
+    data = dict(document.data or {})
+    if data.get("sections"):
+        return 0
+    sections = _store_sections(db)
+    if not sections:
+        return 0
+    data["sections"] = sections
+    document.data = data
+    return len(sections)
