@@ -194,9 +194,10 @@ EXPLORE_BLOCKS = [
     {"id": "brands", "label": "Shop by", "title": "Brands", "visible": True, "position": 2},
     {"id": "departments", "label": "Shop by", "title": "Departments", "visible": True, "position": 3},
     {"id": "flash", "label": "Ends soon", "title": "Flash sale", "visible": True, "position": 4},
-    {"id": "special", "label": "Discounts", "title": "Special deal", "visible": True, "position": 5},
+    {"id": "picks", "label": "Curated", "title": "Ferixas picks", "visible": True, "position": 5},
     {"id": "recommendation", "label": "For you", "title": "Recommendation", "visible": True, "position": 6},
-    {"id": "results", "label": "All", "title": "All products", "visible": True, "position": 7},
+    {"id": "special", "label": "Discounts", "title": "Special deal", "visible": True, "position": 7},
+    {"id": "results", "label": "All", "title": "All products", "visible": True, "position": 8},
 ]
 
 

@@ -283,6 +283,7 @@ export async function CatalogListing({
       brands: drawSection(homeSection("sec_home_brands")),
       departments: drawSection(homeSection("sec_home_departments")),
       flash: drawSection(homeSection("sec_home_flash")),
+      picks: drawSection(homeSection("sec_home_picks")),
       special: drawSection(homeSection("sec_home_special")),
 
       recommendation: (

@@ -93,7 +93,13 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       dealSale.products,
     );
   }
-  push("sec_store_picks", { title: "Ferixas picks", eyebrow: "Curated", layout: "add", href: base }, picks);
+  /* On a seller's own page this is their selection, not the platform's, so it
+     carries the store's name rather than the marketplace's. */
+  push(
+    "sec_store_picks",
+    { title: "Seller picks", eyebrow: "Chosen by this store", layout: "add", href: base },
+    picks,
+  );
   push("sec_store_new", { title: "Just arrived", eyebrow: "New", href: base }, newest);
 
   const boardHome = {
