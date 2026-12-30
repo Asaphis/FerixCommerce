@@ -53,6 +53,7 @@ export default function ProductForm({ product, onClose, onSaved }:
   const [brands, setBrands] = useState<any[]>([]);
   const [cols, setCols] = useState<any[]>([]);
   const [assets, setAssets] = useState<any[]>([]);
+  const [dest, setDest] = useState<any[]>([]);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -63,6 +64,47 @@ export default function ProductForm({ product, onClose, onSaved }:
     A.api("/admin/catalog/collections").then((d: any) => setCols(d.collections || [])).catch(() => {});
     A.api("/admin/media").then((d: any) => setAssets(d.assets || [])).catch(() => {});
   }, []);
+
+  /* Where this product appears. One row per section, per page — the same rows the
+     section editor writes, read from the product's side. */
+  useEffect(() => {
+    const pid = (product as any)?.id;
+    if (!pid) return;
+    A.api(`/admin/cms/product-destinations?product_id=${encodeURIComponent(pid)}`)
+      .then((d: any) => setDest(d.pages || []))
+      .catch(() => setDest([]));
+  }, [product]);
+
+  function seats(): any[] {
+    return [
+      ...(Array.isArray(f.__seats) ? f.__seats : []),
+      ...dest.flatMap((page: any) => page.sections
+        .filter((row: any) => row.inSection)
+        .map((row: any) => ({ documentId: page.documentId, sectionId: row.sectionId,
+                              page: page.page, title: row.title,
+                              price: row.price, compareAt: row.compareAt, label: row.label }))),
+    ];
+  }
+
+  function toggleSeat(page: any, row: any, on: boolean) {
+    set("__seats", [
+      ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
+        !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
+      ...(on ? [{ documentId: page.documentId, sectionId: row.sectionId,
+                  page: page.page, title: row.title,
+                  price: 0, compareAt: 0, label: "" }] : []),
+    ]);
+  }
+
+  const seatState = (page: any, row: any) => {
+    const pending = (Array.isArray(f.__seats) ? f.__seats : [])
+      .find((x: any) => x.documentId === page.documentId && x.sectionId === row.sectionId);
+    if (pending) return { on: true, row: pending };
+    if (row.inSection) return { on: true, row };
+    return { on: false, row: { price: 0, compareAt: 0, label: "" } };
+  };
+
+  const allSeats = () => dest.flatMap((p: any) => p.sections.map((r: any) => ({ page: p, row: r })));
 
   const set = (k: string, v: any) => setF((p: any) => ({ ...p, [k]: v }));
 
@@ -123,10 +165,31 @@ export default function ProductForm({ product, onClose, onSaved }:
     if (Number(f.price) < 0) { setErr("A price cannot be negative."); return; }
     setBusy(true);
     try {
-      await A.api("/admin/catalog/product", {
+      const savedProduct = await A.api("/admin/catalog/product", {
         method: editing ? "PATCH" : "POST",
         body: JSON.stringify(payload()),
       });
+      /* The sections this product sits in, saved with it. A section that is no
+         longer ticked is a section it has been taken out of. */
+      const productId = (savedProduct as any)?.product?.id || (savedProduct as any)?.id || (product as any)?.id;
+      if (productId && dest.length) {
+        await A.api("/admin/cms/product-destinations", {
+          method: "PUT",
+          body: JSON.stringify({
+            productId,
+            items: seats()
+              .filter((seat: any) => seat.documentId && seat.sectionId)
+              .map((seat: any, index: number) => ({
+                documentId: seat.documentId,
+                sectionId: seat.sectionId,
+                price: Number(seat.price) || 0,
+                compareAt: Number(seat.compareAt) || 0,
+                label: seat.label || "",
+                position: index + 1,
+              })),
+          }),
+        });
+      }
       onSaved();
     } catch (e: any) {
       setErr(e.message || "Could not save");
@@ -182,6 +245,105 @@ export default function ProductForm({ product, onClose, onSaved }:
             </button>
           </div>
         </Field>
+      </Group>
+
+      {editing && dest.length ? (
+        <Group
+          title="Where it appears"
+          blurb="Tick every section this product should sit in. Each section keeps its own price, so the same product can be cheaper in one band than another."
+        >
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+            <button
+              type="button"
+              className="btn mut"
+              onClick={() => set("__seats", allSeats().map(({ page, row }: any) => ({
+                documentId: page.documentId, sectionId: row.sectionId, page: page.page,
+                title: row.title, price: row.price || 0, compareAt: row.compareAt || 0, label: row.label || "",
+              })))}
+            >
+              Select all
+            </button>
+          </div>
+          {dest.map((page: any) => (
+            <div key={page.documentId} style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", color: "var(--dim)", marginBottom: 4 }}>
+                {page.page} <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>{page.path}</span>
+              </div>
+              {page.sections.map((row: any) => {
+                const state = seatState(page, row);
+                return (
+                  <div key={row.sectionId} style={{ borderBottom: "1px solid var(--line)", padding: "6px 0" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+                      <input
+                        type="checkbox"
+                        checked={state.on}
+                        onChange={(event) => toggleSeat(page, row, event.target.checked)}
+                      />
+                      <span>{row.title}</span>
+                      <span style={{ fontSize: 10.5, color: "var(--muted)" }}>{row.presentation}</span>
+                    </label>
+                    {state.on ? (
+                      <div style={{ display: "flex", gap: 6, marginTop: 5, paddingLeft: 24 }}>
+                        <input className="input" type="number" placeholder="price" value={state.row.price || ""}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            set("__seats", [
+                              ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
+                                !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
+                              { ...state.row, documentId: page.documentId, sectionId: row.sectionId, price: value },
+                            ]);
+                          }}
+                          style={{ width: 90 }} />
+                        <input className="input" type="number" placeholder="was" value={state.row.compareAt || ""}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            set("__seats", [
+                              ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
+                                !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
+                              { ...state.row, documentId: page.documentId, sectionId: row.sectionId, compareAt: value },
+                            ]);
+                          }}
+                          style={{ width: 90 }} />
+                        <input className="input" placeholder="label (optional)" value={state.row.label || ""}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            set("__seats", [
+                              ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
+                                !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
+                              { ...state.row, documentId: page.documentId, sectionId: row.sectionId, label: value },
+                            ]);
+                          }}
+                          style={{ flex: 1 }} />
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </Group>
+      ) : null}
+
+      <Group
+        title="Where it is sold"
+        blurb="Channels decide which storefront lists this product. Cost is what you paid for it — never shown to a shopper."
+      >
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+            <input type="checkbox" checked={!!(f.channels?.marketplace ?? true)}
+              onChange={(e) => set("channels", { ...(f.channels || {}), marketplace: e.target.checked })} />
+            <span>Marketplace</span>
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+            <input type="checkbox" checked={!!(f.channels?.store ?? true)}
+              onChange={(e) => set("channels", { ...(f.channels || {}), store: e.target.checked })} />
+            <span>Seller store</span>
+          </label>
+          <Field label="Cost price">
+            <input className="input" type="number" value={f.cost ?? ""} placeholder="what you paid"
+              onChange={(e) => set("cost", e.target.value)} />
+          </Field>
+        </div>
       </Group>
 
       <Group title="Price and stock" blurb="What it costs, and how many you hold. Compare-at shows a struck-through old price.">

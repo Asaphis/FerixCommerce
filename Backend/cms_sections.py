@@ -372,6 +372,11 @@ SECTION_FIELDS: dict[str, list[dict]] = {
         SECTION_CLOCK_FIELDS,
     ),
     "hero_slim": copy_of(PRODUCT_COPY + (
+        # The slim banner is a picture band: without these two it had no image to
+        # show and no way to set one from the console.
+        field("mediaUrl", "Picture or video"),
+        field("kind", "Media kind", KIND_CHOICE, default="image",
+              options=ch(("image", "Picture"), ("video", "Video"))),
         field("ctaLabel", "Button label"), field("ctaHref", "Button link"),
         field("mediaOnly", "Banner display", KIND_CHOICE, default="false",
               options=ch(("false", "Text and button over the media"),

@@ -5,7 +5,7 @@ import * as A from "./api";
 import Editor from "./editor";
 import ProductForm from "./product-form";
 import { People, Team, AuditLog, Errors, Analytics, Payments, Payouts, Refunds,
-  Review, Promotions, Collections, Banners, Adverts, ComingSoon } from "./screens";
+  Review, Promotions, Collections, Adverts, ComingSoon } from "./screens";
 
 /* ── little shared bits ───────────────────────────────────────── */
 
@@ -662,7 +662,7 @@ function Overview({ go }: { go: (route: string) => void }) {
   return <Tabs tabs={[["Today", <Home go={go} />], ["Analytics", <Analytics />]]} />;
 }
 function Library() {
-  return <Tabs tabs={[["Files", <Photos />], ["Banners", <Banners />], ["Adverts", <Adverts />]]} />;
+  return <Tabs tabs={[["Files", <Photos />], ["Adverts", <Adverts />]]} />;
 }
 function Catalogue() {
   return <Tabs tabs={[["Products", <Products />], ["Departments", <Departments />],

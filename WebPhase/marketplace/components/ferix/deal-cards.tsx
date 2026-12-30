@@ -34,6 +34,10 @@ function DealCard({ product, endsAt, seller }: { product: Product; endsAt?: stri
   const image = assetUrl(product.images?.[0] || (product as { image?: string }).image || "") || "";
   const was = Number(product.compareAt || 0);
   const now = Number(product.price || 0);
+  /* The saving, worked out from the two prices on the card rather than read from a
+     stored number that can drift. Flash sale has always shown this; Special deal
+     carried the same data and printed nothing. */
+  const off = product.discount ?? (was && now && now < was ? Math.round((1 - now / was) * 100) : 0);
 
   return (
     <Link href={`/product/${product.slug || product.id}`} className="fxb-dv2">
@@ -42,6 +46,7 @@ function DealCard({ product, endsAt, seller }: { product: Product; endsAt?: stri
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={image} alt="" loading="lazy" />
         ) : null}
+        {off ? <span className="fxb-dv2-off">{off}% off</span> : null}
         {endsAt ? (
           <span className="fxb-dv2-time">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6}>

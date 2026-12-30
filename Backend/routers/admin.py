@@ -4339,3 +4339,120 @@ def cms_save_section_products(session: Optional[str] = Header(None, alias="X-Fer
             written += 1
         db.commit()
         return {"ok": True, "count": written}
+
+
+# ── Where a product appears, seen from the product ──────────────────────────
+#
+# The same rows the section panel writes, read the other way round: for one
+# product, every section on every page that can hold it, whether it is in that
+# section, and at what price. One storage model, two views - so the product form
+# and the section editor can never disagree about what the shopper will see.
+
+
+def _assignable_sections(db, product_id: str = "") -> list[dict]:
+    """Product sections a product can be placed in, page by page."""
+    from core import ContentDocument, SectionPlacement
+    from sqlalchemy import select as _select
+
+    documents = db.scalars(_select(ContentDocument).where(
+        ContentDocument.owner_type == "platform",
+        ContentDocument.status == "published",
+    )).all()
+    placed: dict[tuple[str, str], SectionPlacement] = {}
+    if product_id:
+        for row in db.scalars(_select(SectionPlacement).where(
+            SectionPlacement.product_id == product_id)).all():
+            placed[(row.document_id, row.section_id)] = row
+
+    pages = []
+    for document in sorted(documents, key=lambda d: d.document_type):
+        rows = []
+        for section in sorted((document.data or {}).get("sections") or [],
+                              key=lambda s: s.get("position", 0)):
+            if section.get("type") not in ("product_carousel", "product_grid"):
+                continue
+            # The paginated catalogue is the whole feed, not a slot to place into.
+            if section.get("type") == "product_grid" and section.get("perPage") is not None:
+                continue
+            seat = placed.get((document.id, str(section.get("id"))))
+            rows.append({
+                "sectionId": str(section.get("id")),
+                "title": section.get("title") or section.get("type"),
+                "presentation": section.get("presentation") or "standard",
+                "inSection": seat is not None,
+                "price": float(seat.price) if seat else 0,
+                "compareAt": float(seat.compare_at) if seat else 0,
+                "label": ((seat.config or {}).get("label") if seat else "") or "",
+            })
+        if not rows:
+            continue
+        pages.append({
+            "documentId": document.id,
+            "page": str((document.data or {}).get("__title") or document.title),
+            "path": PAGE_PATHS.get(document.document_type, ""),
+            "sections": rows,
+        })
+    return pages
+
+
+@router.get("/cms/product-destinations")
+def cms_product_destinations(session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+                             product_id: str = Query("")):
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        return {"pages": _assignable_sections(db, product_id)}
+
+
+class DestinationsIn(BaseModel):
+    productId: str
+    items: list[dict] = []
+
+
+@router.put("/cms/product-destinations")
+def cms_save_product_destinations(session: Optional[str] = Header(None, alias="X-Ferix-Session"),
+                                  payload: DestinationsIn = Body(...)):
+    """Set every section this product sits in, in one save.
+
+    The list is the whole answer: a section missing from it is a section the
+    product has been taken out of. That is what makes "both pages at once" and
+    "just the homepage" the same gesture, and it cannot leave a stale seat behind.
+    """
+    from core import ContentDocument, SectionPlacement, product_rows
+    from sqlalchemy import select as _select
+    import uuid as _uuid
+
+    with SessionLocal() as db:
+        staff = require_staff(db, session, "admin")
+        require_permission(staff, "cms.manage")
+        product = next((p for p in product_rows(db) if str(p.get("id")) == payload.productId), None)
+        if product is None:
+            raise HTTPException(400, "Unknown product")
+        for row in db.scalars(_select(SectionPlacement).where(
+            SectionPlacement.product_id == payload.productId)).all():
+            db.delete(row)
+        written = 0
+        for item in payload.items:
+            document_id = str(item.get("documentId") or "").strip()
+            section_id = str(item.get("sectionId") or "").strip()
+            if not document_id or not section_id:
+                continue
+            if db.get(ContentDocument, document_id) is None:
+                raise HTTPException(400, f"Unknown page: {document_id}")
+            db.add(SectionPlacement(
+                id="plc_" + _uuid.uuid4().hex[:12],
+                product_id=payload.productId,
+                product_slug=str(product.get("slug") or ""),
+                document_id=document_id,
+                section_id=section_id,
+                section_type="product_carousel",
+                price=float(item.get("price") or 0),
+                compare_at=float(item.get("compareAt") or 0),
+                quantity=0,
+                position=int(item.get("position") or written + 1),
+                config={"label": str(item.get("label") or "")},
+                active=True,
+            ))
+            written += 1
+        db.commit()
+        return {"ok": True, "count": written}
