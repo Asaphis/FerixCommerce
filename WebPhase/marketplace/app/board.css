@@ -1450,7 +1450,8 @@ body {
   overflow: hidden;
   background: var(--fxb-surface);
 }
-.fxb-feature img {
+.fxb-feature img,
+.fxb-feature video {
   position: absolute;
   inset: 0;
   width: 100%;

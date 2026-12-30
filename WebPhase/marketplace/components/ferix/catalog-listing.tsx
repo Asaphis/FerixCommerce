@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from "lucide-re
 import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type ExploreBanner, type Product, type ExploreSettings } from "@/lib/api";
 import { savedIds } from "@/lib/data";
 import { ProductGrid } from "@/components/ferix/cards";
-import { BoardFeatureCard, BoardHero, BoardListRow, BoardProductCard, BoardSections } from "@/components/ferix/board";
+import { BoardFeatureBanner, BoardFeatureCard, BoardListRow, BoardProductCard, BoardSections } from "@/components/ferix/board";
 import { FilterSheet } from "@/components/ferix/filter-sheet";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 import { EmptyState, Eyebrow, LinkButton } from "@/components/ferix/marks";
@@ -269,27 +269,24 @@ export async function CatalogListing({
       /* The homepage hero itself. The first attempt drew a different banner
          component here, which made Explore look like a different shop; this is the
          block the front page already uses, so the band is identical. */
-      banner: (() => {
-        const fallback = homeSection("sec_home_hero");
-        const hasCopy = bannerCopy.mediaUrl || bannerCopy.title;
-        if (!hasCopy && !fallback) return null;
-        const section = hasCopy
-          ? {
-              id: "sec_explore_banner",
-              type: "hero_banner",
-              bannerUrl: bannerCopy.mediaUrl ?? "",
-              kind: bannerCopy.kind,
-              kicker: bannerCopy.eyebrow ?? "",
-              title: bannerCopy.title ?? "",
-              subtitle: bannerCopy.description ?? "",
-              ctaLabel: bannerCopy.ctaLabel ?? "",
-              ctaHref: bannerCopy.ctaHref ?? "/browse",
-              secondaryLabel: bannerCopy.secondaryLabel ?? "",
-              secondaryHref: bannerCopy.secondaryHref ?? "/departments",
-            }
-          : fallback!;
-        return <BoardHero section={section as CmsSection} />;
-      })(),
+      /* The Top pick band, unchanged - same head, same wrapper, same card frame.
+         Only the content inside the card is now a banner instead of a product. */
+      banner: bannerCopy.mediaUrl || bannerCopy.title ? (
+        <>
+          <div className="fxb-sec-head">
+            <div>
+              <span className="fxb-lbl">{blockText("banner")?.label ?? "Top pick"}</span>
+              <h2>{blockText("banner")?.title ?? "Popular"}</h2>
+            </div>
+            <Link href={bannerCopy.ctaHref || "/browse"} className="fxb-more">
+              See all
+            </Link>
+          </div>
+          <div style={{ padding: "0 12px" }}>
+            <BoardFeatureBanner banner={bannerCopy} />
+          </div>
+        </>
+      ) : null,
 
       brands: drawSection(homeSection("sec_home_brands")),
       departments: drawSection(homeSection("sec_home_departments")),

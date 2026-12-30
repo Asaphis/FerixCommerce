@@ -319,6 +319,46 @@ export function BoardFeatureCard({ product }: { product: Product }) {
   );
 }
 
+/**
+ * A banner drawn in the Top pick card's own frame.
+ *
+ * Same 186px block, same 16px radius, same scrim, same two corner slots - the
+ * pill on the left and the caption on the right. Only what sits inside changed:
+ * a marketing creative and its headline instead of a product and its price.
+ */
+type BannerCard = {
+  mediaUrl?: string | null;
+  kind?: string | null;
+  eyebrow?: string | null;
+  title?: string | null;
+  description?: string | null;
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
+};
+
+export function BoardFeatureBanner({ banner }: { banner: BannerCard }) {
+  const media = assetUrl(banner.mediaUrl ?? null);
+  const isVideo =
+    String(banner.kind ?? "") === "video" || /\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(media || "");
+  const caption = banner.eyebrow || banner.description || "";
+  return (
+    <Link href={banner.ctaHref || "/browse"} className="fxb-feature">
+      {media
+        ? isVideo
+          ? <video src={media} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+          : /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={media} alt="" />
+        : null}
+      <span className="fxb-feature-scrim" />
+      {banner.ctaLabel ? <span className="fxb-feature-price">{banner.ctaLabel}</span> : null}
+      <span className="fxb-feature-cap">
+        <b>{banner.title}</b>
+        {caption ? <small>{caption}</small> : null}
+      </span>
+    </Link>
+  );
+}
+
 /** The list row used inside the Recommendation box. */
 export function BoardListRow({ product }: { product: Product }) {
   const image = assetUrl(product.images?.[0]);
