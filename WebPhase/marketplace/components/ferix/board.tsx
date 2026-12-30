@@ -253,14 +253,28 @@ export function BoardProductCard({
         <b>{money(product.price)}</b>
         {product.compareAt ? <s>{money(product.compareAt)}</s> : null}
       </div>
-      {showAdd && product.stockStatus !== "out_of_stock" ? (
-        <AddToCartForm productId={product.id} className="fxb-add-form" showButton={false}>
-          <input type="hidden" name="productId" value={product.id} />
-          <input type="hidden" name="qty" value="1" />
-          <button type="submit" className="fxb-add">
-            Add to cart
-          </button>
-        </AddToCartForm>
+      {product.stockStatus !== "out_of_stock" ? (
+        showAdd ? (
+          <AddToCartForm productId={product.id} className="fxb-add-form" showButton={false}>
+            <input type="hidden" name="productId" value={product.id} />
+            <input type="hidden" name="qty" value="1" />
+            <button type="submit" className="fxb-add">
+              Add to cart
+            </button>
+          </AddToCartForm>
+        ) : (
+          /* A card without the full button still has to be addable; the shopper
+             should never have to open the product just to reach the cart. */
+          <AddToCartForm productId={product.id} className="fxb-plus-form" showButton={false}>
+            <input type="hidden" name="productId" value={product.id} />
+            <input type="hidden" name="qty" value="1" />
+            <button type="submit" className="fxb-plus" aria-label={`Add ${product.title} to cart`}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14">
+                <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+              </svg>
+            </button>
+          </AddToCartForm>
+        )
       ) : null}
     </article>
   );
@@ -363,26 +377,38 @@ export function BoardFeatureBanner({ banner }: { banner: BannerCard }) {
 export function BoardListRow({ product }: { product: Product }) {
   const image = assetUrl(product.images?.[0]);
   return (
-    <Link href={`/product/${product.slug}`} className="fxb-rowcard">
-      <span className="fxb-rowcard-thumb">
-        {image ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={image} alt="" loading="lazy" />
-        ) : null}
-      </span>
-      <span className="fxb-rowcard-body">
-        <b className="fxb-rowcard-name">{product.title}</b>
-        <span className="fxb-rowcard-meta">
-          {product.soldBy || product.merchantName}
-          {product.category ? ` · ${product.category}` : ""}
+    <article className="fxb-rowcard">
+      <Link href={`/product/${product.slug}`} className="fxb-rowcard-main">
+        <span className="fxb-rowcard-thumb">
+          {image ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={image} alt="" loading="lazy" />
+          ) : null}
         </span>
-        <span className="fxb-rowcard-price">
-          <b>{money(product.price)}</b>
-          {product.compareAt ? <s>{money(product.compareAt)}</s> : null}
+        <span className="fxb-rowcard-body">
+          <b className="fxb-rowcard-name">{product.title}</b>
+          <span className="fxb-rowcard-meta">
+            {product.soldBy || product.merchantName}
+            {product.category ? ` · ${product.category}` : ""}
+          </span>
+          <span className="fxb-rowcard-price">
+            <b>{money(product.price)}</b>
+            {product.compareAt ? <s>{money(product.compareAt)}</s> : null}
+          </span>
         </span>
-      </span>
-      <span className="fxb-rowcard-go">View</span>
-    </Link>
+      </Link>
+      {product.stockStatus !== "out_of_stock" ? (
+        <AddToCartForm productId={product.id} className="fxb-rowcard-add" showButton={false}>
+          <input type="hidden" name="productId" value={product.id} />
+          <input type="hidden" name="qty" value="1" />
+          <button type="submit" className="fxb-plus" aria-label={`Add ${product.title} to cart`}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14">
+              <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+            </svg>
+          </button>
+        </AddToCartForm>
+      ) : null}
+    </article>
   );
 }
 
