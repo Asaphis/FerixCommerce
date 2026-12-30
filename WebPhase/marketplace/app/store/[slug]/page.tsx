@@ -68,9 +68,14 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   }
 
   const { store, about, products, categories, stats } = data;
+  /* A product appears in one band only, strongest claim first: a reduction beats a
+     pin, a pin beats a ranking. Without this a small store repeats the same three
+     products in three different card shapes, which reads as padding. */
   const onSale = data.onSale ?? [];
-  const picks = data.picks ?? [];
-  const bestSellers = data.bestSellers ?? [];
+  const saleIds = new Set(onSale.map((p) => p.id));
+  const picks = (data.picks ?? []).filter((p) => !saleIds.has(p.id));
+  const claimed = new Set([...saleIds, ...picks.map((p) => p.id)]);
+  const bestSellers = (data.bestSellers ?? []).filter((p) => !claimed.has(p.id));
   const credentials = await readCredentials();
   const following = credentials.session
     ? await checkFollowing(store.slug, credentials).then((r) => r.following).catch(() => false)
