@@ -6,7 +6,7 @@ import { compact } from "@/lib/format";
 import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
 import { DealCards } from "@/components/ferix/deal-cards";
-import { BoardProductCard, BoardSectionHead } from "@/components/ferix/board";
+import { BoardSections } from "@/components/ferix/board";
 
 /**
  * The store page.
@@ -51,6 +51,65 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   const productCount = stats?.products ?? products.length;
   const followers = stats?.followers ?? 0;
   const rating = stats?.rating ?? null;
+
+
+  /* Every band is a stored section type the homepage already draws. The products
+     are handed to it as a placement, so the renderer decides the layout. */
+  const endsAt =
+    (onSale[0] as { promotion?: { endsAt?: string } })?.promotion?.endsAt ?? undefined;
+  const shown = new Set<string>();
+  const sectionsOut: Record<string, unknown>[] = [];
+  const placements: Record<string, Product[]> = {};
+  const add = (id: string, config: Record<string, unknown>, items: Product[]) => {
+    const fresh = items.filter((p) => !shown.has(p.id));
+    if (!fresh.length) return;
+    fresh.forEach((p) => shown.add(p.id));
+    placements[id] = fresh;
+    sectionsOut.push({ id, type: "product_carousel", visible: true, position: sectionsOut.length + 1, ...config });
+  };
+
+  add(
+    "sec_store_flash",
+    {
+      presentation: "flash_sale",
+      title: "Flash sale",
+      eyebrow: "Limited time only",
+      endsAt,
+      showCountdown: Boolean(endsAt),
+      href: `/browse?store=${encodeURIComponent(store.slug)}&sort=discount`,
+    },
+    onSale,
+  );
+  add(
+    "sec_store_picks",
+    { title: "Store picks", eyebrow: "Curated", href: `/browse?store=${encodeURIComponent(store.slug)}` },
+    picks,
+  );
+  // The catalogue is not a band: it lists everything the store sells, including
+  // what the bands above already showed.
+  placements["sec_store_all"] = products;
+  sectionsOut.push({
+    id: "sec_store_all",
+    type: "product_carousel",
+    visible: true,
+    position: sectionsOut.length + 1,
+    title: "Products",
+    eyebrow: `${products.length} in this store`,
+    href: `/browse?store=${encodeURIComponent(store.slug)}`,
+  });
+
+  const boardHome = {
+    placements,
+    featured: [],
+    trending: [],
+    newArrivals: [],
+    under100: [],
+    official: [],
+    categories: [],
+    collections: [],
+    brands: [],
+    stores: [],
+  };
 
   return (
     <main className="fxb-root">
@@ -108,73 +167,17 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         {categories?.length ? <span>{categories.length} categories</span> : null}
       </div>
 
-      {/* The seller's own pins. Only what they actually own, in their order. */}
-      {picks.length ? (
-        <>
-          <BoardSectionHead
-            label="Curated"
-            title="Store picks"
-            href={`/browse?store=${encodeURIComponent(store.slug)}`}
-            linkLabel="See all"
-          />
-          <div className="fxb-store-rail">
-            {picks.map((product) => (
-              <BoardProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </>
-      ) : null}
-
-      {/* Anything of theirs carrying a live sale price right now. */}
-      {onSale.length ? (
-        <>
-          <BoardSectionHead
-            label={`${onSale.length} reduced`}
-            title="On sale now"
-            href={`/browse?store=${encodeURIComponent(store.slug)}&sort=discount`}
-            linkLabel="See all"
-          />
-          <DealCards
-            products={onSale}
-            sellerName={store.name}
-            endsAt={
-              (onSale[0] as { promotion?: { endsAt?: string } })?.promotion?.endsAt ?? undefined
-            }
-          />
-        </>
-      ) : null}
-
-      {/* Ranked by units ordered, so it stays hidden until an order exists. */}
-      {bestSellers.length ? (
-        <>
-          <BoardSectionHead
-            label="Most ordered"
-            title="Best sellers"
-            href={`/browse?store=${encodeURIComponent(store.slug)}&sort=best`}
-            linkLabel="See all"
-          />
-          <div className="fxb-store-rail">
-            {bestSellers.map((product) => (
-              <BoardProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </>
-      ) : null}
-
-      <BoardSectionHead
-        label={`${productCount} in this store`}
-        title="Products"
-        href={`/browse?store=${encodeURIComponent(store.slug)}`}
-        linkLabel="See all"
+      {/* The homepage's product sections, dropped in whole. Nothing is rebuilt
+          here: BoardSections draws each band with the same block the front page
+          uses, so a campaign band is the campaign band wherever it appears. */}
+      <BoardSections
+        sections={sectionsOut as never}
+        home={boardHome as never}
+        adverts={[]}
+        saved={[]}
       />
 
-      {products.length ? (
-        <div className="fxb-grid">
-          {products.map((product) => (
-            <BoardProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      ) : (
+      {products.length ? null : (
         <p className="fxb-store-empty">This store has not published a product yet.</p>
       )}
 
