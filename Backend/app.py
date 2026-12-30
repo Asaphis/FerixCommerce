@@ -26,7 +26,7 @@ from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from core import (
-    merchant_best_sellers, merchant_on_sale, merchant_picks,
+    merchant_best_sellers, merchant_on_sale, merchant_picks, merchant_sales,
     Address, Cart, Catalog, ContentDocument, FlashSale, FlashSaleItem, commerce_policy, SectionPlacement,
     Order, Review, SESSION_DAYS, SessionLocal, SessionToken, User, Wishlist,
     ErrorLog, Impersonation, feature_state, impersonation_for, new_id,
@@ -1147,6 +1147,17 @@ def store(slug: str):
             # Undecorated rows: the band needs the list price to strike through, and
             # decorating twice would make the sale price look like the original.
             "onSale": public_products(db, merchant_on_sale(db, raw_owned)),
+            # Each live sale separately, so a flash band and a deal band can show
+            # different products at different prices, the way the homepage does.
+            "sales": [
+                {
+                    "id": sale["id"],
+                    "name": sale["name"],
+                    "endsAt": sale["endsAt"],
+                    "products": public_products(db, sale["products"]),
+                }
+                for sale in merchant_sales(db, merchant["id"])
+            ],
             "picks": public_products(db, merchant_picks(db, merchant, owned)),
             "bestSellers": public_products(db, merchant_best_sellers(db, owned)),
             "bestSellerUnits": {

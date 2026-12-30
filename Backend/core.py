@@ -1702,6 +1702,72 @@ def active_sale_price(db: Session, product_id: str) -> Optional[dict]:
     return None
 
 
+def merchant_sales(db: Session, merchant_id: str) -> list[dict]:
+    """A seller's live sales, each with its own items.
+
+    The storefront keeps flash sale and special deal as separate sales with
+    different prices, so a store band has to be able to ask for one sale rather
+    than "everything reduced".
+    """
+    now = datetime.now(timezone.utc)
+
+    def aware(value):
+        # sqlite hands back naive stamps; treat them as UTC so the comparison holds
+        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+    by_id = {p["id"]: p for p in products(db)}
+    out = []
+    for sale in db.scalars(select(FlashSale)).all():
+        owns_sale = str(sale.owner_id or "") == str(merchant_id)
+        if str(sale.status) != "live":
+            continue
+        if sale.ends_at and aware(sale.ends_at) < now:
+            continue
+        # A sale can be run by the platform and still contain this seller's
+        # products; the store shows its own items from it, not the whole sale.
+        platform_sale = not owns_sale and str(sale.owner_type or "") == "platform"
+        if not owns_sale and not platform_sale:
+            continue
+        items = db.scalars(
+            select(FlashSaleItem)
+            .where(FlashSaleItem.sale_id == sale.id)
+            .order_by(FlashSaleItem.position)
+        ).all()
+        if platform_sale:
+            items = [i for i in items if str(i.merchant_id or "") == str(merchant_id)]
+        collection = []
+        for item in items:
+            if item.starts_at and aware(item.starts_at) > now:
+                continue
+            if item.ends_at and aware(item.ends_at) < now:
+                continue
+            # catalog rows are keyed by slug, items by product id - resolve through
+            # the product list rather than guessing the key shape
+            found = by_id.get(item.product_id)
+            if not found:
+                continue
+            product = dict(found)
+            product["salePrice"] = item.sale_price
+            product["compareAt"] = product.get("price")
+            product["price"] = item.sale_price
+            product["discountPercent"] = item.discount_percent
+            product["promotion"] = {
+                "saleId": sale.id,
+                "saleName": sale.name,
+                "endsAt": item.ends_at or sale.ends_at,
+                "label": item.label,
+            }
+            collection.append(product)
+        if collection:
+            out.append({
+                "id": sale.id,
+                "name": sale.name,
+                "endsAt": sale.ends_at,
+                "products": collection,
+            })
+    return out
+
+
 def merchant_on_sale(db: Session, products: list[dict]) -> list[dict]:
     """The seller's own products that currently carry a live sale price.
 

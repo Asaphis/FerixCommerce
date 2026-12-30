@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from core import (
     Catalog, FlashSale, FlashSaleItem, Order, User, active_sale_price,
-    merchants, products, put_row, seller_products,
+    merchants, now, products, put_row, seller_products,
 )
 from seed_demo import PHOTO, PHOTO_WIDE
 
@@ -80,18 +80,30 @@ LISTINGS = {
         ("Linen Bedding Set - Queen", "home-living", "bosch", 129.00, 159.00, 20, "bedding"),
         ("Stoneware Pour-Over Set", "home-living", "philips", 49.00, 69.00, 40, "coffee"),
         ("AirFryer Compact 4.2L", "home-living", "philips", 139.00, 0.0, 18, "airfryer"),
+        ("Cordless Drill 18V", "home-living", "bosch", 89.00, 109.00, 26, "drill"),
+        ("43-inch Smart Television", "electronics", "samsung", 329.00, 399.00, 9, "television"),
+        ("Linen Pillowcase Pair", "home-living", "bosch", 34.00, 0.0, 55, "bedding"),
+        ("Walnut Coffee Grinder", "home-living", "philips", 59.00, 0.0, 30, "coffee"),
     ],
     "atelier-botanica": [
         ("Cold-Pressed Face Serum 30ml", "beauty", "nivea", 32.00, 42.00, 90, "serum"),
         ("Night Repair Serum 20ml", "beauty", "nivea", 46.00, 0.0, 60, "serum"),
+        ("Vitamin C Serum 30ml", "beauty", "nivea", 38.00, 48.00, 70, "serum"),
+        ("Barrier Balm 50ml", "beauty", "nivea", 27.00, 0.0, 120, "serum"),
+        ("Cleansing Milk 200ml", "beauty", "nivea", 22.00, 0.0, 140, "serum"),
     ],
     "kite-and-co": [
         ("Everyday Heavy Cotton Tee", "fashion", "nike", 29.00, 39.00, 150, "tshirt"),
         ("Ultraboost Light - Sand", "sports", "adidas", 179.00, 210.00, 24, "sneaker"),
         ("Air Zoom Pegasus 41 - Clay", "sports", "nike", 135.00, 0.0, 30, "runningshoe"),
+        ("Linen Shirt - Bone", "fashion", "nike", 64.00, 79.00, 60, "tshirt"),
+        ("Court Sneaker - White", "sports", "adidas", 119.00, 0.0, 40, "sneaker"),
+        ("Trail Runner - Moss", "sports", "adidas", 149.00, 0.0, 22, "runningshoe"),
     ],
     "maison-verre": [
         ("Hand-Blown Coffee Carafe", "home-living", "philips", 64.00, 0.0, 12, "coffee"),
+        ("Glass Tumbler Set of 4", "home-living", "philips", 48.00, 58.00, 20, "coffee"),
+        ("Hand-Blown Bud Vase", "home-living", "philips", 36.00, 0.0, 16, "coffee"),
     ],
 }
 
@@ -209,37 +221,46 @@ def seed_store_showcase(db: Session) -> dict:
                 put_row(db, "merchant", slug, merchant)
                 picks_written += 1
 
-        # a sale owned by the seller, the shape an approved seller promotion takes
-        sale_id = f"seed_sale_{slug}"
-        if owned and not db.get(FlashSale, sale_id):
-            free = [p for p in owned if not active_sale_price(db, p["id"])][:2]
-            if free:
-                db.add(FlashSale(
-                    id=sale_id,
-                    name=f"{merchant.get('name') or slug} deal",
-                    headline="Straight from the store",
-                    starts_at=now - timedelta(days=1),
-                    ends_at=now + timedelta(days=6),
-                    status="live",
-                    owner_type="merchant",
-                    owner_id=merchant["id"],
+        # Two sales owned by the seller: a flash sale at a deep cut and a special
+        # deal at a shallow one, on different products. That is how the homepage
+        # keeps its flash band and its deal band from showing the same things.
+        free = [p for p in owned if not active_sale_price(db, p["id"])]
+        for suffix, cut, label, window in (
+            ("flash", 30, "Flash sale", 3),
+            ("deal", 15, "Special deal", 7),
+        ):
+            sale_id = f"seed_sale_{slug}_{suffix}"
+            if db.get(FlashSale, sale_id):
+                continue
+            picks_for_sale = free[:2]
+            free = free[2:]
+            if not picks_for_sale:
+                continue
+            db.add(FlashSale(
+                id=sale_id,
+                name=f"{merchant.get('name') or slug} {suffix}",
+                headline=label,
+                starts_at=datetime.now(timezone.utc) - timedelta(days=1),
+                ends_at=datetime.now(timezone.utc) + timedelta(days=window),
+                status="live",
+                owner_type="merchant",
+                owner_id=merchant["id"],
+            ))
+            for position, product in enumerate(picks_for_sale):
+                base = float(product.get("price") or 0)
+                db.add(FlashSaleItem(
+                    id=f"{sale_id}_{position}",
+                    sale_id=sale_id,
+                    product_id=product["id"],
+                    merchant_id=merchant["id"],
+                    sale_price=round(base * (1 - cut / 100), 2),
+                    discount_percent=cut,
+                    label=label,
+                    position=position,
+                    featured=position == 0,
+                    starts_at=datetime.now(timezone.utc) - timedelta(days=1),
+                    ends_at=datetime.now(timezone.utc) + timedelta(days=window),
                 ))
-                for position, product in enumerate(free):
-                    base = float(product.get("price") or 0)
-                    cut = 20 if position == 0 else 15
-                    db.add(FlashSaleItem(
-                        id=f"{sale_id}_{position}",
-                        sale_id=sale_id,
-                        product_id=product["id"],
-                        merchant_id=merchant["id"],
-                        sale_price=round(base * (1 - cut / 100), 2),
-                        discount_percent=cut,
-                        label="Store deal",
-                        position=position,
-                        featured=position == 0,
-                        starts_at=now - timedelta(days=1),
-                        ends_at=now + timedelta(days=6),
-                    ))
 
         if not owned:
             continue

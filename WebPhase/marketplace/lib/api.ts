@@ -609,6 +609,13 @@ export const getStore = (slug: string) =>
     /* The store's own bands. Each is answered by a stored row - a live sale price,
        the seller's pin list, units actually ordered - never by a guess. */
     onSale?: Product[];
+    /** One entry per live sale the seller owns, each with its own items. */
+    sales?: {
+      id: string;
+      name: string;
+      endsAt?: string | null;
+      products: Product[];
+    }[];
     picks?: Product[];
     bestSellers?: Product[];
     bestSellerUnits?: Record<string, number>;

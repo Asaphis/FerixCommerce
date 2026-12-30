@@ -7,6 +7,7 @@ import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
 import { DealCards } from "@/components/ferix/deal-cards";
 import { BoardSections } from "@/components/ferix/board";
+import { RecommendationBand, ResultsBand } from "@/components/ferix/explore-bands";
 
 /**
  * The store page.
@@ -53,58 +54,47 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   const rating = stats?.rating ?? null;
 
 
-  /* Every band is a stored section type the homepage already draws. The products
-     are handed to it as a placement, so the renderer decides the layout. */
-  const endsAt =
-    (onSale[0] as { promotion?: { endsAt?: string } })?.promotion?.endsAt ?? undefined;
-  const shown = new Set<string>();
+  /* The bands are the ones the rest of the shop already draws - nothing is
+     rebuilt here. The front page's four product sections run through
+     BoardSections; Explore's two bands come from the shared components, so this
+     page cannot drift from either. */
+  const sales = data.sales ?? [];
+  const flashSale = sales.find((sale) => sale.id.endsWith("_flash")) ?? sales[0];
+  const dealSale = sales.find((sale) => sale.id.endsWith("_deal")) ?? sales[1];
+  const newest = [...products].reverse();
+
+  const base = `/browse?store=${encodeURIComponent(store.slug)}`;
   const sectionsOut: Record<string, unknown>[] = [];
   const placements: Record<string, Product[]> = {};
-  const add = (id: string, config: Record<string, unknown>, items: Product[]) => {
-    const fresh = items.filter((p) => !shown.has(p.id));
-    if (!fresh.length) return;
-    fresh.forEach((p) => shown.add(p.id));
-    placements[id] = fresh;
+  const push = (id: string, config: Record<string, unknown>, items: Product[]) => {
+    if (!items.length) return;
+    placements[id] = items;
     sectionsOut.push({ id, type: "product_carousel", visible: true, position: sectionsOut.length + 1, ...config });
   };
 
-  add(
-    "sec_store_flash",
-    {
-      presentation: "flash_sale",
-      title: "Flash sale",
-      eyebrow: "Limited time only",
-      endsAt,
-      showCountdown: Boolean(endsAt),
-      href: `/browse?store=${encodeURIComponent(store.slug)}&sort=discount`,
-    },
-    onSale,
-  );
-  add(
-    "sec_store_picks",
-    {
-      title: "Store picks",
-      eyebrow: "Curated",
-      // "add" is what makes the card carry its Add to cart button - the same
-      // switch the Ferixas picks section sets on the front page.
-      layout: "add",
-      href: `/browse?store=${encodeURIComponent(store.slug)}`,
-    },
-    picks,
-  );
-  // The catalogue is not a band: it lists everything the store sells, including
-  // what the bands above already showed.
-  placements["sec_store_all"] = products;
-  sectionsOut.push({
-    id: "sec_store_all",
-    type: "product_carousel",
-    visible: true,
-    position: sectionsOut.length + 1,
-    title: "Products",
-    eyebrow: `${products.length} in this store`,
-    layout: "add",
-    href: `/browse?store=${encodeURIComponent(store.slug)}`,
-  });
+  if (flashSale) {
+    push(
+      "sec_store_flash",
+      {
+        presentation: "flash_sale",
+        title: "Flash sale",
+        eyebrow: "Limited time only",
+        endsAt: flashSale.endsAt ?? undefined,
+        showCountdown: Boolean(flashSale.endsAt),
+        href: base,
+      },
+      flashSale.products,
+    );
+  }
+  if (dealSale) {
+    push(
+      "sec_store_deal",
+      { presentation: "deal_cards", title: "Special deal", eyebrow: "This week", href: base },
+      dealSale.products,
+    );
+  }
+  push("sec_store_picks", { title: "Ferixas picks", eyebrow: "Curated", layout: "add", href: base }, picks);
+  push("sec_store_new", { title: "Just arrived", eyebrow: "New", href: base }, newest);
 
   const boardHome = {
     placements,
@@ -183,6 +173,20 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         home={boardHome as never}
         adverts={[]}
         saved={[]}
+      />
+
+      {/* Explore's two bands, drawn by the same components Explore uses. */}
+      <RecommendationBand
+        label="For you"
+        title="Recommendation"
+        href={base}
+        products={bestSellers.length ? bestSellers : newest.slice(0, 6)}
+      />
+      <ResultsBand
+        label={`${products.length} in this store`}
+        title="All products"
+        products={products}
+        empty={<p className="fxb-store-empty">This store has not published a product yet.</p>}
       />
 
       {products.length ? null : (

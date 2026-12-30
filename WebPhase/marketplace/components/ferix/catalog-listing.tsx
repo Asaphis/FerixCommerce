@@ -5,6 +5,7 @@ import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Ad
 import { savedIds } from "@/lib/data";
 import { ProductGrid } from "@/components/ferix/cards";
 import { BoardFeatureBanner, BoardFeatureCard, BoardListRow, BoardProductCard, BoardSections } from "@/components/ferix/board";
+import { RecommendationBand } from "@/components/ferix/explore-bands";
 import { FilterSheet } from "@/components/ferix/filter-sheet";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 import { EmptyState, Eyebrow, LinkButton } from "@/components/ferix/marks";
@@ -293,25 +294,14 @@ export async function CatalogListing({
       flash: drawSection(homeSection("sec_home_flash")),
       special: drawSection(homeSection("sec_home_special")),
 
-      recommendation: recommendation.length ? (
-        <>
-          <div className="fxb-sec-head">
-            <div>
-              <span className="fxb-lbl">{blockText("recommendation")?.label ?? "For you"}</span>
-              <h2>{blockText("recommendation")?.title ?? "Recommendation"}</h2>
-            </div>
-            <Link href={href({ sort: "new" })} className="fxb-more">
-              See all
-            </Link>
-          </div>
-          {/* Fixed height, scrolls inside: the page does not grow with the list. */}
-          <div className="fxb-scrollbox">
-            {recommendation.map((product) => (
-              <BoardListRow key={`row-${product.id ?? product.slug}`} product={product} />
-            ))}
-          </div>
-        </>
-      ) : null,
+      recommendation: (
+        <RecommendationBand
+          label={blockText("recommendation")?.label}
+          title={blockText("recommendation")?.title ?? "Recommendation"}
+          href={href({})}
+          products={recommendation}
+        />
+      ),
 
       results: (
         <>
