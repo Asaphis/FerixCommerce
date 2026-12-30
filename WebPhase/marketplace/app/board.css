@@ -2254,3 +2254,19 @@ body {
   .fxb-dir-empty{padding-left:24px;padding-right:24px}
   .fxb-dir-rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 }
+
+/* A store band: same tile as the grid, laid on its side so three or four read at
+   a glance without pushing the full catalogue far down the page. */
+.fxb-store-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 14px 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.fxb-store-rail::-webkit-scrollbar { display: none; }
+.fxb-store-rail .fxb-store-card {
+  flex: 0 0 44%;
+  scroll-snap-align: start;
+}

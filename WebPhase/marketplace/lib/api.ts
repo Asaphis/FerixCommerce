@@ -606,6 +606,12 @@ export const getStore = (slug: string) =>
     responseRate: number | null;
     fulfilmentRate: number | null;
     products: Product[];
+    /* The store's own bands. Each is answered by a stored row - a live sale price,
+       the seller's pin list, units actually ordered - never by a guess. */
+    onSale?: Product[];
+    picks?: Product[];
+    bestSellers?: Product[];
+    bestSellerUnits?: Record<string, number>;
     categories: { slug: string; name: string; count: number }[];
     stats: { products: number; rating: number | null; reviewCount: number | null; followers: number };
   }>("GET", "catalog/store", { params: { slug } }).then((r) => ({ ...r, store: withMerchantCover(r.store) }));

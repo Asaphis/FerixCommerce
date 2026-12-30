@@ -26,6 +26,7 @@ from sqlalchemy import select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from core import (
+    merchant_best_sellers, merchant_on_sale, merchant_picks,
     Address, Cart, Catalog, ContentDocument, FlashSale, FlashSaleItem, commerce_policy, SectionPlacement,
     Order, Review, SESSION_DAYS, SessionLocal, SessionToken, User, Wishlist,
     ErrorLog, Impersonation, feature_state, impersonation_for, new_id,
@@ -228,7 +229,7 @@ def _bootstrap_if_asked() -> None:
             return
         from seed import seed_explore_layout, seed_platform_pages
         from seed_demo import seed_demo_catalogue
-        from seed_stores import seed_stores
+        from seed_stores import seed_store_showcase, seed_stores
 
         pages = seed_platform_pages(db)
         pages["explore"] = seed_explore_layout(db)
@@ -237,7 +238,9 @@ def _bootstrap_if_asked() -> None:
         db.commit()
         shops = seed_stores(db)
         db.commit()
-        print(f"[ferixas] bootstrap: pages={pages['created']} demo={demo} shops={shops}")
+        showcase = seed_store_showcase(db)
+        db.commit()
+        print(f"[ferixas] bootstrap: pages={pages['created']} demo={demo} shops={shops} showcase={showcase}")
 
 
 app = FastAPI(title="Ferixas Commerce API", version="3.0.0", lifespan=lifespan)
@@ -1118,7 +1121,8 @@ def store(slug: str):
         # Everything carrying this merchant's id is theirs. Seller listings are
         # checked the strict way; the platform's own catalogue carries the
         # platform merchant's id, which is why its store page had been empty.
-        owned = decorate(db, merchant_catalogue(db, merchant["id"]))
+        raw_owned = merchant_catalogue(db, merchant["id"])
+        owned = decorate(db, raw_owned)
         
         public_profile = store_card(db, merchant)
         followers = merchant_follower_count(db, merchant["id"])
@@ -1138,6 +1142,17 @@ def store(slug: str):
             "responseRate": merchant.get("responseRate") if merchant.get("responseRateVerified") else None,
             "fulfilmentRate": merchant.get("fulfilmentRate") if merchant.get("fulfilmentRateVerified") else None,
             "products": public_products(db, owned),
+            # The three store bands. Each one is answered by a real table: a live
+            # sale price, the seller's own pin list, and units actually ordered.
+            # Undecorated rows: the band needs the list price to strike through, and
+            # decorating twice would make the sale price look like the original.
+            "onSale": public_products(db, merchant_on_sale(db, raw_owned)),
+            "picks": public_products(db, merchant_picks(db, merchant, owned)),
+            "bestSellers": public_products(db, merchant_best_sellers(db, owned)),
+            "bestSellerUnits": {
+                p["id"]: p.get("unitsSold", 0)
+                for p in merchant_best_sellers(db, owned)
+            },
             "categories": [
                 {"slug": c["slug"], "name": c.get("name", c["slug"]),
                  "count": sum(1 for p in owned if p.get("category") == c["slug"])}

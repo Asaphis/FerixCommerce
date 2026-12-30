@@ -12,9 +12,14 @@ follow rows and real reviews, so a freshly seeded store shows the empty state
 rather than a fabricated number.
 """
 
+from datetime import datetime, timedelta, timezone
+
 from sqlalchemy.orm import Session
 
-from core import Catalog, now, put_row
+from core import (
+    Catalog, FlashSale, FlashSaleItem, Order, User, active_sale_price,
+    merchants, products, put_row, seller_products,
+)
 from seed_demo import PHOTO, PHOTO_WIDE
 
 # slug, name, tagline, about, location, since, verified, logo seed, cover seed
@@ -147,3 +152,125 @@ def seed_stores(db: Session) -> dict:
             created["products"] += 1
 
     return created
+
+
+# ── store showcase ───────────────────────────────────────────────────────────
+# The store page now draws three bands before its grid: the seller's picks, what
+# is on sale, and best sellers. Two of those read from tables that are empty on a
+# fresh database - nobody has pinned anything and nobody has ordered anything - so
+# the bands would be invisible and the layout untestable.
+#
+# This fills them with demo rows so the design can be seen. It is build scaffolding:
+# delete the rows before real sellers arrive, and the bands simply stay hidden
+# until real pins and real orders exist.
+
+SHOWCASE_BUYER = "seed_showcase"
+
+
+def seed_store_showcase(db: Session) -> dict:
+    """Pin a few picks per store and place demo orders so every band can render."""
+    now = datetime.now(timezone.utc)
+
+    buyer = db.get(User, SHOWCASE_BUYER)
+    if not buyer:
+        db.add(User(
+            id=SHOWCASE_BUYER,
+            name="Seed buyer (demo orders)",
+            email="seed-showcase@ferixas.local",
+            password_hash="not-a-login",
+        ))
+        db.flush()
+
+    picks_written = 0
+    orders_written = 0
+    pins = {
+        "ferixas-official": 3,
+        "northline-living": 3,
+        "atelier-botanica": 2,
+        "kite-and-co": 3,
+        "maison-verre": 0,   # a store with nothing pinned shows no picks band
+    }
+
+    for merchant in merchants(db):
+        slug = merchant.get("slug") or ""
+        if not slug:
+            continue
+
+        owned = seller_products(db, merchant["id"]) or [
+            p for p in products(db) if str(p.get("merchantId") or "") == str(merchant["id"])
+        ]
+
+        # pins, in the seller's own order: dearest first is a plausible starting point
+        want = pins.get(slug, 0)
+        if want and not merchant.get("picks"):
+            ordered = sorted(owned, key=lambda p: float(p.get("price") or 0), reverse=True)[:want]
+            if ordered:
+                merchant["picks"] = [p["id"] for p in ordered]
+                put_row(db, "merchant", slug, merchant)
+                picks_written += 1
+
+        # a sale owned by the seller, the shape an approved seller promotion takes
+        sale_id = f"seed_sale_{slug}"
+        if owned and not db.get(FlashSale, sale_id):
+            free = [p for p in owned if not active_sale_price(db, p["id"])][:2]
+            if free:
+                db.add(FlashSale(
+                    id=sale_id,
+                    name=f"{merchant.get('name') or slug} deal",
+                    headline="Straight from the store",
+                    starts_at=now - timedelta(days=1),
+                    ends_at=now + timedelta(days=6),
+                    status="live",
+                    owner_type="merchant",
+                    owner_id=merchant["id"],
+                ))
+                for position, product in enumerate(free):
+                    base = float(product.get("price") or 0)
+                    cut = 20 if position == 0 else 15
+                    db.add(FlashSaleItem(
+                        id=f"{sale_id}_{position}",
+                        sale_id=sale_id,
+                        product_id=product["id"],
+                        merchant_id=merchant["id"],
+                        sale_price=round(base * (1 - cut / 100), 2),
+                        discount_percent=cut,
+                        label="Store deal",
+                        position=position,
+                        featured=position == 0,
+                        starts_at=now - timedelta(days=1),
+                        ends_at=now + timedelta(days=6),
+                    ))
+
+        if not owned:
+            continue
+
+        # demo orders: enough spread that best sellers has a real ranking
+        for index, product in enumerate(owned[:3]):
+            qty = 9 - (index * 3)          # 9, 6, 3 - a clear order, not a tie
+            order_id = f"seed-{slug}-{index}"
+            if db.get(Order, order_id):
+                continue
+            price = float(product.get("price") or 0)
+            db.add(Order(
+                id=order_id,
+                user_id=SHOWCASE_BUYER,
+                placed_at=now - timedelta(days=index * 3 + 1),
+                data={
+                    "number": f"FX-{slug[:3].upper()}{index}{qty}",
+                    "channel": "marketplace",
+                    "payment": "paid",
+                    "fulfillment": "delivered",
+                    "items": [{
+                        "productId": product["id"],
+                        "qty": qty,
+                        "price": price,
+                        "merchantId": merchant["id"],
+                    }],
+                    "total": round(price * qty, 2),
+                    "seeded": True,
+                },
+            ))
+            orders_written += 1
+
+    db.flush()
+    return {"picks": picks_written, "orders": orders_written}

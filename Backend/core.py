@@ -1702,6 +1702,52 @@ def active_sale_price(db: Session, product_id: str) -> Optional[dict]:
     return None
 
 
+def merchant_on_sale(db: Session, products: list[dict]) -> list[dict]:
+    """The seller's own products that currently carry a live sale price.
+
+    Resolved through the same promotion lookup the rest of the storefront uses, so
+    a store band and a product tile can never disagree about the price.
+    """
+    live = []
+    for product in products:
+        if active_sale_price(db, product["id"]):
+            live.append(decorated_product(db, product))
+    return live
+
+
+def merchant_best_sellers(
+    db: Session, products: list[dict], limit: int = 6
+) -> list[dict]:
+    """The seller's products ranked by units actually ordered.
+
+    Reads placed orders rather than opinions: a store with no orders gets an empty
+    list, and the band stays hidden instead of showing an invented ranking.
+    """
+    sold: dict[str, int] = {}
+    for row in db.scalars(select(Order)).all():
+        for item in (row.data or {}).get("items") or []:
+            product_id = str(item.get("productId") or "")
+            qty = int(item.get("qty") or 0)
+            if product_id and qty > 0:
+                sold[product_id] = sold.get(product_id, 0) + qty
+    ranked = [p for p in products if sold.get(p["id"])]
+    ranked.sort(key=lambda p: (-sold[p["id"]], p.get("title") or ""))
+    return [{**p, "unitsSold": sold[p["id"]]} for p in ranked[:limit]]
+
+
+def merchant_picks(db: Session, merchant: dict, products: list[dict]) -> list[dict]:
+    """Products the seller pinned to the top of their own shop, in their order.
+
+    Only products the seller actually owns are honoured; a stale id left behind by
+    a delisted product is skipped rather than rendering a hole.
+    """
+    own = {p["id"]: p for p in products}
+    picks = merchant.get("picks") or []
+    if not isinstance(picks, list):
+        return []
+    return [own[str(pid)] for pid in picks if str(pid) in own]
+
+
 def decorated_product(db: Session, product: dict) -> dict:
     """A product with its resolved live promotion applied."""
     sale = active_sale_price(db, product["id"])
