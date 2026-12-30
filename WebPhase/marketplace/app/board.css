@@ -2264,7 +2264,6 @@ body {
   padding: 0 16px 4px;
 }
 /* The shared containers carry the storefront's 12px gutter; this page runs at 16. */
-.fxb-store .fxb-grid { padding: 0 16px 6px; }
 .fxb-store .fxb-dv2-rail { padding: 2px 16px 6px; }
 .fxb-store .fxb-rowcard { margin-bottom: 0; }
 .fxb-store-list > * + * { margin-top: 8px; }

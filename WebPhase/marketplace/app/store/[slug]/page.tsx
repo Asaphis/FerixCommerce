@@ -6,7 +6,7 @@ import { compact } from "@/lib/format";
 import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
 import { DealCards } from "@/components/ferix/deal-cards";
-import { BoardListRow, BoardProductCard } from "@/components/ferix/board";
+import { BoardListRow, BoardProductCard, BoardSectionHead } from "@/components/ferix/board";
 
 /**
  * The store page.
@@ -145,10 +145,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       {/* The seller's own pins. Only what they actually own, in their order. */}
       {picks.length ? (
         <>
-          <div className="fxb-store-head">
-            <b>Store picks</b>
-            <span>Chosen by the seller</span>
-          </div>
+          <BoardSectionHead
+            label="Curated"
+            title="Store picks"
+            href={`/browse?store=${encodeURIComponent(store.slug)}`}
+            linkLabel="See all"
+          />
           <div className="fxb-grid">
             {picks.map((product) => (
               <BoardProductCard key={product.id} product={product} />
@@ -160,10 +162,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       {/* Anything of theirs carrying a live sale price right now. */}
       {onSale.length ? (
         <>
-          <div className="fxb-store-head">
-            <b>On sale now</b>
-            <span>{onSale.length} reduced</span>
-          </div>
+          <BoardSectionHead
+            label={`${onSale.length} reduced`}
+            title="On sale now"
+            href={`/browse?store=${encodeURIComponent(store.slug)}&sort=discount`}
+            linkLabel="See all"
+          />
           <DealCards
             products={onSale}
             sellerName={store.name}
@@ -177,10 +181,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       {/* Ranked by units ordered, so it stays hidden until an order exists. */}
       {bestSellers.length ? (
         <>
-          <div className="fxb-store-head">
-            <b>Best sellers</b>
-            <span>Most ordered from this store</span>
-          </div>
+          <BoardSectionHead
+            label="Most ordered"
+            title="Best sellers"
+            href={`/browse?store=${encodeURIComponent(store.slug)}&sort=best`}
+            linkLabel="See all"
+          />
           <div className="fxb-store-list">
             {bestSellers.map((product) => (
               <BoardListRow key={product.id} product={product} />
