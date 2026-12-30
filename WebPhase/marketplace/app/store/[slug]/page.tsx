@@ -6,7 +6,7 @@ import { compact } from "@/lib/format";
 import { money } from "@/lib/format";
 import { StoreFollow } from "@/components/ferix/store-follow";
 import { DealCards } from "@/components/ferix/deal-cards";
-import { BoardListRow, BoardProductCard, BoardSectionHead } from "@/components/ferix/board";
+import { BoardProductCard, BoardSectionHead } from "@/components/ferix/board";
 
 /**
  * The store page.
@@ -17,45 +17,6 @@ import { BoardListRow, BoardProductCard, BoardSectionHead } from "@/components/f
  * products — no invented counts, and no level, because levels are not something
  * this marketplace awards: a store is either verified or it is not.
  */
-/**
- * One product tile.
- *
- * The grid and all three bands draw from this, so the same product cannot appear
- * as two different things further down the same page.
- */
-function StoreTile({ product, sold }: { product: Product; sold?: number }) {
-  const image = assetUrl(product.images?.[0] || (product as { image?: string }).image || "") || "";
-  const was = Number(product.compareAt || 0);
-  const now = Number(product.price || 0);
-  const off = product.discount ?? (was && now ? Math.round((1 - now / was) * 100) : 0);
-  const reviews = (product as { reviewCount?: number }).reviewCount ?? 0;
-  const stars = (product as { rating?: number }).rating;
-  const meta = sold
-    ? `${sold} sold`
-    : reviews
-      ? `★ ${Number(stars || 0).toFixed(1)} · ${reviews} reviews`
-      : "No reviews yet";
-  return (
-    <Link href={`/product/${product.slug || product.id}`} className="fxb-store-card">
-      <span className="p">
-        {image ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={image} alt="" loading="lazy" />
-        ) : null}
-        {off ? <span className="off">−{off}%</span> : null}
-      </span>
-      <span className="b">
-        <span className="n">{product.title}</span>
-        <span className="pr">
-          <b>{money(now)}</b>
-          {was ? <s>{money(was)}</s> : null}
-        </span>
-        <span className="rt">{meta}</span>
-      </span>
-    </Link>
-  );
-}
-
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
@@ -156,7 +117,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             href={`/browse?store=${encodeURIComponent(store.slug)}`}
             linkLabel="See all"
           />
-          <div className="fxb-grid">
+          <div className="fxb-store-rail">
             {picks.map((product) => (
               <BoardProductCard key={product.id} product={product} />
             ))}
@@ -192,23 +153,25 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             href={`/browse?store=${encodeURIComponent(store.slug)}&sort=best`}
             linkLabel="See all"
           />
-          <div className="fxb-store-list">
+          <div className="fxb-store-rail">
             {bestSellers.map((product) => (
-              <BoardListRow key={product.id} product={product} />
+              <BoardProductCard key={product.id} product={product} />
             ))}
           </div>
         </>
       ) : null}
 
-      <div className="fxb-store-head">
-        <b>Products</b>
-        <span>{productCount} in this store</span>
-      </div>
+      <BoardSectionHead
+        label={`${productCount} in this store`}
+        title="Products"
+        href={`/browse?store=${encodeURIComponent(store.slug)}`}
+        linkLabel="See all"
+      />
 
       {products.length ? (
-        <div className="fxb-store-grid">
+        <div className="fxb-grid">
           {products.map((product) => (
-            <StoreTile key={product.id} product={product} />
+            <BoardProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (

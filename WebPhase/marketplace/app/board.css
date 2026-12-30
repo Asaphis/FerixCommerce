@@ -2267,3 +2267,17 @@ body {
 .fxb-store .fxb-dv2-rail { padding: 2px 16px 6px; }
 .fxb-store .fxb-rowcard { margin-bottom: 0; }
 .fxb-store-list > * + * { margin-top: 8px; }
+
+/* A band rail: the shop's own card at a fixed width, so one pinned product sits
+   beside the gutter instead of alone in half a two-up grid. Layout only - the
+   card inside is .fxb-card, untouched. */
+.fxb-store-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 12px 6px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.fxb-store-rail::-webkit-scrollbar { display: none; }
+.fxb-store-rail > * { flex: 0 0 168px; scroll-snap-align: start; }
