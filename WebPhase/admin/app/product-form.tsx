@@ -1,5 +1,7 @@
 "use client";
 
+import { styleName } from "./wording";
+
 import { useEffect, useMemo, useState } from "react";
 import * as A from "./api";
 
@@ -250,7 +252,7 @@ export default function ProductForm({ product, onClose, onSaved }:
       {editing && dest.length ? (
         <Group
           title="Where it appears"
-          blurb="Tick every section this product should sit in. Each section keeps its own price, so the same product can be cheaper in one band than another."
+          blurb="Tick where this product should appear. Each place can have its own price."
         >
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
             <button
@@ -266,25 +268,26 @@ export default function ProductForm({ product, onClose, onSaved }:
           </div>
           {dest.map((page: any) => (
             <div key={page.documentId} style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", color: "var(--dim)", marginBottom: 4 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)", marginBottom: 6 }}>
                 {page.page} <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>{page.path}</span>
               </div>
               {page.sections.map((row: any) => {
                 const state = seatState(page, row);
                 return (
-                  <div key={row.sectionId} style={{ borderBottom: "1px solid var(--line)", padding: "6px 0" }}>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+                  <div key={row.sectionId} style={{ borderBottom: "1px solid var(--line)", padding: "9px 0" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
                       <input
                         type="checkbox"
+                        style={{ width: 18, height: 18 }}
                         checked={state.on}
                         onChange={(event) => toggleSeat(page, row, event.target.checked)}
                       />
                       <span>{row.title}</span>
-                      <span style={{ fontSize: 10.5, color: "var(--muted)" }}>{row.presentation}</span>
+                      <span style={{ fontSize: 11.5, color: "var(--muted)" }}>{styleName(row.presentation)}</span>
                     </label>
                     {state.on ? (
                       <div style={{ display: "flex", gap: 6, marginTop: 5, paddingLeft: 24 }}>
-                        <input className="input" type="number" placeholder="price" value={state.row.price || ""}
+                        <input className="input" type="number" placeholder="sale price" value={state.row.price || ""}
                           onChange={(event) => {
                             const value = event.target.value;
                             set("__seats", [
@@ -293,8 +296,8 @@ export default function ProductForm({ product, onClose, onSaved }:
                               { ...state.row, documentId: page.documentId, sectionId: row.sectionId, price: value },
                             ]);
                           }}
-                          style={{ width: 90 }} />
-                        <input className="input" type="number" placeholder="was" value={state.row.compareAt || ""}
+                          style={{ width: 104 }} />
+                        <input className="input" type="number" placeholder="normal price" value={state.row.compareAt || ""}
                           onChange={(event) => {
                             const value = event.target.value;
                             set("__seats", [
@@ -303,8 +306,8 @@ export default function ProductForm({ product, onClose, onSaved }:
                               { ...state.row, documentId: page.documentId, sectionId: row.sectionId, compareAt: value },
                             ]);
                           }}
-                          style={{ width: 90 }} />
-                        <input className="input" placeholder="label (optional)" value={state.row.label || ""}
+                          style={{ width: 104 }} />
+                        <input className="input" placeholder="short note, e.g. Today only" value={state.row.label || ""}
                           onChange={(event) => {
                             const value = event.target.value;
                             set("__seats", [
