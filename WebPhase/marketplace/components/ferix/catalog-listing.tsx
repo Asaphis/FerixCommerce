@@ -4,8 +4,7 @@ import { ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from "lucide-re
 import { assetUrl, getCataloguePage, getHome, listAdverts, listProducts, type Advert, type ExploreBanner, type Product, type ExploreSettings } from "@/lib/api";
 import { savedIds } from "@/lib/data";
 import { ProductGrid } from "@/components/ferix/cards";
-import { BoardFeatureCard, BoardListRow, BoardProductCard, BoardSections } from "@/components/ferix/board";
-import { MediaHero } from "@/components/ferix/media-hero";
+import { BoardFeatureCard, BoardHero, BoardListRow, BoardProductCard, BoardSections } from "@/components/ferix/board";
 import { FilterSheet } from "@/components/ferix/filter-sheet";
 import { AutoForm } from "@/components/ferix/add-to-cart";
 import { EmptyState, Eyebrow, LinkButton } from "@/components/ferix/marks";
@@ -267,20 +266,30 @@ export async function CatalogListing({
       ) : null;
 
     const bands: Record<string, React.ReactNode> = {
-      banner: bannerCopy.mediaUrl || bannerCopy.title ? (
-        <MediaHero
-          mediaUrl={bannerCopy.mediaUrl ?? null}
-          kind={bannerCopy.kind}
-          eyebrow={bannerCopy.eyebrow}
-          title={bannerCopy.title}
-          description={bannerCopy.description}
-          ctaLabel={bannerCopy.ctaLabel}
-          ctaHref={bannerCopy.ctaHref}
-          secondaryLabel={bannerCopy.secondaryLabel ?? null}
-          secondaryHref={bannerCopy.secondaryHref ?? null}
-          heightClassName={bannerCopy.heightClassName ?? "h-[196px] sm:h-[240px]"}
-        />
-      ) : null,
+      /* The homepage hero itself. The first attempt drew a different banner
+         component here, which made Explore look like a different shop; this is the
+         block the front page already uses, so the band is identical. */
+      banner: (() => {
+        const fallback = homeSection("sec_home_hero");
+        const hasCopy = bannerCopy.mediaUrl || bannerCopy.title;
+        if (!hasCopy && !fallback) return null;
+        const section = hasCopy
+          ? {
+              id: "sec_explore_banner",
+              type: "hero_banner",
+              bannerUrl: bannerCopy.mediaUrl ?? "",
+              kind: bannerCopy.kind,
+              kicker: bannerCopy.eyebrow ?? "",
+              title: bannerCopy.title ?? "",
+              subtitle: bannerCopy.description ?? "",
+              ctaLabel: bannerCopy.ctaLabel ?? "",
+              ctaHref: bannerCopy.ctaHref ?? "/browse",
+              secondaryLabel: bannerCopy.secondaryLabel ?? "",
+              secondaryHref: bannerCopy.secondaryHref ?? "/departments",
+            }
+          : fallback!;
+        return <BoardHero section={section as CmsSection} />;
+      })(),
 
       brands: drawSection(homeSection("sec_home_brands")),
       departments: drawSection(homeSection("sec_home_departments")),

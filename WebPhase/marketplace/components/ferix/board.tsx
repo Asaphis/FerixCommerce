@@ -65,6 +65,10 @@ export function BoardHero({ section }: { section: AnySection }) {
   const art = assetUrl(
     (section.bannerUrl as string) || (typeof first === "string" ? first : "") || null,
   );
+  // Same box, same fade, same copy over it - a clip drops into the still's place
+  // without the band changing size or the page looking like a different page.
+  const artIsVideo =
+    String(section.kind ?? "") === "video" || /\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(art || "");
   const title = String(section.title ?? "").trim();
   const subtitle = String(section.subtitle ?? "").trim();
   const eyebrow = String(section.kicker ?? section.eyebrow ?? "").trim();
@@ -82,8 +86,12 @@ export function BoardHero({ section }: { section: AnySection }) {
     <section className="fxb-hero">
       {art ? (
         <div className="fxb-hero-art">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={art} alt="" />
+          {artIsVideo ? (
+            <video src={art} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={art} alt="" />
+          )}
         </div>
       ) : null}
       <div className="fxb-hero-fade" />

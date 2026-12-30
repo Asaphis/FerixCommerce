@@ -237,7 +237,8 @@ body {
   z-index: 1;
   opacity: 0.55;
 }
-.fxb-hero-art img {
+.fxb-hero-art img,
+.fxb-hero-art video {
   position: absolute;
   inset: 0;
   width: 100%;
