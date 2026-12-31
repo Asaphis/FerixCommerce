@@ -56,6 +56,8 @@ export default function ProductForm({ product, onClose, onSaved }:
   const [cols, setCols] = useState<any[]>([]);
   const [assets, setAssets] = useState<any[]>([]);
   const [dest, setDest] = useState<any[]>([]);
+  const [placeMenu, setPlaceMenu] = useState(false);
+  const [openPlace, setOpenPlace] = useState<string>("");
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -105,6 +107,19 @@ export default function ProductForm({ product, onClose, onSaved }:
     if (row.inSection) return { on: true, row };
     return { on: false, row: { price: 0, compareAt: 0, label: "" } };
   };
+
+  function setSeat(page: any, row: any, patch: any) {
+    const current = seatState(page, row).row;
+    set("__seats", [
+      ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
+        !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
+      { ...current, ...patch, documentId: page.documentId, sectionId: row.sectionId },
+    ]);
+  }
+
+  const chosen = () => dest.flatMap((page: any) =>
+    page.sections.map((row: any) => ({ page, row, state: seatState(page, row) })))
+    .filter((entry: any) => entry.state.on);
 
   const allSeats = () => dest.flatMap((p: any) => p.sections.map((r: any) => ({ page: p, row: r })));
 
@@ -250,80 +265,107 @@ export default function ProductForm({ product, onClose, onSaved }:
       </Group>
 
       {editing && dest.length ? (
-        <Group
-          title="Where it appears"
-          blurb="Tick where this product should appear. Each place can have its own price."
-        >
-          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-            <button
-              type="button"
-              className="btn mut"
-              onClick={() => set("__seats", allSeats().map(({ page, row }: any) => ({
-                documentId: page.documentId, sectionId: row.sectionId, page: page.page,
-                title: row.title, price: row.price || 0, compareAt: row.compareAt || 0, label: row.label || "",
-              })))}
-            >
-              Select all
-            </button>
-          </div>
-          {dest.map((page: any) => (
-            <div key={page.documentId} style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)", marginBottom: 6 }}>
-                {page.page} <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>{page.path}</span>
-              </div>
-              {page.sections.map((row: any) => {
-                const state = seatState(page, row);
+        <Group title="Where it appears" blurb="Pick a place from the list. Each place can carry its own price.">
+          {/* The places this product is in, as a short list you can open one by one. */}
+          {chosen().length ? (
+            <div style={{ display: "grid", gap: 8 }}>
+              {chosen().map(({ page, row, state }: any) => {
+                const key = page.documentId + ":" + row.sectionId;
+                const open = openPlace === key;
+                const saving = Number(state.row.price) && Number(state.row.compareAt)
+                  ? Math.round((1 - Number(state.row.price) / Number(state.row.compareAt)) * 100)
+                  : 0;
                 return (
-                  <div key={row.sectionId} style={{ borderBottom: "1px solid var(--line)", padding: "9px 0" }}>
-                    <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
-                      <input
-                        type="checkbox"
-                        style={{ width: 18, height: 18 }}
-                        checked={state.on}
-                        onChange={(event) => toggleSeat(page, row, event.target.checked)}
-                      />
-                      <span>{row.title}</span>
-                      <span style={{ fontSize: 11.5, color: "var(--muted)" }}>{styleName(row.presentation)}</span>
-                    </label>
-                    {state.on ? (
-                      <div style={{ display: "flex", gap: 6, marginTop: 5, paddingLeft: 24 }}>
-                        <input className="input" type="number" placeholder="sale price" value={state.row.price || ""}
-                          onChange={(event) => {
-                            const value = event.target.value;
-                            set("__seats", [
-                              ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
-                                !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
-                              { ...state.row, documentId: page.documentId, sectionId: row.sectionId, price: value },
-                            ]);
-                          }}
-                          style={{ width: 104 }} />
-                        <input className="input" type="number" placeholder="normal price" value={state.row.compareAt || ""}
-                          onChange={(event) => {
-                            const value = event.target.value;
-                            set("__seats", [
-                              ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
-                                !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
-                              { ...state.row, documentId: page.documentId, sectionId: row.sectionId, compareAt: value },
-                            ]);
-                          }}
-                          style={{ width: 104 }} />
-                        <input className="input" placeholder="short note, e.g. Today only" value={state.row.label || ""}
-                          onChange={(event) => {
-                            const value = event.target.value;
-                            set("__seats", [
-                              ...(Array.isArray(f.__seats) ? f.__seats.filter((x: any) =>
-                                !(x.documentId === page.documentId && x.sectionId === row.sectionId)) : []),
-                              { ...state.row, documentId: page.documentId, sectionId: row.sectionId, label: value },
-                            ]);
-                          }}
-                          style={{ flex: 1 }} />
+                  <div key={key} style={{ border: "1px solid var(--line, #E4E0D8)", borderRadius: 12, background: "#fff", overflow: "hidden" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 12px" }}>
+                      <button type="button" onClick={() => setOpenPlace(open ? "" : key)}
+                        style={{ flex: 1, textAlign: "left", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: "var(--ink, #12263A)" }}>{row.title}</div>
+                        <div style={{ fontSize: 11.5, color: "var(--muted, #6B7684)", marginTop: 2 }}>{page.page}</div>
+                      </button>
+                      {Number(state.row.price) ? (
+                        <span style={{ fontFamily: "ui-monospace, monospace", fontSize: 12.5, fontWeight: 700 }}>
+                          {state.row.price}
+                          {saving ? <span style={{ color: "var(--ok, #1F7A54)", marginLeft: 6 }}>−{saving}%</span> : null}
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: 11.5, color: "var(--muted, #6B7684)" }}>normal price</span>
+                      )}
+                      <span onClick={() => setOpenPlace(open ? "" : key)}
+                        style={{ fontSize: 16, color: "var(--muted, #6B7684)", cursor: "pointer", transform: open ? "rotate(180deg)" : "none" }}>⌄</span>
+                      <button type="button" onClick={() => toggleSeat(page, row, false)}
+                        style={{ border: 0, background: "none", cursor: "pointer", fontSize: 17, color: "var(--muted, #6B7684)" }}>×</button>
+                    </div>
+                    {open ? (
+                      <div style={{ borderTop: "1px solid var(--line, #E4E0D8)", padding: "11px 12px", display: "grid", gap: 8, background: "#FBFAF7" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                          <label style={{ display: "grid", gap: 4 }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".03em", textTransform: "uppercase", color: "var(--muted, #6B7684)" }}>Sale price</span>
+                            <input className="input" type="number" inputMode="decimal" value={state.row.price || ""} placeholder="0.00"
+                              onChange={(event) => setSeat(page, row, { price: event.target.value })} />
+                          </label>
+                          <label style={{ display: "grid", gap: 4 }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".03em", textTransform: "uppercase", color: "var(--muted, #6B7684)" }}>Normal price</span>
+                            <input className="input" type="number" inputMode="decimal" value={state.row.compareAt || ""} placeholder="0.00"
+                              onChange={(event) => setSeat(page, row, { compareAt: event.target.value })} />
+                          </label>
+                        </div>
+                        <label style={{ display: "grid", gap: 4 }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".03em", textTransform: "uppercase", color: "var(--muted, #6B7684)" }}>Short note</span>
+                          <input className="input" value={state.row.label || ""} placeholder="e.g. Today only"
+                            onChange={(event) => setSeat(page, row, { label: event.target.value })} />
+                        </label>
                       </div>
                     ) : null}
                   </div>
                 );
               })}
             </div>
-          ))}
+          ) : (
+            <div style={{ fontSize: 13, color: "var(--muted, #6B7684)", padding: "6px 0 10px" }}>
+              This product is not in any section yet.
+            </div>
+          )}
+
+          {/* One drop-down for every place it could go. */}
+          <button type="button" className="btn mut" onClick={() => setPlaceMenu(!placeMenu)}
+            style={{ width: "100%", marginTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 12px", borderRadius: 10 }}>
+            <span>+ Add a place</span>
+            <span style={{ transform: placeMenu ? "rotate(180deg)" : "none" }}>⌄</span>
+          </button>
+
+          {placeMenu ? (
+            <div style={{ marginTop: 8, border: "1px solid var(--line, #E4E0D8)", borderRadius: 12, background: "#fff", overflow: "hidden" }}>
+              <button type="button"
+                onClick={() => { set("__seats", allSeats().map(({ page, row }: any) => ({
+                  documentId: page.documentId, sectionId: row.sectionId, page: page.page, title: row.title,
+                  price: row.price || 0, compareAt: row.compareAt || 0, label: row.label || "" }))); setPlaceMenu(false); }}
+                style={{ width: "100%", textAlign: "left", border: 0, background: "#FBFAF7", padding: "12px",
+                  cursor: "pointer", font: "inherit", fontSize: 13.5, fontWeight: 700, color: "var(--accent, #E4572E)" }}>
+                Add to every place
+              </button>
+              {dest.map((page: any, pageIndex: number) => (
+                <div key={page.documentId} style={{ borderTop: pageIndex ? "1px solid var(--line, #E4E0D8)" : 0 }}>
+                  <div style={{ padding: "9px 12px 5px", fontSize: 11, fontWeight: 800, letterSpacing: ".05em", textTransform: "uppercase", color: "var(--muted, #6B7684)" }}>
+                    {page.page}
+                  </div>
+                  {page.sections.map((row: any) => {
+                    const state = seatState(page, row);
+                    return (
+                      <button key={row.sectionId} type="button" disabled={state.on}
+                        onClick={() => { toggleSeat(page, row, true); setPlaceMenu(false); setOpenPlace(page.documentId + ":" + row.sectionId); }}
+                        style={{ width: "100%", textAlign: "left", border: 0, borderTop: "1px solid #F1EDE6", background: "none",
+                          padding: "11px 12px", cursor: state.on ? "default" : "pointer", opacity: state.on ? .45 : 1,
+                          display: "flex", justifyContent: "space-between", alignItems: "center", font: "inherit" }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 600 }}>{row.title}</span>
+                        <span style={{ fontSize: 11.5, color: "var(--muted, #6B7684)" }}>{state.on ? "already there" : styleName(row.presentation)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </Group>
       ) : null}
 
